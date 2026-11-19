@@ -1,6 +1,6 @@
 # NYC Transit Widget — Design
 
-Date: 2026-11-19 · Owner: Norman Hoang · Status: draft, awaiting approval
+Date: 2026-11-19 · Owner: Norman Hoang · Status: approved by Norman 2026-11-19
 
 ## Why
 
