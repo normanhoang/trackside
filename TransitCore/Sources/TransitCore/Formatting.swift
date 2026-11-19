@@ -1,0 +1,29 @@
+import Foundation
+
+public enum USFormat {
+    private static let metersPerMile = 1609.34
+    private static let feetPerMeter = 3.28084
+
+    /// Under 0.1 mi: feet rounded to the nearest 50 (minimum 50). Otherwise miles, one decimal.
+    public static func distance(meters: Double) -> String {
+        if meters >= 0.1 * metersPerMile {
+            return String(format: "%.1f mi", meters / metersPerMile)
+        }
+        let feet = max(50, Int((meters * feetPerMeter / 50).rounded()) * 50)
+        return "\(feet) ft"
+    }
+
+    /// "8:42 AM" in America/New_York.
+    public static func clock(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "America/New_York")
+        formatter.dateFormat = "h:mm a"
+        return formatter.string(from: date)
+    }
+
+    /// Whole minutes until `until`, floored, never negative.
+    public static func minutes(until: Date, now: Date) -> Int {
+        max(0, Int((until.timeIntervalSince(now) / 60).rounded(.down)))
+    }
+}
