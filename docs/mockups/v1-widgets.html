@@ -1,0 +1,141 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  .row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+  .cap{font-size:13px;color:var(--muted-foreground);margin:8px 0 0;max-width:280px;line-height:1.4}
+  .cap b{color:var(--foreground)}
+  .phone{width:280px;height:580px;border-radius:44px;border:8px solid #1c1c1e;position:relative;overflow:hidden;
+    font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+  .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:90px;height:26px;background:#000;border-radius:14px;z-index:5}
+  .home{background:linear-gradient(160deg,#283c86,#45a247 120%)}
+  .lock{background:linear-gradient(170deg,#0f2027,#203a43 50%,#2c5364)}
+  .app{background:#f2f2f7;color:#000}
+  .status{display:flex;justify-content:space-between;padding:14px 24px 0;font-size:12px;font-weight:600}
+  .pad{padding:18px 14px}
+  .w{background:rgba(255,255,255,.92);color:#000;border-radius:20px;padding:11px 12px;box-sizing:border-box}
+  .w.dark{background:rgba(28,28,30,.92);color:#fff}
+  .med{width:100%;height:150px}
+  .sm{width:118px;height:118px}
+  .st{font-size:12px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+  .st .meta{font-size:9.5px;font-weight:500;color:#8e8e93}
+  .b{display:inline-flex;width:18px;height:18px;border-radius:50%;color:#fff;font-weight:700;font-size:11px;align-items:center;justify-content:center;flex:none}
+  .b.y{color:#000}
+  .p{display:inline-flex;height:16px;padding:0 5px;border-radius:4px;color:#fff;font-weight:700;font-size:9px;align-items:center}
+  .line{display:flex;align-items:center;gap:7px;font-size:11.5px;margin-top:6px}
+  .line .dir{flex:1;color:#3a3a3c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dark .line .dir{color:#c7c7cc}
+  .line .t{font-weight:700;font-variant-numeric:tabular-nums}
+  .line .t span{font-weight:500;color:#8e8e93}
+  .grid{display:flex;gap:16px;margin-top:16px}
+  .icons{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 0;margin-top:20px;justify-items:center}
+  .ic{width:50px;height:50px;border-radius:12px;background:rgba(255,255,255,.25)}
+  .big{font-size:62px;font-weight:300;text-align:center;margin-top:6px;letter-spacing:-1px}
+  .date{text-align:center;font-size:14px;font-weight:600;margin-top:34px;opacity:.9}
+  .lw{display:flex;gap:8px;justify-content:center;margin-top:10px}
+  .rect{width:158px;height:66px;border-radius:14px;background:rgba(255,255,255,.14);backdrop-filter:blur(8px);padding:7px 9px;box-sizing:border-box;font-size:10.5px}
+  .circ{width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px}
+  .circ .n{font-size:20px;font-weight:700;line-height:1}
+  .rect .line{margin-top:3px;font-size:10.5px}
+  .rect .line .dir{color:rgba(255,255,255,.75)}
+  .rect .line .t span{color:rgba(255,255,255,.6)}
+  .refresh{width:16px;height:16px;border-radius:50%;background:#e5e5ea;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#007aff}
+  .hdr{font-size:26px;font-weight:800;padding:8px 16px 2px}
+  .sub{font-size:12px;color:#8e8e93;padding:0 16px 8px}
+  .card{background:#fff;margin:8px 12px;border-radius:14px;padding:10px 12px}
+  .card .st{font-size:14px}
+  .card .line{font-size:12.5px;margin-top:8px}
+  .seg{display:flex;margin:4px 12px 6px;background:#e3e3e8;border-radius:9px;padding:2px;font-size:11.5px;font-weight:600}
+  .seg div{flex:1;text-align:center;padding:5px 0;border-radius:7px;color:#3a3a3c}
+  .seg .on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+  .alert{background:#fff4e5;color:#8a4b00;font-size:11px;border-radius:8px;padding:5px 8px;margin-top:8px}
+  .tab{position:absolute;bottom:0;left:0;right:0;height:56px;background:rgba(249,249,249,.95);border-top:1px solid #d1d1d6;display:flex;justify-content:space-around;align-items:center;font-size:10px;color:#8e8e93}
+  .tab .on{color:#007aff;font-weight:600}
+</style></head><body>
+<div class="row">
+
+<!-- HOME SCREEN -->
+<div>
+<div class="phone home"><div class="notch"></div>
+  <div class="status"><span>8:42</span><span>●●● 5G ▮</span></div>
+  <div class="pad">
+    <div class="w med">
+      <div class="st"><span>📍 110 St · 2 min walk</span><span class="meta">8:42 AM <span class="refresh">↻</span></span></div>
+      <div class="line"><span class="b" style="background:#EE352E">2</span><span class="dir">Downtown · Flatbush Av</span><span class="t">3 <span>· 9 · 14 min</span></span></div>
+      <div class="line"><span class="b" style="background:#EE352E">3</span><span class="dir">Downtown · New Lots Av</span><span class="t">6 <span>· 13 min</span></span></div>
+      <div class="line"><span class="b" style="background:#EE352E">2</span><span class="dir">Uptown · Wakefield</span><span class="t">4 <span>· 11 min</span></span></div>
+      <div class="line"><span class="b" style="background:#EE352E">3</span><span class="dir">Uptown · Harlem-148 St</span><span class="t">8 <span>· 17 min</span></span></div>
+    </div>
+    <div class="grid">
+      <div class="w sm dark">
+        <div class="st" style="font-size:11px"><span>Christopher St</span></div>
+        <div class="line"><span class="p" style="background:#0082C6">HOB</span><span class="t">5</span></div>
+        <div class="line"><span class="p" style="background:#FF9900">JSQ</span><span class="t">11</span></div>
+        <div class="line"><span class="p" style="background:#0082C6">33</span><span class="t">7</span></div>
+        <div class="st" style="margin-top:8px"><span class="meta">PATH · 8:41 AM</span></div>
+      </div>
+      <div class="w sm">
+        <div class="st" style="font-size:11px"><span>★ Work</span></div>
+        <div style="font-size:10px;color:#8e8e93">Times Sq-42 St</div>
+        <div class="line"><span class="b" style="background:#0039A6">A</span><span class="t">2</span></div>
+        <div class="line"><span class="b y" style="background:#FCCC0A">Q</span><span class="t">4</span></div>
+        <div class="line"><span class="b" style="background:#00933C">4</span><span class="t">7</span></div>
+      </div>
+    </div>
+    <div class="icons"><div class="ic"></div><div class="ic"></div><div class="ic"></div><div class="ic"></div><div class="ic"></div><div class="ic"></div><div class="ic"></div><div class="ic"></div></div>
+  </div>
+</div>
+<p class="cap"><b>Home screen.</b> Medium widget = nearest station from your location. Small widgets = a PATH station and a pinned "Work" stop. ↻ refreshes on tap.</p>
+</div>
+
+<!-- LOCK SCREEN -->
+<div>
+<div class="phone lock"><div class="notch"></div>
+  <div class="status"><span></span><span>●●● 5G ▮</span></div>
+  <div class="date">Thursday, November 19</div>
+  <div class="lw">
+    <div class="rect">
+      <div style="font-weight:700">110 St ↓ <span style="opacity:.6;font-weight:500">· 8:42</span></div>
+      <div class="line"><span class="b" style="background:#EE352E;width:15px;height:15px;font-size:9px">2</span><span class="dir">Downtown</span><span class="t">3 <span>· 9</span></span></div>
+      <div class="line"><span class="b" style="background:#EE352E;width:15px;height:15px;font-size:9px">3</span><span class="dir">Downtown</span><span class="t">6 <span>· 13</span></span></div>
+    </div>
+    <div class="circ"><span class="b" style="background:#EE352E;width:14px;height:14px;font-size:8px">2</span><span class="n">3</span><span>min</span></div>
+  </div>
+  <div class="big">8:42</div>
+  <div style="position:absolute;bottom:120px;left:16px;right:16px;background:rgba(255,255,255,.14);border-radius:18px;padding:10px 12px;font-size:11px">
+    <div style="display:flex;justify-content:space-between;font-weight:700"><span>🚇 Next 2 · 110 St</span><span style="opacity:.6;font-weight:500">Live</span></div>
+    <div style="display:flex;align-items:baseline;gap:10px;margin-top:6px"><span class="b" style="background:#EE352E">2</span><span style="font-size:24px;font-weight:700">3 min</span><span style="opacity:.7">then 9, 14 · Downtown</span></div>
+    <div style="height:4px;background:rgba(255,255,255,.2);border-radius:2px;margin-top:8px"><div style="width:70%;height:100%;background:#EE352E;border-radius:2px"></div></div>
+  </div>
+</div>
+<p class="cap"><b>Lock screen.</b> Rectangular + circular widgets. Bottom card is a <b>Live Activity</b> (the one iOS surface that can tick down in real time, vs. widgets that only refresh on a schedule).</p>
+</div>
+
+<!-- APP -->
+<div>
+<div class="phone app"><div class="notch"></div>
+  <div class="status"><span>8:42</span><span>●●● 5G ▮</span></div>
+  <div class="hdr">Nearby</div>
+  <div class="sub">Central Park North · Updated just now</div>
+  <div class="seg"><div class="on">All</div><div>Subway</div><div>PATH</div><div>Bus</div></div>
+  <div class="card">
+    <div class="st"><span>110 St <span class="b" style="background:#EE352E;width:14px;height:14px;font-size:8px">2</span> <span class="b" style="background:#EE352E;width:14px;height:14px;font-size:8px">3</span></span><span class="meta">0.1 mi · 2 min ♡</span></div>
+    <div class="line"><span class="b" style="background:#EE352E">2</span><span class="dir">Downtown</span><span class="t">3 <span>· 9 · 14</span></span></div>
+    <div class="line"><span class="b" style="background:#EE352E">3</span><span class="dir">Downtown</span><span class="t">6 <span>· 13</span></span></div>
+    <div class="alert">⚠︎ Delays: Downtown 3 trains running with delays</div>
+  </div>
+  <div class="card">
+    <div class="st"><span>Cathedral Pkwy <span class="b" style="background:#FF6319;width:14px;height:14px;font-size:8px">B</span> <span class="b" style="background:#0039A6;width:14px;height:14px;font-size:8px">C</span></span><span class="meta">0.4 mi · 8 min ♡</span></div>
+    <div class="line"><span class="b" style="background:#0039A6">C</span><span class="dir">Downtown</span><span class="t">5 <span>· 15</span></span></div>
+    <div class="line"><span class="b" style="background:#FF6319">B</span><span class="dir">Downtown</span><span class="t">10 <span>· 22</span></span></div>
+  </div>
+  <div class="card">
+    <div class="st"><span>M2 · Adam Clayton Powell Jr Blvd</span><span class="meta">250 ft</span></div>
+    <div class="line"><span class="p" style="background:#0039A6">M2</span><span class="dir">To E Village</span><span class="t">4 <span>· 0.6 mi away</span></span></div>
+  </div>
+  <div class="tab"><span class="on">● Nearby</span><span>♡ Saved</span><span>⌕ Search</span><span>🗺 Map</span></div>
+</div>
+<p class="cap"><b>App.</b> Nearby stations sorted by walking distance, mode filter, heart to pin a station to a widget, service alerts inline.</p>
+</div>
+
+</div>
+</body></html>
