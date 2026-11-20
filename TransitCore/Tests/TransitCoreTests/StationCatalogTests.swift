@@ -10,6 +10,7 @@ import Testing
         #expect(s.name == "Times Sq-42 St")
         #expect(Set(s.stopIDs) == ["127", "725", "R16", "902", "A27"])
         #expect(s.stopLabels["725"] == ["Queens", "Hudson Yards"])
+        #expect(Set(s.routes).isSuperset(of: ["GS", "A", "C", "E"]))
     }
 
     @Test func oneTenthStreetTwoThree() throws {
@@ -57,5 +58,12 @@ import Testing
     @Test func pathCodesAreTheThirteenRidePathCodes() {
         let codes = Set(catalog.stations.filter { $0.mode == .path }.flatMap(\.stopIDs))
         #expect(codes == ["NWK", "HAR", "JSQ", "GRV", "NEW", "EXP", "HOB", "WTC", "CHR", "09S", "14S", "23S", "33S"])
+    }
+
+    @Test func pathRoutesCoverAllReachableTerminals() throws {
+        let jsq = try #require(catalog.station(id: "path-JSQ"))
+        #expect(Set(jsq.routes).isSuperset(of: ["33S", "HOB", "NWK", "WTC"]))
+        let new = try #require(catalog.station(id: "path-NEW"))
+        #expect(Set(new.routes).isSuperset(of: ["33S", "HOB", "JSQ", "WTC"]))
     }
 }

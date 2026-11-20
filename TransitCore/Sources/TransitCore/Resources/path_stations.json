@@ -41,6 +41,7 @@
   "northLabel": "To NY",
   "routes": [
    "33S",
+   "HOB",
    "NWK",
    "WTC"
   ],
@@ -59,6 +60,7 @@
   "northLabel": "To NY",
   "routes": [
    "33S",
+   "HOB",
    "JSQ",
    "NWK",
    "WTC"
@@ -79,6 +81,7 @@
   "routes": [
    "33S",
    "HOB",
+   "JSQ",
    "WTC"
   ],
   "southLabel": "To NJ",
