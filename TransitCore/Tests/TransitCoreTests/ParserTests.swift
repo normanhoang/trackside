@@ -154,4 +154,44 @@ private func capturedAt() throws -> Date {
         let out = try AlertsParser.activeUnplanned(from: Data(json.utf8), now: Date(timeIntervalSince1970: 500))
         #expect(out.first?.header == "hola")
     }
+
+    @Test func pathPresentButEmptyStationHasEmptyList() throws {
+        let json = """
+        {"results":[
+          {"consideredStation":"CHR","destinations":[]},
+          {"consideredStation":"HOB","destinations":[{"label":"ToNY","messages":[
+            {"target":"WTC","secondsToArrival":"soon","lineColor":"D93A30","headSign":"WTC"}]}]}]}
+        """
+        let out = try PathFeedParser.arrivals(from: Data(json.utf8), stationCodes: ["CHR", "HOB", "NWK"], fetchedAt: Date())
+        #expect(out["CHR"] == [])
+        #expect(out["HOB"] == [])
+        #expect(out["NWK"] == nil)
+    }
+
+    @Test func subwayAliasRoutesAreMapped() throws {
+        func update(_ route: String, _ stop: String) -> TransitRealtime_FeedEntity {
+            var trip = TransitRealtime_TripDescriptor()
+            trip.tripID = "trip-\(route)"
+            trip.routeID = route
+            var event = TransitRealtime_TripUpdate.StopTimeEvent()
+            event.time = 4_000_000_000
+            var stu = TransitRealtime_TripUpdate.StopTimeUpdate()
+            stu.stopID = stop
+            stu.arrival = event
+            var tu = TransitRealtime_TripUpdate()
+            tu.trip = trip
+            tu.stopTimeUpdate = [stu]
+            var e = TransitRealtime_FeedEntity()
+            e.id = route
+            e.tripUpdate = tu
+            return e
+        }
+        var feed = TransitRealtime_FeedMessage()
+        feed.header.gtfsRealtimeVersion = "2.0"
+        feed.entity = [update("6X", "601S"), update("7X", "701N"), update("FX", "B06N"), update("SS", "S31S")]
+        let data = try feed.serializedData()
+        let out = try SubwayFeedParser.arrivals(from: data, stopIDs: ["601", "701", "B06", "S31"], now: Date())
+        let routeByStop = Dictionary(uniqueKeysWithValues: out.map { ($0.stopID, $0.route) })
+        #expect(routeByStop == ["601": "6", "701": "7", "B06": "F", "S31": "SI"])
+    }
 }

@@ -23,6 +23,7 @@ public enum PathFeedParser {
         var out: [String: [Arrival]] = [:]
         for station in response.results where stationCodes.contains(station.consideredStation) {
             let code = station.consideredStation
+            out[code] = out[code] ?? []   // present but empty => "No trains"; absent => no data
             for dest in station.destinations {
                 let direction: Direction = dest.label == "ToNY" ? .north : .south
                 for m in dest.messages {
