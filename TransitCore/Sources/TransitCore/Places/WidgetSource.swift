@@ -56,7 +56,8 @@ public enum SourceResolver {
                 .filter { $0.meters <= $0.place.radiusMeters }
                 .sorted { $0.meters < $1.meters }
             for hit in containing {
-                if let board = board(for: hit.place, location: loc, catalog: catalog) {
+                if let board = board(for: hit.place, location: loc, catalog: catalog),
+                   mode == nil || board.station.mode == mode {
                     store.lastUsedPlaceID = hit.place.id
                     return .board(board)
                 }
@@ -69,7 +70,8 @@ public enum SourceResolver {
         }
         if let id = store.lastUsedPlaceID,
            let place = places.first(where: { $0.id == id }),
-           let board = board(for: place, location: nil, catalog: catalog) {
+           let board = board(for: place, location: nil, catalog: catalog),
+           mode == nil || board.station.mode == mode {
             return .board(board)
         }
         return .needsSetup

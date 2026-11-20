@@ -71,7 +71,36 @@ private func board(_ r: Resolution) -> ResolvedBoard? {
     let store = makeStore()
     let b = try #require(board(SourceResolver.resolve(.auto(mode: .path), location: loc(),
                                                       store: store, catalog: catalog)))
-    #expect(b.station.mode == .path)
+    let expected = try #require(catalog.nearest(latitude: homeLat, longitude: homeLon,
+                                                mode: .path, limit: 1).first)
+    #expect(b.station.id == expected.station.id)
+}
+
+@Test func modeFilterSkipsContainingPlaceOfOtherMode() throws {
+    let store = makeStore()
+    let h = home()
+    store.savedPlaces = [h]
+    let l = loc(dLat: 0.0018)
+    let path = try #require(board(SourceResolver.resolve(.auto(mode: .path), location: l,
+                                                         store: store, catalog: catalog)))
+    let expected = try #require(catalog.nearest(latitude: l.latitude, longitude: l.longitude,
+                                                mode: .path, limit: 1).first)
+    #expect(path.station.id == expected.station.id)
+    #expect(path.place == nil)
+    for m in [Mode.subway, nil] {
+        let b = try #require(board(SourceResolver.resolve(.auto(mode: m), location: l,
+                                                          store: store, catalog: catalog)))
+        #expect(b.place?.id == h.id)
+    }
+}
+
+@Test func modeFilterSkipsLastUsedPlaceOfOtherMode() {
+    let store = makeStore()
+    let h = home()
+    store.savedPlaces = [h]
+    store.lastUsedPlaceID = h.id
+    #expect(board(SourceResolver.resolve(.auto(mode: .path), location: nil, store: store, catalog: catalog)) == nil)
+    #expect(board(SourceResolver.resolve(.auto(mode: .subway), location: nil, store: store, catalog: catalog))?.place?.id == h.id)
 }
 
 @Test func fixedStationBothDirections() throws {
