@@ -1,0 +1,102 @@
+import Foundation
+
+public struct StationSnapshot: Codable, Sendable {
+    public let stationID: String
+    public let arrivals: [Arrival]
+    public let alerts: [ServiceAlert]
+    public let fetchedAt: Date
+
+    public init(stationID: String, arrivals: [Arrival], alerts: [ServiceAlert], fetchedAt: Date) {
+        self.stationID = stationID
+        self.arrivals = arrivals
+        self.alerts = alerts
+        self.fetchedAt = fetchedAt
+    }
+}
+
+/// JSON-file store shared by the app and widgets: one file per station snapshot,
+/// plus `places.json` and `state.json`. Writes are atomic.
+public final class SharedStore: @unchecked Sendable {
+    public static let appGroupID = "group.com.normanhoang.nyctransit"
+
+    private struct State: Codable {
+        var lastUsedPlaceID: UUID?
+        var lastKnownLocation: CodableLocation?
+    }
+
+    private let directory: URL
+    private let lock = NSLock()
+
+    public init(directory: URL) {
+        self.directory = directory
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    }
+
+    /// The App Group container (iOS/macOS). Nil where the group is unavailable.
+    public static func appGroup() -> SharedStore? {
+        #if os(Linux)
+        return nil   // no App Groups on Linux
+        #else
+        guard let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupID) else {
+            return nil
+        }
+        return SharedStore(directory: url)
+        #endif
+    }
+
+    public func snapshot(stationID: String) -> StationSnapshot? {
+        lock.withLock { read(StationSnapshot.self, from: snapshotFile(stationID)) }
+    }
+
+    public func save(_ s: StationSnapshot) {
+        lock.withLock { write(s, to: snapshotFile(s.stationID)) }
+    }
+
+    public var savedPlaces: [SavedPlace] {
+        get { lock.withLock { read([SavedPlace].self, from: file("places.json")) ?? [] } }
+        set { lock.withLock { write(newValue, to: file("places.json")) } }
+    }
+
+    public var lastUsedPlaceID: UUID? {
+        get { lock.withLock { readState().lastUsedPlaceID } }
+        set { lock.withLock { var s = readState(); s.lastUsedPlaceID = newValue; write(s, to: file("state.json")) } }
+    }
+
+    public var lastKnownLocation: CodableLocation? {
+        get { lock.withLock { readState().lastKnownLocation } }
+        set { lock.withLock { var s = readState(); s.lastKnownLocation = newValue; write(s, to: file("state.json")) } }
+    }
+
+    // MARK: - Private (call with lock held)
+
+    private func file(_ name: String) -> URL { directory.appendingPathComponent(name) }
+
+    private func snapshotFile(_ stationID: String) -> URL {
+        // Station IDs are catalog-controlled, but never let one escape the directory.
+        let safe = stationID.map { $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" ? String($0) : "_" }.joined()
+        return file("snapshot-\(safe).json")
+    }
+
+    private func readState() -> State { read(State.self, from: file("state.json")) ?? State() }
+
+    private func read<T: Decodable>(_ type: T.Type, from url: URL) -> T? {
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        return try? Self.decoder.decode(T.self, from: data)
+    }
+
+    private func write<T: Encodable>(_ value: T, to url: URL) {
+        guard let data = try? Self.encoder.encode(value) else { return }
+        try? data.write(to: url, options: .atomic)
+    }
+
+    private static let encoder: JSONEncoder = {
+        let e = JSONEncoder()
+        e.dateEncodingStrategy = .secondsSince1970
+        return e
+    }()
+    private static let decoder: JSONDecoder = {
+        let d = JSONDecoder()
+        d.dateDecodingStrategy = .secondsSince1970
+        return d
+    }()
+}
