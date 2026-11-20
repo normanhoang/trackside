@@ -1,0 +1,145 @@
+import Foundation
+import Testing
+@testable import TransitCore
+
+private let catalog = StationCatalog.bundled
+private let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+
+private func makeStore() -> SharedStore {
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    return SharedStore(directory: dir)
+}
+
+// ~0.00180 deg latitude ≈ 200 m
+private let homeLat = 40.7995, homeLon = -73.9516
+private func loc(dLat: Double = 0, dLon: Double = 0) -> CodableLocation {
+    CodableLocation(latitude: homeLat + dLat, longitude: homeLon + dLon, at: t0)
+}
+private func home(radius: Double = 241.4, hidden: Set<String> = []) -> SavedPlace {
+    SavedPlace(name: "Home", latitude: homeLat, longitude: homeLon, radiusMeters: radius,
+               stationID: "complex-441", direction: .south, hiddenRoutes: hidden)
+}
+private func board(_ r: Resolution) -> ResolvedBoard? {
+    if case .board(let b) = r { return b }
+    return nil
+}
+
+@Test func insideRadiusUsesSavedPlaceSouthOnly() throws {
+    let store = makeStore()
+    let h = home(hidden: ["3"])
+    store.savedPlaces = [h]
+    let b = try #require(board(SourceResolver.resolve(.auto(mode: nil), location: loc(dLat: 0.0018),
+                                                      store: store, catalog: catalog)))
+    #expect(b.place?.id == h.id)
+    #expect(b.station.id == "complex-441")
+    #expect(b.direction == .south)
+    let station = try #require(catalog.station(id: "complex-441"))
+    #expect(b.allowedRoutes == Set(station.routes).subtracting(["3"]))
+    #expect(abs(try #require(b.meters) - 200) < 5)
+    #expect(store.lastUsedPlaceID == h.id)
+}
+
+@Test func outsideRadiusUsesNearestStationBothDirections() throws {
+    let store = makeStore()
+    store.savedPlaces = [home()]
+    let l = loc(dLat: 0.0027)  // ~300 m
+    let b = try #require(board(SourceResolver.resolve(.auto(mode: nil), location: l,
+                                                      store: store, catalog: catalog)))
+    let expected = try #require(catalog.nearest(latitude: l.latitude, longitude: l.longitude,
+                                                mode: nil, limit: 1).first)
+    #expect(b.station.id == expected.station.id)
+    #expect(b.direction == nil)
+    #expect(b.allowedRoutes == nil)
+    #expect(b.place == nil)
+    #expect(store.lastUsedPlaceID == nil)
+}
+
+@Test func overlappingPlacesPickNearerCenter() throws {
+    let store = makeStore()
+    let far = SavedPlace(name: "Far", latitude: homeLat + 0.0010, longitude: homeLon, radiusMeters: 500,
+                         stationID: "complex-441", direction: .north)
+    let near = SavedPlace(name: "Near", latitude: homeLat - 0.0005, longitude: homeLon, radiusMeters: 500,
+                          stationID: "complex-441", direction: .south)
+    store.savedPlaces = [far, near]
+    let b = try #require(board(SourceResolver.resolve(.auto(mode: nil), location: loc(),
+                                                      store: store, catalog: catalog)))
+    #expect(b.place?.id == near.id)
+}
+
+@Test func autoPathModeNearSubwayStationReturnsPathStation() throws {
+    let store = makeStore()
+    let b = try #require(board(SourceResolver.resolve(.auto(mode: .path), location: loc(),
+                                                      store: store, catalog: catalog)))
+    #expect(b.station.mode == .path)
+}
+
+@Test func fixedStationBothDirections() throws {
+    let b = try #require(board(SourceResolver.resolve(.station(id: "path-CHR", direction: nil),
+                                                      location: nil, store: makeStore(), catalog: catalog)))
+    #expect(b.station.id == "path-CHR")
+    #expect(b.direction == nil)
+    #expect(b.allowedRoutes == nil)
+}
+
+@Test func fixedStationKeepsDirection() throws {
+    let b = try #require(board(SourceResolver.resolve(.station(id: "complex-441", direction: .north),
+                                                      location: nil, store: makeStore(), catalog: catalog)))
+    #expect(b.direction == .north)
+}
+
+@Test func unknownStationNeedsSetup() {
+    let r = SourceResolver.resolve(.station(id: "nope", direction: nil), location: nil,
+                                   store: makeStore(), catalog: catalog)
+    #expect(board(r) == nil)
+}
+
+@Test func savedPlaceWithDeletedIDNeedsSetup() {
+    let store = makeStore()
+    store.savedPlaces = [home()]
+    let r = SourceResolver.resolve(.savedPlace(UUID()), location: nil, store: store, catalog: catalog)
+    #expect(board(r) == nil)
+}
+
+@Test func savedPlaceResolvesWithoutLocation() throws {
+    let store = makeStore()
+    let h = home()
+    store.savedPlaces = [h]
+    let b = try #require(board(SourceResolver.resolve(.savedPlace(h.id), location: nil,
+                                                      store: store, catalog: catalog)))
+    #expect(b.place?.id == h.id)
+    #expect(b.direction == .south)
+    #expect(b.meters == nil)
+}
+
+@Test func autoWithNoLocationAndNoHistoryNeedsSetup() {
+    let r = SourceResolver.resolve(.auto(mode: nil), location: nil, store: makeStore(), catalog: catalog)
+    #expect(board(r) == nil)
+}
+
+@Test func autoNoLocationFallsBackToLastKnownLocation() throws {
+    let store = makeStore()
+    store.lastKnownLocation = loc()
+    let b = try #require(board(SourceResolver.resolve(.auto(mode: nil), location: nil,
+                                                      store: store, catalog: catalog)))
+    #expect(b.station.mode == .subway)
+    #expect(b.place == nil)
+}
+
+@Test func autoNoLocationFallsBackToLastUsedPlace() throws {
+    let store = makeStore()
+    let h = home()
+    store.savedPlaces = [h]
+    store.lastUsedPlaceID = h.id
+    let b = try #require(board(SourceResolver.resolve(.auto(mode: nil), location: nil,
+                                                      store: store, catalog: catalog)))
+    #expect(b.place?.id == h.id)
+    #expect(b.direction == .south)
+}
+
+@Test func lastUsedPlaceThatWasDeletedNeedsSetup() {
+    let store = makeStore()
+    store.lastUsedPlaceID = UUID()
+    let r = SourceResolver.resolve(.auto(mode: nil), location: nil, store: store, catalog: catalog)
+    #expect(board(r) == nil)
+}

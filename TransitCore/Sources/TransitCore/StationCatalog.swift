@@ -52,7 +52,7 @@ public struct StationCatalog: Sendable {
         s.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
     }
 
-    private static func haversine(_ lat1: Double, _ lon1: Double, _ lat2: Double, _ lon2: Double) -> Double {
+    static func haversine(_ lat1: Double, _ lon1: Double, _ lat2: Double, _ lon2: Double) -> Double {
         let r = 6_371_000.0
         let p1 = lat1 * .pi / 180, p2 = lat2 * .pi / 180
         let dp = (lat2 - lat1) * .pi / 180, dl = (lon2 - lon1) * .pi / 180
