@@ -1,0 +1,157 @@
+import Foundation
+import Testing
+@testable import TransitCore
+
+private func fixture(_ name: String) throws -> Data {
+    let url = try #require(Bundle.module.url(forResource: "Fixtures/\(name)", withExtension: nil))
+    return try Data(contentsOf: url)
+}
+
+/// All fixtures were captured in one batch; CAPTURED.txt holds the UTC time.
+private func capturedAt() throws -> Date {
+    let text = String(decoding: try fixture("CAPTURED.txt"), as: UTF8.self)
+    let line = try #require(text.split(separator: "\n").first)
+    let stamp = try #require(line.split(separator: " ").last)
+    return try #require(ISO8601DateFormatter().date(from: String(stamp)))
+}
+
+@Suite struct ParserTests {
+    @Test func subwayArrivalsAtOneTenthStreet() throws {
+        let now = try capturedAt()
+        let arrivals = try SubwayFeedParser.arrivals(from: fixture("nyct_gtfs.pb"), stopIDs: ["227"], now: now)
+        #expect(!arrivals.isEmpty)
+        for a in arrivals {
+            #expect(a.time > now)
+            #expect(a.stopID == "227")
+        }
+        #expect(arrivals.contains { $0.direction == .north })
+        #expect(arrivals.contains { $0.direction == .south })
+    }
+
+    @Test func subwayOnlyRequestedStops() throws {
+        let now = try capturedAt()
+        let none = try SubwayFeedParser.arrivals(from: fixture("nyct_gtfs.pb"), stopIDs: ["NOPE"], now: now)
+        #expect(none.isEmpty)
+    }
+
+    @Test func subwayRoutesAreNormalized() throws {
+        let now = try capturedAt()
+        let all = try SubwayFeedParser.arrivals(from: fixture("nyct_gtfs.pb"), stopIDs: ["101", "227", "631", "701"], now: now)
+        #expect(!all.isEmpty)
+        for a in all { #expect(!["6X", "7X", "FX", "SS"].contains(a.route)) }
+    }
+
+    @Test func duplicateTripCountedOnce() throws {
+        let now = try capturedAt()
+        let list = try SubwayFeedParser.arrivals(from: fixture("nyct_gtfs.pb"), stopIDs: ["227"], now: now)
+        let merged = SubwayFeedParser.merge([list, list])
+        #expect(merged.count == list.count)
+        #expect(merged.map(\.time) == merged.map(\.time).sorted())
+    }
+
+    @Test func mergeSortsAcrossLists() {
+        let t = Date(timeIntervalSince1970: 1_000)
+        func a(_ trip: String, _ s: Double) -> Arrival {
+            Arrival(route: "2", direction: .north, stopID: "227", tripID: trip, headsign: "", time: t + s)
+        }
+        let merged = SubwayFeedParser.merge([[a("x", 300), a("y", 100)], [a("z", 200), a("x", 300)]])
+        #expect(merged.map(\.tripID) == ["y", "z", "x"])
+    }
+
+    @Test func pathChristopherStreet() throws {
+        let fetched = try capturedAt()
+        let out = try PathFeedParser.arrivals(from: fixture("ridepath.json"), stationCodes: ["CHR"], fetchedAt: fetched)
+        let list = try #require(out["CHR"])
+        #expect(!list.isEmpty)
+        #expect(list.contains { $0.direction == .north })
+        #expect(list.contains { $0.direction == .south })
+        for a in list {
+            #expect(a.time >= fetched)
+            #expect(!a.headsign.isEmpty)
+            #expect(a.colorHex != nil)
+            #expect(a.stopID == "CHR")
+        }
+    }
+
+    @Test func pathParsesStringSecondsAndLabels() throws {
+        let json = """
+        {"results":[{"consideredStation":"CHR","destinations":[
+          {"label":"ToNY","messages":[{"target":"33S","secondsToArrival":"272","lineColor":"FF9900","headSign":"33rd Street","lastUpdated":"x"}]},
+          {"label":"ToNJ","messages":[{"target":"NWK","secondsToArrival":"0","lineColor":"D93A30","headSign":"Newark","lastUpdated":"x"}]}]}]}
+        """
+        let fetched = Date(timeIntervalSince1970: 5_000)
+        let out = try PathFeedParser.arrivals(from: Data(json.utf8), stationCodes: ["CHR", "HOB"], fetchedAt: fetched)
+        #expect(out["HOB"] == nil)
+        let list = try #require(out["CHR"])
+        let ny = try #require(list.first { $0.direction == .north })
+        #expect(ny.time == fetched + 272)
+        #expect(ny.route == "33S")
+        #expect(ny.headsign == "33rd Street")
+        #expect(ny.colorHex == "FF9900")
+        let nj = try #require(list.first { $0.direction == .south })
+        #expect(nj.time == fetched)
+        #expect(nj.route == "NWK")
+    }
+
+    @Test func pathMissingCodeIsAbsentKey() throws {
+        let out = try PathFeedParser.arrivals(from: fixture("ridepath.json"), stationCodes: ["ZZZ"], fetchedAt: Date())
+        #expect(out["ZZZ"] == nil)
+    }
+
+    @Test func pathHTMLBodyThrows() {
+        #expect(throws: (any Error).self) {
+            try PathFeedParser.arrivals(from: Data("<html>".utf8), stationCodes: ["CHR"], fetchedAt: Date())
+        }
+    }
+
+    @Test func alertsFixtureOnlyActiveUnplanned() throws {
+        let now = try capturedAt()
+        let alerts = try AlertsParser.activeUnplanned(from: fixture("subway_alerts.json"), now: now)
+        let allowed: Set<String> = ["Delays", "Expect Delays", "Part Suspended", "Suspended"]
+        #expect(!alerts.isEmpty)
+        for a in alerts {
+            #expect(allowed.contains(a.type))
+            #expect(!a.header.isEmpty)
+        }
+    }
+
+    @Test func alertsMiniFixture() throws {
+        let json = """
+        {"entity":[
+         {"id":"a","alert":{"active_period":[{"start":100}],
+           "informed_entity":[{"route_id":"A"}],
+           "header_text":{"translation":[{"text":"<p>x</p>","language":"en-html"},{"text":"plain","language":"en"}]},
+           "transit_realtime.mercury_alert":{"alert_type":"Planned - Part Suspended"}}},
+         {"id":"b","alert":{"active_period":[{"start":100}],
+           "informed_entity":[{"route_id":"E"},{"route_id":"F"},{"agency_id":"MTASBWY"}],
+           "header_text":{"translation":[{"text":"E and F delayed","language":"en"}]},
+           "transit_realtime.mercury_alert":{"alert_type":"Delays"}}},
+         {"id":"c","alert":{"active_period":[{"start":9999}],
+           "informed_entity":[{"route_id":"G"}],
+           "header_text":{"translation":[{"text":"future","language":"en"}]},
+           "transit_realtime.mercury_alert":{"alert_type":"Delays"}}},
+         {"id":"d","alert":{"active_period":[{"start":100,"end":200}],
+           "informed_entity":[{"route_id":"L"}],
+           "header_text":{"translation":[{"text":"ended","language":"en"}]},
+           "transit_realtime.mercury_alert":{"alert_type":"Suspended"}}}
+        ]}
+        """
+        let out = try AlertsParser.activeUnplanned(from: Data(json.utf8), now: Date(timeIntervalSince1970: 500))
+        #expect(out.count == 1)
+        #expect(out[0].id == "b")
+        #expect(out[0].type == "Delays")
+        #expect(out[0].header == "E and F delayed")
+        #expect(out[0].routes == ["E", "F"])
+    }
+
+    @Test func alertsHeaderFallsBackToFirstTranslation() throws {
+        let json = """
+        {"entity":[{"id":"b","alert":{"active_period":[{"start":1}],
+           "informed_entity":[{"route_id":"E"}],
+           "header_text":{"translation":[{"text":"hola","language":"es"}]},
+           "transit_realtime.mercury_alert":{"alert_type":"Expect Delays"}}}]}
+        """
+        let out = try AlertsParser.activeUnplanned(from: Data(json.utf8), now: Date(timeIntervalSince1970: 500))
+        #expect(out.first?.header == "hola")
+    }
+}
