@@ -1,0 +1,132 @@
+import Foundation
+import Testing
+@testable import TransitCore
+
+private let now = ISO8601DateFormatter().date(from: "2026-11-20T02:59:37Z")!
+
+private func fixture(_ name: String) throws -> Data {
+    let url = try #require(Bundle.module.url(forResource: "Fixtures/\(name)", withExtension: nil))
+    return try Data(contentsOf: url)
+}
+
+private func at(_ min: Double) -> Date { now.addingTimeInterval(min * 60) }
+
+private func arr(_ route: String, _ dir: Direction, _ min: Double, stop: String = "S1",
+                 head: String = "", color: String? = nil) -> Arrival {
+    Arrival(route: route, direction: dir, stopID: stop, tripID: "\(route)\(dir)\(min)",
+            headsign: head, time: at(min), colorHex: color)
+}
+
+private let station = Station(id: "t", name: "T", mode: .subway, stopIDs: ["S1"], routes: ["1", "2", "3"],
+                              latitude: 0, longitude: 0, northLabel: "Uptown", southLabel: "Downtown")
+
+private func snap(_ arrivals: [Arrival], alerts: [ServiceAlert] = []) -> StationSnapshot {
+    StationSnapshot(stationID: "t", arrivals: arrivals, alerts: alerts, fetchedAt: now)
+}
+
+private func build(_ s: StationSnapshot, st: Station = station, dir: Direction? = nil,
+                   routes: Set<String>? = nil, size: WidgetSize = .large) -> [BoardRow] {
+    BoardBuilder.rows(snapshot: s, station: st, direction: dir, allowedRoutes: routes, size: size, now: now)
+}
+
+@Suite struct BoardBuilderTests {
+    let mixed = [
+        arr("1", .north, 2), arr("1", .north, 8), arr("1", .south, 4),
+        arr("2", .south, 3), arr("2", .south, 9), arr("2", .north, 5),
+        arr("3", .south, 6), arr("3", .north, 7),
+    ]
+
+    @Test func pinnedSouthAndAllowedTwoReturnsOnlyTwoDowntown() {
+        let rows = build(snap(mixed), dir: .south, routes: ["2"])
+        #expect(rows.count == 1)
+        #expect(rows[0].route == "2")
+        #expect(rows[0].direction == .south)
+        #expect(rows[0].label == "Downtown")
+        #expect(rows[0].times == [at(3), at(9)])
+    }
+
+    @Test func nilDirectionReturnsBoth() {
+        let rows = build(snap(mixed), routes: ["1"])
+        #expect(Set(rows.map(\.direction)) == [.north, .south])
+        #expect(rows.count == 2)
+    }
+
+    @Test func mediumCapIsFourOrderedBySoonest() {
+        let rows = build(snap(mixed), size: .medium)
+        #expect(rows.count == 4)
+        #expect(rows.map { $0.times[0] } == [at(2), at(3), at(4), at(5)])
+    }
+
+    @Test func capsPerSize() {
+        let s = snap(mixed)
+        #expect(build(s, size: .small).count == 3)
+        #expect(build(s, size: .large).count == 4)
+    }
+
+    @Test func circularReturnsOne() {
+        let rows = build(snap(mixed), size: .circular)
+        #expect(rows.count == 1)
+        #expect(rows[0].times[0] == at(2))
+    }
+
+    @Test func rectangularReturnsTwo() {
+        #expect(build(snap(mixed), size: .rectangular).count == 2)
+    }
+
+    @Test func pastTimesExcludedAndTimesCappedAtThree() {
+        let s = snap([arr("1", .north, -1), arr("1", .north, 1), arr("1", .north, 2),
+                      arr("1", .north, 3), arr("1", .north, 4)])
+        let rows = build(s)
+        #expect(rows[0].times == [at(1), at(2), at(3)])
+    }
+
+    @Test func noUpcomingTrainsShowsPlaceholderRow() {
+        let rows = build(snap([arr("1", .north, -5)]))
+        #expect(rows == [BoardRow(route: "", direction: .north, label: "No trains",
+                                  times: [], hasAlert: false, colorHex: nil)])
+        #expect(build(snap([])).count == 1)
+        // filtered to nothing also yields the placeholder
+        #expect(build(snap(mixed), routes: ["7"]).first?.label == "No trains")
+    }
+
+    @Test func alertSetsHasAlertOnlyOnMatchingRoute() {
+        let alert = ServiceAlert(id: "a", type: "Delays", header: "h", routes: ["3"])
+        let rows = build(snap(mixed, alerts: [alert]), routes: ["1", "3"])
+        #expect(rows.count == 4)
+        #expect(rows.filter(\.hasAlert).map(\.route) == ["3", "3"])
+    }
+
+    @Test func stopLabelsUsedPerPlatformWithFallback() {
+        let st = Station(id: "t", name: "T", mode: .subway, stopIDs: ["S1", "S2"], routes: ["7"],
+                         latitude: 0, longitude: 0, northLabel: "Uptown", southLabel: "Downtown",
+                         stopLabels: ["S1": ["Queens", "Hudson Yards"]])
+        let rows = build(snap([arr("7", .north, 1, stop: "S1"), arr("7", .south, 2, stop: "S1"),
+                               arr("1", .north, 3, stop: "S2")]), st: st)
+        #expect(rows.map(\.label) == ["Queens", "Hudson Yards", "Uptown"])
+    }
+
+    @Test func pathRowsUseHeadsignAndColor() {
+        let st = Station(id: "path-CHR", name: "Christopher", mode: .path, stopIDs: ["CHR"],
+                         routes: ["33S", "HOB"], latitude: 0, longitude: 0,
+                         northLabel: "To NY", southLabel: "To NJ")
+        let rows = build(snap([arr("33S", .north, 2, head: "33rd Street", color: "D93A30"),
+                               arr("HOB", .south, 4, head: "Hoboken", color: "4D92FB")]), st: st)
+        #expect(rows.map(\.label) == ["33rd Street", "Hoboken"])
+        #expect(rows.map(\.colorHex) == ["D93A30", "4D92FB"])
+    }
+
+    @Test func timesSquareSevenTrainLabels() throws {
+        let cat = StationCatalog.bundled
+        let st = try #require(cat.station(id: "complex-611"))
+        let stops = Set(st.stopIDs)
+        let a = try SubwayFeedParser.arrivals(from: fixture("nyct_gtfs.pb"), stopIDs: stops, now: now)
+        let b = try SubwayFeedParser.arrivals(from: fixture("nyct_gtfs_ace.pb"), stopIDs: stops, now: now)
+        let s = StationSnapshot(stationID: st.id, arrivals: SubwayFeedParser.merge([a, b]), alerts: [], fetchedAt: now)
+        let sevens = BoardBuilder.rows(snapshot: s, station: st, direction: nil, allowedRoutes: ["7"],
+                                       size: .large, now: now)
+        #expect(!sevens.isEmpty)
+        for r in sevens {
+            #expect(r.label == (r.direction == .north ? "Queens" : "Hudson Yards"))
+        }
+    }
+}
