@@ -1,6 +1,6 @@
 # LIRR + Metro-North — Design
 
-Date: 2026-11-21 · Owner: Norman Hoang · Status: draft, awaiting Norman's approval
+Date: 2026-11-21 · Owner: Norman Hoang · Status: approved by Norman 2026-11-21 (he built R1; ruling R16)
 Extends: `2026-11-19-nyc-transit-widget-design.md` (moves LIRR and Metro-North
 out of its non-goals). Everything not mentioned here keeps that spec's rules.
 
