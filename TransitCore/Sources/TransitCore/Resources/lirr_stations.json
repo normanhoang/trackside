@@ -1,0 +1,2120 @@
+[
+ {
+  "id": "lirr-1",
+  "name": "Albertson",
+  "mode": "lirr",
+  "stopIDs": [
+   "1"
+  ],
+  "routes": [
+   "OB"
+  ],
+  "latitude": 40.772063,
+  "longitude": -73.641691,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-4",
+  "name": "Amagansett",
+  "mode": "lirr",
+  "stopIDs": [
+   "4"
+  ],
+  "routes": [
+   "MTK"
+  ],
+  "latitude": 40.98004,
+  "longitude": -72.132334,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-8",
+  "name": "Amityville",
+  "mode": "lirr",
+  "stopIDs": [
+   "8"
+  ],
+  "routes": [
+   "BAB"
+  ],
+  "latitude": 40.680249,
+  "longitude": -73.420312,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-241",
+  "name": "Atlantic Terminal",
+  "mode": "lirr",
+  "stopIDs": [
+   "241"
+  ],
+  "routes": [
+   "BAB",
+   "CTZ",
+   "FR",
+   "HEM",
+   "LB",
+   "PJ",
+   "RON",
+   "WH"
+  ],
+  "latitude": 40.683596,
+  "longitude": -73.975671,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-2",
+  "name": "Auburndale",
+  "mode": "lirr",
+  "stopIDs": [
+   "2"
+  ],
+  "routes": [
+   "PW"
+  ],
+  "latitude": 40.761443,
+  "longitude": -73.789959,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-27",
+  "name": "Babylon",
+  "mode": "lirr",
+  "stopIDs": [
+   "27"
+  ],
+  "routes": [
+   "BAB",
+   "MTK"
+  ],
+  "latitude": 40.700689,
+  "longitude": -73.324056,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-225",
+  "name": "Baldwin",
+  "mode": "lirr",
+  "stopIDs": [
+   "225"
+  ],
+  "routes": [
+   "BAB"
+  ],
+  "latitude": 40.656732,
+  "longitude": -73.607162,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-26",
+  "name": "Bay Shore",
+  "mode": "lirr",
+  "stopIDs": [
+   "26"
+  ],
+  "routes": [
+   "MTK"
+  ],
+  "latitude": 40.724433,
+  "longitude": -73.254083,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-25",
+  "name": "Bayside",
+  "mode": "lirr",
+  "stopIDs": [
+   "25"
+  ],
+  "routes": [
+   "PW"
+  ],
+  "latitude": 40.763152,
+  "longitude": -73.77125,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-23",
+  "name": "Bellerose",
+  "mode": "lirr",
+  "stopIDs": [
+   "23"
+  ],
+  "routes": [
+   "HEM"
+  ],
+  "latitude": 40.722204,
+  "longitude": -73.716653,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-16",
+  "name": "Bellmore",
+  "mode": "lirr",
+  "stopIDs": [
+   "16"
+  ],
+  "routes": [
+   "BAB"
+  ],
+  "latitude": 40.6688,
+  "longitude": -73.52886,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-21",
+  "name": "Bellport",
+  "mode": "lirr",
+  "stopIDs": [
+   "21"
+  ],
+  "routes": [
+   "MTK"
+  ],
+  "latitude": 40.773739,
+  "longitude": -72.943966,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-20",
+  "name": "Bethpage",
+  "mode": "lirr",
+  "stopIDs": [
+   "20"
+  ],
+  "routes": [
+   "RON"
+  ],
+  "latitude": 40.743039,
+  "longitude": -73.483438,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-29",
+  "name": "Brentwood",
+  "mode": "lirr",
+  "stopIDs": [
+   "29"
+  ],
+  "routes": [
+   "RON"
+  ],
+  "latitude": 40.780835,
+  "longitude": -73.243611,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-13",
+  "name": "Bridgehampton",
+  "mode": "lirr",
+  "stopIDs": [
+   "13"
+  ],
+  "routes": [
+   "MTK"
+  ],
+  "latitude": 40.938984,
+  "longitude": -72.310046,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-11",
+  "name": "Broadway",
+  "mode": "lirr",
+  "stopIDs": [
+   "11"
+  ],
+  "routes": [
+   "PW"
+  ],
+  "latitude": 40.761653,
+  "longitude": -73.801766,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-39",
+  "name": "Carle Place",
+  "mode": "lirr",
+  "stopIDs": [
+   "39"
+  ],
+  "routes": [
+   "PJ",
+   "RON"
+  ],
+  "latitude": 40.749207,
+  "longitude": -73.603652,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-32",
+  "name": "Cedarhurst",
+  "mode": "lirr",
+  "stopIDs": [
+   "32"
+  ],
+  "routes": [
+   "FR"
+  ],
+  "latitude": 40.622175,
+  "longitude": -73.726183,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-33",
+  "name": "Central Islip",
+  "mode": "lirr",
+  "stopIDs": [
+   "33"
+  ],
+  "routes": [
+   "RON"
+  ],
+  "latitude": 40.791853,
+  "longitude": -73.194861,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-31",
+  "name": "Centre Avenue",
+  "mode": "lirr",
+  "stopIDs": [
+   "31"
+  ],
+  "routes": [
+   "LB"
+  ],
+  "latitude": 40.648318,
+  "longitude": -73.663967,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-40",
+  "name": "Cold Spring Harbor",
+  "mode": "lirr",
+  "stopIDs": [
+   "40"
+  ],
+  "routes": [
+   "PJ"
+  ],
+  "latitude": 40.835638,
+  "longitude": -73.451086,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-38",
+  "name": "Copiague",
+  "mode": "lirr",
+  "stopIDs": [
+   "38"
+  ],
+  "routes": [
+   "BAB"
+  ],
+  "latitude": 40.681015,
+  "longitude": -73.39834,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-36",
+  "name": "Country Life Press",
+  "mode": "lirr",
+  "stopIDs": [
+   "36"
+  ],
+  "routes": [
+   "HEM"
+  ],
+  "latitude": 40.721457,
+  "longitude": -73.629674,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-44",
+  "name": "Deer Park",
+  "mode": "lirr",
+  "stopIDs": [
+   "44"
+  ],
+  "routes": [
+   "RON"
+  ],
+  "latitude": 40.769484,
+  "longitude": -73.293565,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-42",
+  "name": "Douglaston",
+  "mode": "lirr",
+  "stopIDs": [
+   "42"
+  ],
+  "routes": [
+   "PW"
+  ],
+  "latitude": 40.768069,
+  "longitude": -73.749413,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-48",
+  "name": "East Hampton",
+  "mode": "lirr",
+  "stopIDs": [
+   "48"
+  ],
+  "routes": [
+   "MTK"
+  ],
+  "latitude": 40.965086,
+  "longitude": -72.193242,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-50",
+  "name": "East New York",
+  "mode": "lirr",
+  "stopIDs": [
+   "50"
+  ],
+  "routes": [
+   "BAB",
+   "CTZ",
+   "FR",
+   "HEM",
+   "LB",
+   "PJ",
+   "WH"
+  ],
+  "latitude": 40.675812,
+  "longitude": -73.902809,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-51",
+  "name": "East Rockaway",
+  "mode": "lirr",
+  "stopIDs": [
+   "51"
+  ],
+  "routes": [
+   "LB"
+  ],
+  "latitude": 40.642211,
+  "longitude": -73.658216,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-52",
+  "name": "East Williston",
+  "mode": "lirr",
+  "stopIDs": [
+   "52"
+  ],
+  "routes": [
+   "OB"
+  ],
+  "latitude": 40.756019,
+  "longitude": -73.639408,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-359",
+  "name": "Elmont-UBS Arena",
+  "mode": "lirr",
+  "stopIDs": [
+   "359"
+  ],
+  "routes": [
+   "HEM",
+   "PJ",
+   "RON"
+  ],
+  "latitude": 40.720074,
+  "longitude": -73.725549,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-65",
+  "name": "Far Rockaway",
+  "mode": "lirr",
+  "stopIDs": [
+   "65"
+  ],
+  "routes": [
+   "FR"
+  ],
+  "latitude": 40.609143,
+  "longitude": -73.750541,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-59",
+  "name": "Farmingdale",
+  "mode": "lirr",
+  "stopIDs": [
+   "59"
+  ],
+  "routes": [
+   "RON"
+  ],
+  "latitude": 40.735915,
+  "longitude": -73.441239,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-63",
+  "name": "Floral Park",
+  "mode": "lirr",
+  "stopIDs": [
+   "63"
+  ],
+  "routes": [
+   "HEM",
+   "PJ",
+   "RON"
+  ],
+  "latitude": 40.724637,
+  "longitude": -73.706397,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-56",
+  "name": "Flushing Main Street",
+  "mode": "lirr",
+  "stopIDs": [
+   "56"
+  ],
+  "routes": [
+   "PW"
+  ],
+  "latitude": 40.757895,
+  "longitude": -73.831347,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-55",
+  "name": "Forest Hills",
+  "mode": "lirr",
+  "stopIDs": [
+   "55"
+  ],
+  "routes": [
+   "BAB",
+   "CTZ",
+   "FR",
+   "HEM",
+   "LB",
+   "PJ",
+   "RON",
+   "WH"
+  ],
+  "latitude": 40.719576,
+  "longitude": -73.844814,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-64",
+  "name": "Freeport",
+  "mode": "lirr",
+  "stopIDs": [
+   "64"
+  ],
+  "routes": [
+   "BAB"
+  ],
+  "latitude": 40.657458,
+  "longitude": -73.582324,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-68",
+  "name": "Garden City",
+  "mode": "lirr",
+  "stopIDs": [
+   "68"
+  ],
+  "routes": [
+   "HEM"
+  ],
+  "latitude": 40.723102,
+  "longitude": -73.640361,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-66",
+  "name": "Gibson",
+  "mode": "lirr",
+  "stopIDs": [
+   "66"
+  ],
+  "routes": [
+   "FR"
+  ],
+  "latitude": 40.649252,
+  "longitude": -73.701835,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-67",
+  "name": "Glen Cove",
+  "mode": "lirr",
+  "stopIDs": [
+   "67"
+  ],
+  "routes": [
+   "OB"
+  ],
+  "latitude": 40.865834,
+  "longitude": -73.616166,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-71",
+  "name": "Glen Head",
+  "mode": "lirr",
+  "stopIDs": [
+   "71"
+  ],
+  "routes": [
+   "OB"
+  ],
+  "latitude": 40.832225,
+  "longitude": -73.626118,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-76",
+  "name": "Glen Street",
+  "mode": "lirr",
+  "stopIDs": [
+   "76"
+  ],
+  "routes": [
+   "OB"
+  ],
+  "latitude": 40.857981,
+  "longitude": -73.621217,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-349",
+  "name": "Grand Central",
+  "mode": "lirr",
+  "stopIDs": [
+   "349"
+  ],
+  "routes": [
+   "BAB",
+   "CTZ",
+   "FR",
+   "HEM",
+   "LB",
+   "PJ",
+   "PW",
+   "RON",
+   "WH"
+  ],
+  "latitude": 40.755162,
+  "longitude": -73.975455,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-72",
+  "name": "Great Neck",
+  "mode": "lirr",
+  "stopIDs": [
+   "72"
+  ],
+  "routes": [
+   "PW"
+  ],
+  "latitude": 40.787216,
+  "longitude": -73.7261,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-74",
+  "name": "Great River",
+  "mode": "lirr",
+  "stopIDs": [
+   "74"
+  ],
+  "routes": [
+   "MTK"
+  ],
+  "latitude": 40.740444,
+  "longitude": -73.170196,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-78",
+  "name": "Greenlawn",
+  "mode": "lirr",
+  "stopIDs": [
+   "78"
+  ],
+  "routes": [
+   "PJ"
+  ],
+  "latitude": 40.868665,
+  "longitude": -73.36285,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-73",
+  "name": "Greenport",
+  "mode": "lirr",
+  "stopIDs": [
+   "73"
+  ],
+  "routes": [
+   "GP"
+  ],
+  "latitude": 41.09971,
+  "longitude": -72.363104,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-77",
+  "name": "Greenvale",
+  "mode": "lirr",
+  "stopIDs": [
+   "77"
+  ],
+  "routes": [
+   "OB"
+  ],
+  "latitude": 40.815716,
+  "longitude": -73.626872,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-83",
+  "name": "Hampton Bays",
+  "mode": "lirr",
+  "stopIDs": [
+   "83"
+  ],
+  "routes": [
+   "MTK"
+  ],
+  "latitude": 40.876609,
+  "longitude": -72.523949,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-84",
+  "name": "Hempstead",
+  "mode": "lirr",
+  "stopIDs": [
+   "84"
+  ],
+  "routes": [
+   "HEM"
+  ],
+  "latitude": 40.713297,
+  "longitude": -73.625032,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-85",
+  "name": "Hempstead Gardens",
+  "mode": "lirr",
+  "stopIDs": [
+   "85"
+  ],
+  "routes": [
+   "WH"
+  ],
+  "latitude": 40.694914,
+  "longitude": -73.646209,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-94",
+  "name": "Hewlett",
+  "mode": "lirr",
+  "stopIDs": [
+   "94"
+  ],
+  "routes": [
+   "FR"
+  ],
+  "latitude": 40.636764,
+  "longitude": -73.705139,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-92",
+  "name": "Hicksville",
+  "mode": "lirr",
+  "stopIDs": [
+   "92"
+  ],
+  "routes": [
+   "MTK",
+   "PJ",
+   "RON"
+  ],
+  "latitude": 40.767175,
+  "longitude": -73.528533,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-86",
+  "name": "Hillside Facility",
+  "mode": "lirr",
+  "stopIDs": [
+   "86"
+  ],
+  "routes": [
+   "HEM",
+   "MTK",
+   "PJ",
+   "RON"
+  ],
+  "latitude": 40.707736,
+  "longitude": -73.776959,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-89",
+  "name": "Hollis",
+  "mode": "lirr",
+  "stopIDs": [
+   "89"
+  ],
+  "routes": [
+   "HEM",
+   "PJ",
+   "RON"
+  ],
+  "latitude": 40.710182,
+  "longitude": -73.766753,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-90",
+  "name": "Hunterspoint Avenue",
+  "mode": "lirr",
+  "stopIDs": [
+   "90"
+  ],
+  "routes": [
+   "MTK",
+   "OB",
+   "PJ"
+  ],
+  "latitude": 40.74239,
+  "longitude": -73.94679,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-91",
+  "name": "Huntington",
+  "mode": "lirr",
+  "stopIDs": [
+   "91"
+  ],
+  "routes": [
+   "PJ"
+  ],
+  "latitude": 40.85301,
+  "longitude": -73.409526,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-101",
+  "name": "Inwood",
+  "mode": "lirr",
+  "stopIDs": [
+   "101"
+  ],
+  "routes": [
+   "FR"
+  ],
+  "latitude": 40.612288,
+  "longitude": -73.744184,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-99",
+  "name": "Island Park",
+  "mode": "lirr",
+  "stopIDs": [
+   "99"
+  ],
+  "routes": [
+   "LB"
+  ],
+  "latitude": 40.601299,
+  "longitude": -73.654742,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-100",
+  "name": "Islip",
+  "mode": "lirr",
+  "stopIDs": [
+   "100"
+  ],
+  "routes": [
+   "MTK"
+  ],
+  "latitude": 40.735834,
+  "longitude": -73.209321,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-102",
+  "name": "Jamaica",
+  "mode": "lirr",
+  "stopIDs": [
+   "102"
+  ],
+  "routes": [
+   "BAB",
+   "CTZ",
+   "FR",
+   "HEM",
+   "LB",
+   "MTK",
+   "OB",
+   "PJ",
+   "RON",
+   "WH"
+  ],
+  "latitude": 40.699608,
+  "longitude": -73.80853,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-107",
+  "name": "Kew Gardens",
+  "mode": "lirr",
+  "stopIDs": [
+   "107"
+  ],
+  "routes": [
+   "BAB",
+   "CTZ",
+   "FR",
+   "HEM",
+   "LB",
+   "PJ",
+   "RON",
+   "WH"
+  ],
+  "latitude": 40.709649,
+  "longitude": -73.830888,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-111",
+  "name": "Kings Park",
+  "mode": "lirr",
+  "stopIDs": [
+   "111"
+  ],
+  "routes": [
+   "PJ"
+  ],
+  "latitude": 40.883667,
+  "longitude": -73.256248,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-124",
+  "name": "Lakeview",
+  "mode": "lirr",
+  "stopIDs": [
+   "124"
+  ],
+  "routes": [
+   "WH"
+  ],
+  "latitude": 40.685856,
+  "longitude": -73.652138,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-122",
+  "name": "Laurelton",
+  "mode": "lirr",
+  "stopIDs": [
+   "122"
+  ],
+  "routes": [
+   "BAB",
+   "FR",
+   "LB"
+  ],
+  "latitude": 40.668483,
+  "longitude": -73.751747,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-114",
+  "name": "Lawrence",
+  "mode": "lirr",
+  "stopIDs": [
+   "114"
+  ],
+  "routes": [
+   "FR"
+  ],
+  "latitude": 40.615735,
+  "longitude": -73.7359,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-117",
+  "name": "Lindenhurst",
+  "mode": "lirr",
+  "stopIDs": [
+   "117"
+  ],
+  "routes": [
+   "BAB"
+  ],
+  "latitude": 40.688265,
+  "longitude": -73.369211,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-120",
+  "name": "Little Neck",
+  "mode": "lirr",
+  "stopIDs": [
+   "120"
+  ],
+  "routes": [
+   "PW"
+  ],
+  "latitude": 40.775044,
+  "longitude": -73.740647,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-119",
+  "name": "Locust Manor",
+  "mode": "lirr",
+  "stopIDs": [
+   "119"
+  ],
+  "routes": [
+   "FR",
+   "LB"
+  ],
+  "latitude": 40.675139,
+  "longitude": -73.765043,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-123",
+  "name": "Locust Valley",
+  "mode": "lirr",
+  "stopIDs": [
+   "123"
+  ],
+  "routes": [
+   "OB"
+  ],
+  "latitude": 40.874467,
+  "longitude": -73.598303,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-113",
+  "name": "Long Beach",
+  "mode": "lirr",
+  "stopIDs": [
+   "113"
+  ],
+  "routes": [
+   "LB"
+  ],
+  "latitude": 40.590182,
+  "longitude": -73.664818,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-118",
+  "name": "Long Island City",
+  "mode": "lirr",
+  "stopIDs": [
+   "118"
+  ],
+  "routes": [
+   "MTK",
+   "OB",
+   "PJ"
+  ],
+  "latitude": 40.741343,
+  "longitude": -73.957639,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-125",
+  "name": "Lynbrook",
+  "mode": "lirr",
+  "stopIDs": [
+   "125"
+  ],
+  "routes": [
+   "BAB",
+   "LB"
+  ],
+  "latitude": 40.656058,
+  "longitude": -73.676071,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-142",
+  "name": "Malverne",
+  "mode": "lirr",
+  "stopIDs": [
+   "142"
+  ],
+  "routes": [
+   "WH"
+  ],
+  "latitude": 40.675478,
+  "longitude": -73.668864,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-131",
+  "name": "Manhasset",
+  "mode": "lirr",
+  "stopIDs": [
+   "131"
+  ],
+  "routes": [
+   "PW"
+  ],
+  "latitude": 40.796724,
+  "longitude": -73.699899,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-136",
+  "name": "Massapequa",
+  "mode": "lirr",
+  "stopIDs": [
+   "136"
+  ],
+  "routes": [
+   "BAB"
+  ],
+  "latitude": 40.67693,
+  "longitude": -73.469056,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-135",
+  "name": "Massapequa Park",
+  "mode": "lirr",
+  "stopIDs": [
+   "135"
+  ],
+  "routes": [
+   "BAB"
+  ],
+  "latitude": 40.677859,
+  "longitude": -73.454737,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-140",
+  "name": "Mastic-Shirley",
+  "mode": "lirr",
+  "stopIDs": [
+   "140"
+  ],
+  "routes": [
+   "MTK"
+  ],
+  "latitude": 40.798988,
+  "longitude": -72.864423,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-126",
+  "name": "Mattituck",
+  "mode": "lirr",
+  "stopIDs": [
+   "126"
+  ],
+  "routes": [
+   "GP"
+  ],
+  "latitude": 40.991794,
+  "longitude": -72.536062,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-129",
+  "name": "Medford",
+  "mode": "lirr",
+  "stopIDs": [
+   "129"
+  ],
+  "routes": [
+   "GP"
+  ],
+  "latitude": 40.817397,
+  "longitude": -72.998909,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-127",
+  "name": "Merillon Avenue",
+  "mode": "lirr",
+  "stopIDs": [
+   "127"
+  ],
+  "routes": [
+   "PJ",
+   "RON"
+  ],
+  "latitude": 40.735169,
+  "longitude": -73.662521,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-226",
+  "name": "Merrick",
+  "mode": "lirr",
+  "stopIDs": [
+   "226"
+  ],
+  "routes": [
+   "BAB"
+  ],
+  "latitude": 40.6638,
+  "longitude": -73.550621,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-199",
+  "name": "Mets-Willets Point",
+  "mode": "lirr",
+  "stopIDs": [
+   "199"
+  ],
+  "routes": [
+   "PW"
+  ],
+  "latitude": 40.752398,
+  "longitude": -73.843701,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-132",
+  "name": "Mineola",
+  "mode": "lirr",
+  "stopIDs": [
+   "132"
+  ],
+  "routes": [
+   "MTK",
+   "OB",
+   "PJ",
+   "RON"
+  ],
+  "latitude": 40.740347,
+  "longitude": -73.640863,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-141",
+  "name": "Montauk",
+  "mode": "lirr",
+  "stopIDs": [
+   "141"
+  ],
+  "routes": [
+   "MTK"
+  ],
+  "latitude": 41.047109,
+  "longitude": -71.953881,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-130",
+  "name": "Murray Hill",
+  "mode": "lirr",
+  "stopIDs": [
+   "130"
+  ],
+  "routes": [
+   "PW"
+  ],
+  "latitude": 40.762709,
+  "longitude": -73.814539,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-149",
+  "name": "Nassau Boulevard",
+  "mode": "lirr",
+  "stopIDs": [
+   "149"
+  ],
+  "routes": [
+   "HEM"
+  ],
+  "latitude": 40.722962,
+  "longitude": -73.662698,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-152",
+  "name": "New Hyde Park",
+  "mode": "lirr",
+  "stopIDs": [
+   "152"
+  ],
+  "routes": [
+   "PJ",
+   "RON"
+  ],
+  "latitude": 40.730757,
+  "longitude": -73.680959,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-153",
+  "name": "Northport",
+  "mode": "lirr",
+  "stopIDs": [
+   "153"
+  ],
+  "routes": [
+   "PJ"
+  ],
+  "latitude": 40.88065,
+  "longitude": -73.328485,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-148",
+  "name": "Nostrand Avenue",
+  "mode": "lirr",
+  "stopIDs": [
+   "148"
+  ],
+  "routes": [
+   "BAB",
+   "CTZ",
+   "FR",
+   "HEM",
+   "LB",
+   "PJ",
+   "WH"
+  ],
+  "latitude": 40.678388,
+  "longitude": -73.948221,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-157",
+  "name": "Oakdale",
+  "mode": "lirr",
+  "stopIDs": [
+   "157"
+  ],
+  "routes": [
+   "MTK"
+  ],
+  "latitude": 40.743433,
+  "longitude": -73.132435,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-155",
+  "name": "Oceanside",
+  "mode": "lirr",
+  "stopIDs": [
+   "155"
+  ],
+  "routes": [
+   "LB"
+  ],
+  "latitude": 40.634721,
+  "longitude": -73.654666,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-154",
+  "name": "Oyster Bay",
+  "mode": "lirr",
+  "stopIDs": [
+   "154"
+  ],
+  "routes": [
+   "OB"
+  ],
+  "latitude": 40.875338,
+  "longitude": -73.534034,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-163",
+  "name": "Patchogue",
+  "mode": "lirr",
+  "stopIDs": [
+   "163"
+  ],
+  "routes": [
+   "MTK"
+  ],
+  "latitude": 40.761879,
+  "longitude": -73.015745,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-237",
+  "name": "Penn Station",
+  "mode": "lirr",
+  "stopIDs": [
+   "237"
+  ],
+  "routes": [
+   "BAB",
+   "CTZ",
+   "FR",
+   "HEM",
+   "LB",
+   "MTK",
+   "OB",
+   "PJ",
+   "PW",
+   "RON",
+   "WH"
+  ],
+  "latitude": 40.750588,
+  "longitude": -73.993584,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-165",
+  "name": "Pinelawn",
+  "mode": "lirr",
+  "stopIDs": [
+   "165"
+  ],
+  "routes": [
+   "RON"
+  ],
+  "latitude": 40.745359,
+  "longitude": -73.399601,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-162",
+  "name": "Plandome",
+  "mode": "lirr",
+  "stopIDs": [
+   "162"
+  ],
+  "routes": [
+   "PW"
+  ],
+  "latitude": 40.810699,
+  "longitude": -73.695214,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-164",
+  "name": "Port Jefferson",
+  "mode": "lirr",
+  "stopIDs": [
+   "164"
+  ],
+  "routes": [
+   "PJ"
+  ],
+  "latitude": 40.934553,
+  "longitude": -73.052502,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-171",
+  "name": "Port Washington",
+  "mode": "lirr",
+  "stopIDs": [
+   "171"
+  ],
+  "routes": [
+   "PW"
+  ],
+  "latitude": 40.829035,
+  "longitude": -73.687401,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-175",
+  "name": "Queens Village",
+  "mode": "lirr",
+  "stopIDs": [
+   "175"
+  ],
+  "routes": [
+   "HEM",
+   "PJ",
+   "RON"
+  ],
+  "latitude": 40.717458,
+  "longitude": -73.73646,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-176",
+  "name": "Riverhead",
+  "mode": "lirr",
+  "stopIDs": [
+   "176"
+  ],
+  "routes": [
+   "GP"
+  ],
+  "latitude": 40.919839,
+  "longitude": -72.666911,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-183",
+  "name": "Rockville Centre",
+  "mode": "lirr",
+  "stopIDs": [
+   "183"
+  ],
+  "routes": [
+   "BAB"
+  ],
+  "latitude": 40.658318,
+  "longitude": -73.646549,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-179",
+  "name": "Ronkonkoma",
+  "mode": "lirr",
+  "stopIDs": [
+   "179"
+  ],
+  "routes": [
+   "GP",
+   "RON"
+  ],
+  "latitude": 40.808086,
+  "longitude": -73.10594,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-180",
+  "name": "Rosedale",
+  "mode": "lirr",
+  "stopIDs": [
+   "180"
+  ],
+  "routes": [
+   "FR",
+   "LB"
+  ],
+  "latitude": 40.665949,
+  "longitude": -73.735548,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-182",
+  "name": "Roslyn",
+  "mode": "lirr",
+  "stopIDs": [
+   "182"
+  ],
+  "routes": [
+   "OB"
+  ],
+  "latitude": 40.790478,
+  "longitude": -73.643262,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-204",
+  "name": "Sayville",
+  "mode": "lirr",
+  "stopIDs": [
+   "204"
+  ],
+  "routes": [
+   "MTK"
+  ],
+  "latitude": 40.740354,
+  "longitude": -73.086455,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-185",
+  "name": "Sea Cliff",
+  "mode": "lirr",
+  "stopIDs": [
+   "185"
+  ],
+  "routes": [
+   "OB"
+  ],
+  "latitude": 40.852368,
+  "longitude": -73.625417,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-187",
+  "name": "Seaford",
+  "mode": "lirr",
+  "stopIDs": [
+   "187"
+  ],
+  "routes": [
+   "BAB"
+  ],
+  "latitude": 40.675724,
+  "longitude": -73.486568,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-202",
+  "name": "Smithtown",
+  "mode": "lirr",
+  "stopIDs": [
+   "202"
+  ],
+  "routes": [
+   "PJ"
+  ],
+  "latitude": 40.856548,
+  "longitude": -73.198032,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-191",
+  "name": "Southampton",
+  "mode": "lirr",
+  "stopIDs": [
+   "191"
+  ],
+  "routes": [
+   "MTK"
+  ],
+  "latitude": 40.894719,
+  "longitude": -72.390124,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-190",
+  "name": "Southold",
+  "mode": "lirr",
+  "stopIDs": [
+   "190"
+  ],
+  "routes": [
+   "GP"
+  ],
+  "latitude": 41.066321,
+  "longitude": -72.42788,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-198",
+  "name": "Speonk",
+  "mode": "lirr",
+  "stopIDs": [
+   "198"
+  ],
+  "routes": [
+   "MTK"
+  ],
+  "latitude": 40.821315,
+  "longitude": -72.705262,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-184",
+  "name": "St. Albans",
+  "mode": "lirr",
+  "stopIDs": [
+   "184"
+  ],
+  "routes": [
+   "BAB",
+   "WH"
+  ],
+  "latitude": 40.691183,
+  "longitude": -73.765509,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-193",
+  "name": "St. James",
+  "mode": "lirr",
+  "stopIDs": [
+   "193"
+  ],
+  "routes": [
+   "PJ"
+  ],
+  "latitude": 40.882169,
+  "longitude": -73.159507,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-195",
+  "name": "Stewart Manor",
+  "mode": "lirr",
+  "stopIDs": [
+   "195"
+  ],
+  "routes": [
+   "HEM"
+  ],
+  "latitude": 40.723028,
+  "longitude": -73.68102,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-14",
+  "name": "Stony Brook",
+  "mode": "lirr",
+  "stopIDs": [
+   "14"
+  ],
+  "routes": [
+   "PJ"
+  ],
+  "latitude": 40.920323,
+  "longitude": -73.128549,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-205",
+  "name": "Syosset",
+  "mode": "lirr",
+  "stopIDs": [
+   "205"
+  ],
+  "routes": [
+   "PJ"
+  ],
+  "latitude": 40.824857,
+  "longitude": -73.500446,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-211",
+  "name": "Valley Stream",
+  "mode": "lirr",
+  "stopIDs": [
+   "211"
+  ],
+  "routes": [
+   "BAB",
+   "FR",
+   "LB"
+  ],
+  "latitude": 40.661518,
+  "longitude": -73.704759,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-215",
+  "name": "Wantagh",
+  "mode": "lirr",
+  "stopIDs": [
+   "215"
+  ],
+  "routes": [
+   "BAB"
+  ],
+  "latitude": 40.67299,
+  "longitude": -73.508965,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-216",
+  "name": "West Hempstead",
+  "mode": "lirr",
+  "stopIDs": [
+   "216"
+  ],
+  "routes": [
+   "WH"
+  ],
+  "latitude": 40.701961,
+  "longitude": -73.641644,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-213",
+  "name": "Westbury",
+  "mode": "lirr",
+  "stopIDs": [
+   "213"
+  ],
+  "routes": [
+   "PJ",
+   "RON"
+  ],
+  "latitude": 40.753454,
+  "longitude": -73.585866,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-233",
+  "name": "Westhampton",
+  "mode": "lirr",
+  "stopIDs": [
+   "233"
+  ],
+  "routes": [
+   "MTK"
+  ],
+  "latitude": 40.830305,
+  "longitude": -72.650325,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-219",
+  "name": "Westwood",
+  "mode": "lirr",
+  "stopIDs": [
+   "219"
+  ],
+  "routes": [
+   "WH"
+  ],
+  "latitude": 40.668372,
+  "longitude": -73.681209,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-217",
+  "name": "Woodmere",
+  "mode": "lirr",
+  "stopIDs": [
+   "217"
+  ],
+  "routes": [
+   "FR"
+  ],
+  "latitude": 40.631336,
+  "longitude": -73.713715,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-214",
+  "name": "Woodside",
+  "mode": "lirr",
+  "stopIDs": [
+   "214"
+  ],
+  "routes": [
+   "BAB",
+   "CTZ",
+   "FR",
+   "HEM",
+   "LB",
+   "PJ",
+   "PW",
+   "RON",
+   "WH"
+  ],
+  "latitude": 40.745851,
+  "longitude": -73.902975,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-220",
+  "name": "Wyandanch",
+  "mode": "lirr",
+  "stopIDs": [
+   "220"
+  ],
+  "routes": [
+   "RON"
+  ],
+  "latitude": 40.754801,
+  "longitude": -73.358066,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "lirr-223",
+  "name": "Yaphank-BNL",
+  "mode": "lirr",
+  "stopIDs": [
+   "223"
+  ],
+  "routes": [
+   "GP"
+  ],
+  "latitude": 40.84927,
+  "longitude": -72.864466,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ }
+]

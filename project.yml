@@ -1,0 +1,79 @@
+name: NYCTransit
+options:
+  bundleIdPrefix: com.normanhoang
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: DZRPJF9JB6
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  TransitCore:
+    path: TransitCore
+targets:
+  NYCTransit:
+    type: application
+    platform: iOS
+    sources:
+      - NYCTransit
+      - Shared
+    dependencies:
+      - package: TransitCore
+      - target: NYCTransitWidgets
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.normanhoang.nyctransit
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    entitlements:
+      path: NYCTransit/NYCTransit.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.normanhoang.nyctransit
+    info:
+      path: NYCTransit/Info.plist
+      properties:
+        CFBundleDisplayName: Trackside
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSLocationWhenInUseUsageDescription: "Finds the nearest subway, PATH, LIRR or Metro-North station to show live train times."
+        NSSupportsLiveActivities: true
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationQueriesSchemes:
+          - comgooglemaps
+  NYCTransitWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - NYCTransitWidgets
+      - Shared
+    dependencies:
+      - package: TransitCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.normanhoang.nyctransit.widgets
+        TARGETED_DEVICE_FAMILY: "1"
+    entitlements:
+      path: NYCTransitWidgets/NYCTransitWidgets.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.normanhoang.nyctransit
+    info:
+      path: NYCTransitWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Trackside
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSWidgetWantsLocation: true
+        ITSAppUsesNonExemptEncryption: false
+        NSLocationWhenInUseUsageDescription: "Finds the nearest subway, PATH, LIRR or Metro-North station to show live train times."
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension

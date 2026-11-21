@@ -1,0 +1,58 @@
+# Task R2 build log (2026-11-21T19:35:57Z)
+
+## RED: cd TransitCore && swift test (new tests before implementation; compile errors for missing API)
+    |                                             `- error: type 'BoardBuilder' has no member 'tracked'
+    |                          `- error: value of type 'BoardRow' has no member 'tracks'
+    |                       `- error: value of type 'AppSettings' has no member 'autoModes'
+    |                       `- error: value of type 'AppSettings' has no member 'enabledModes'
+    |                     `- error: value of type 'AppSettings' has no member 'autoModes'
+    |                     `- error: value of type 'AppSettings' has no member 'enabledModes'
+    |                   `- error: value of type 'AppSettings' has no member 'autoModes'
+    |                   `- error: value of type 'AppSettings' has no member 'effectiveAutoModes'
+    |                   `- error: value of type 'AppSettings' has no member 'enabledModes'
+    |                 `- error: type 'Resolution' has no member 'systemOff'
+    |           `- error: value of type 'AppSettings' has no member 'autoModes'
+    |           `- error: value of type 'AppSettings' has no member 'enabledModes'
+    |       `- error: value of type 'AppSettings' has no member 'autoModes'
+    |       `- error: value of type 'AppSettings' has no member 'enabledModes'
+   |                                                             `- error: extra argument 'modes' in call
+
+## GREEN: cd TransitCore && swift test (last 15 lines)
+✔ Suite StationCatalogTests passed after 0.140 seconds.
+✔ Test railRowsOneTrainPerRow() passed after 0.130 seconds.
+✔ Test railRowsIgnoreTrainLabelSetting() passed after 0.130 seconds.
+✔ Test trackedSubwayUnchanged() passed after 0.132 seconds.
+✔ Test timesSquareSevenTrainLabels() passed after 0.139 seconds.
+✔ Suite BoardBuilderTests passed after 0.154 seconds.
+✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.146 seconds.
+✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.152 seconds.
+✔ Test alertsFailureStillSavesArrivals() passed after 0.153 seconds.
+✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.156 seconds.
+✔ Suite TransitClientTests passed after 0.166 seconds.
+✔ Test railRefreshSharesOneDownload() passed after 0.179 seconds.
+✔ Test railRefreshFailureKeepsSnapshot() passed after 0.205 seconds.
+✔ Suite RailTests passed after 0.216 seconds.
+✔ Test run with 137 tests in 11 suites passed after 0.216 seconds.
+
+## xcodegen generate (last 15 lines)
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/normanhoang/repos/nyc_transit_widget/NYCTransit.xcodeproj
+
+## xcodebuild -scheme NYCTransit -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' build (last 15 lines)
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Intermediates.noindex/NYCTransit.build/Debug-iphonesimulator/NYCTransit.build/NYCTransit.app.xcent --timestamp\=none --generate-entitlement-der /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app/PlugIns/NYCTransitWidgets.appex (in target 'NYCTransit' from project 'NYCTransit')
+    cd /Users/normanhoang/repos/nyc_transit_widget
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app/PlugIns/NYCTransitWidgets.appex -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app/Info.plist
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app (in target 'NYCTransit' from project 'NYCTransit')
+    cd /Users/normanhoang/repos/nyc_transit_widget
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app -shallow-bundle -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+

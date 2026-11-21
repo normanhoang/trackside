@@ -1,0 +1,235 @@
+[
+ {
+  "id": "path-NWK",
+  "latitude": 40.7345,
+  "longitude": -74.1641,
+  "mode": "path",
+  "name": "Newark",
+  "northLabel": "To NY",
+  "routes": [
+   "WTC"
+  ],
+  "southLabel": "To NJ",
+  "stopIDs": [
+   "NWK"
+  ],
+  "stopLabels": {}
+ },
+ {
+  "id": "path-HAR",
+  "latitude": 40.7393,
+  "longitude": -74.1558,
+  "mode": "path",
+  "name": "Harrison",
+  "northLabel": "To NY",
+  "routes": [
+   "NWK",
+   "WTC"
+  ],
+  "southLabel": "To NJ",
+  "stopIDs": [
+   "HAR"
+  ],
+  "stopLabels": {}
+ },
+ {
+  "id": "path-JSQ",
+  "latitude": 40.7329,
+  "longitude": -74.0627,
+  "mode": "path",
+  "name": "Journal Square",
+  "northLabel": "To NY",
+  "routes": [
+   "33S",
+   "HOB",
+   "NWK",
+   "WTC"
+  ],
+  "southLabel": "To NJ",
+  "stopIDs": [
+   "JSQ"
+  ],
+  "stopLabels": {}
+ },
+ {
+  "id": "path-GRV",
+  "latitude": 40.7197,
+  "longitude": -74.0434,
+  "mode": "path",
+  "name": "Grove Street",
+  "northLabel": "To NY",
+  "routes": [
+   "33S",
+   "HOB",
+   "JSQ",
+   "NWK",
+   "WTC"
+  ],
+  "southLabel": "To NJ",
+  "stopIDs": [
+   "GRV"
+  ],
+  "stopLabels": {}
+ },
+ {
+  "id": "path-NEW",
+  "latitude": 40.727,
+  "longitude": -74.0338,
+  "mode": "path",
+  "name": "Newport",
+  "northLabel": "To NY",
+  "routes": [
+   "33S",
+   "HOB",
+   "JSQ",
+   "WTC"
+  ],
+  "southLabel": "To NJ",
+  "stopIDs": [
+   "NEW"
+  ],
+  "stopLabels": {}
+ },
+ {
+  "id": "path-EXP",
+  "latitude": 40.7168,
+  "longitude": -74.0323,
+  "mode": "path",
+  "name": "Exchange Place",
+  "northLabel": "To NY",
+  "routes": [
+   "HOB",
+   "NWK",
+   "WTC"
+  ],
+  "southLabel": "To NJ",
+  "stopIDs": [
+   "EXP"
+  ],
+  "stopLabels": {}
+ },
+ {
+  "id": "path-HOB",
+  "latitude": 40.7345,
+  "longitude": -74.0287,
+  "mode": "path",
+  "name": "Hoboken",
+  "northLabel": "To NY",
+  "routes": [
+   "33S",
+   "JSQ",
+   "WTC"
+  ],
+  "southLabel": "To NJ",
+  "stopIDs": [
+   "HOB"
+  ],
+  "stopLabels": {}
+ },
+ {
+  "id": "path-WTC",
+  "latitude": 40.7127,
+  "longitude": -74.0099,
+  "mode": "path",
+  "name": "World Trade Center",
+  "northLabel": "To NY",
+  "routes": [
+   "HOB",
+   "NWK"
+  ],
+  "southLabel": "To NJ",
+  "stopIDs": [
+   "WTC"
+  ],
+  "stopLabels": {}
+ },
+ {
+  "id": "path-CHR",
+  "latitude": 40.733,
+  "longitude": -74.007,
+  "mode": "path",
+  "name": "Christopher Street",
+  "northLabel": "To NY",
+  "routes": [
+   "33S",
+   "HOB",
+   "JSQ"
+  ],
+  "southLabel": "To NJ",
+  "stopIDs": [
+   "CHR"
+  ],
+  "stopLabels": {}
+ },
+ {
+  "id": "path-09S",
+  "latitude": 40.7343,
+  "longitude": -73.9991,
+  "mode": "path",
+  "name": "9th Street",
+  "northLabel": "To NY",
+  "routes": [
+   "33S",
+   "HOB",
+   "JSQ"
+  ],
+  "southLabel": "To NJ",
+  "stopIDs": [
+   "09S"
+  ],
+  "stopLabels": {}
+ },
+ {
+  "id": "path-14S",
+  "latitude": 40.7374,
+  "longitude": -73.9968,
+  "mode": "path",
+  "name": "14th Street",
+  "northLabel": "To NY",
+  "routes": [
+   "33S",
+   "HOB",
+   "JSQ"
+  ],
+  "southLabel": "To NJ",
+  "stopIDs": [
+   "14S"
+  ],
+  "stopLabels": {}
+ },
+ {
+  "id": "path-23S",
+  "latitude": 40.7429,
+  "longitude": -73.9929,
+  "mode": "path",
+  "name": "23rd Street",
+  "northLabel": "To NY",
+  "routes": [
+   "33S",
+   "HOB",
+   "JSQ"
+  ],
+  "southLabel": "To NJ",
+  "stopIDs": [
+   "23S"
+  ],
+  "stopLabels": {}
+ },
+ {
+  "id": "path-33S",
+  "latitude": 40.7491,
+  "longitude": -73.988,
+  "mode": "path",
+  "name": "33rd Street",
+  "northLabel": "To NY",
+  "routes": [
+   "HOB",
+   "JSQ"
+  ],
+  "southLabel": "To NJ",
+  "stopIDs": [
+   "33S"
+  ],
+  "stopLabels": {}
+ }
+]

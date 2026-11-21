@@ -1,0 +1,61 @@
+# Task 11 — Mac verify output (2026-11-21)
+
+## xcodegen generate
+```
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/normanhoang/repos/nyc_transit_widget/NYCTransit.xcodeproj
+```
+
+## xcodebuild -scheme NYCTransit -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' build
+```
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Intermediates.noindex/NYCTransit.build/Debug-iphonesimulator/NYCTransit.build/NYCTransit.app.xcent --timestamp\=none --generate-entitlement-der /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app
+/Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app: replacing existing signature
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app (in target 'NYCTransit' from project 'NYCTransit')
+    cd /Users/normanhoang/repos/nyc_transit_widget
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app -shallow-bundle -infoplist-subpath Info.plist
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app/PlugIns/NYCTransitWidgets.appex (in target 'NYCTransit' from project 'NYCTransit')
+    cd /Users/normanhoang/repos/nyc_transit_widget
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app/PlugIns/NYCTransitWidgets.appex -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app/Info.plist
+
+** BUILD SUCCEEDED **
+
+```
+
+## cd TransitCore && swift test
+```
+✔ Suite FormattingTests passed after 0.069 seconds.
+✔ Suite FreshnessTests passed after 0.069 seconds.
+✔ Test subwayArrivalsAtOneTenthStreet() passed after 0.057 seconds.
+✔ Test subwayRoutesAreNormalized() passed after 0.059 seconds.
+✔ Test subwayArrivalsCarryLastStop() passed after 0.060 seconds.
+✔ Test timesSquareSevenTrainLabels() passed after 0.072 seconds.
+✔ Suite BoardBuilderTests passed after 0.082 seconds.
+✔ Test alertsFailureStillSavesArrivals() passed after 0.073 seconds.
+✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.073 seconds.
+✔ Test duplicateTripCountedOnce() passed after 0.070 seconds.
+✔ Suite ParserTests passed after 0.084 seconds.
+✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.078 seconds.
+✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.081 seconds.
+✔ Suite TransitClientTests passed after 0.091 seconds.
+✔ Test run with 102 tests in 9 suites passed after 0.091 seconds.
+```
+
+## Simulator verify (iPhone 17, iOS 26.5, location 40.7995,-73.9516)
+
+- Medium, Auto: 110 St-Malcolm X Plaza, 4 rows sorted soonest first (task11-home-live.png).
+- Small, set to PATH Christopher Street (📌): PATH rows 33S / JSQ / HOB (task11-home-live.png).
+- Lock screen rectangular + circular, Auto: 110 St (task11-lock-live.png).
+- ↻: a small widget at "10m ago" with `--` went to "now" with live times (task11-expired-before-refresh.png -> task11-after-refresh.png).
+- Clock: the Simulator clock can't be moved, so time was allowed to pass for real. The DEBUG-only App Group
+  file `debug-offline` makes widget fetches fail, so reloads keep the old snapshot.
+  +3 min: every family shows `≈` and dimmed times, "3m ago" (task11-home-3min-estimated.png, task11-lock-3min-estimated.png).
+  +11 min: every time shows `--`, "10m ago" (task11-home-11min-expired.png, task11-lock-11min-expired.png).
+- Simulator caveat: Xcode ad-hoc signs Simulator builds (no team ID). linkd then rejects the widget's App
+  Intents metadata, and a configured source reaches the provider as nil (Auto). For the configured-widget check,
+  the built app was re-signed with the Apple Development identity before `simctl install`. Device builds are team-signed and unaffected.

@@ -1,0 +1,70 @@
+# Task R4 build log (2026-11-21T20:06:36Z)
+
+## xcodegen generate (last 15 lines)
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/normanhoang/repos/nyc_transit_widget/NYCTransit.xcodeproj
+
+## xcodebuild -scheme NYCTransit -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' build (last 15 lines)
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Intermediates.noindex/NYCTransit.build/Debug-iphonesimulator/NYCTransit.build/NYCTransit.app.xcent --timestamp\=none --generate-entitlement-der /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app/PlugIns/NYCTransitWidgets.appex (in target 'NYCTransit' from project 'NYCTransit')
+    cd /Users/normanhoang/repos/nyc_transit_widget
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app/PlugIns/NYCTransitWidgets.appex -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app/Info.plist
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app (in target 'NYCTransit' from project 'NYCTransit')
+    cd /Users/normanhoang/repos/nyc_transit_widget
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app -shallow-bundle -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+
+
+## xcodebuild -scheme NYCTransit -destination 'platform=iOS,id=00008120-001275500178A01E' -allowProvisioningUpdates DEVELOPMENT_TEAM=DZRPJF9JB6 CODE_SIGN_STYLE=Automatic build (last 15 lines)
+
+RegisterExecutionPolicyException /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphoneos/NYCTransit.app (in target 'NYCTransit' from project 'NYCTransit')
+    cd /Users/normanhoang/repos/nyc_transit_widget
+    builtin-RegisterExecutionPolicyException /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphoneos/NYCTransit.app
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphoneos/NYCTransit.app (in target 'NYCTransit' from project 'NYCTransit')
+    cd /Users/normanhoang/repos/nyc_transit_widget
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphoneos/NYCTransit.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphoneos/NYCTransit.app (in target 'NYCTransit' from project 'NYCTransit')
+    cd /Users/normanhoang/repos/nyc_transit_widget
+    /usr/bin/touch -c /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphoneos/NYCTransit.app
+
+** BUILD SUCCEEDED **
+
+
+## xcrun devicectl device install app --device 450502EC-3D10-5238-A7A0-EC27A6B0B97F NYCTransit.app (last 15 lines)
+15:06:10  Acquired tunnel connection to device.
+15:06:10  Enabling developer disk image services.
+15:06:10  Acquired usage assertion.
+App installed:
+• bundleID: com.normanhoang.nyctransit
+• installationURL: file:///private/var/containers/Bundle/Application/22B770F5-5CE8-4867-B517-2F8FDC3D5CCC/NYCTransit.app/
+• launchServicesIdentifier: unknown
+• databaseUUID: C2A7F722-DF26-409C-8B9E-82FC41C9C876
+• databaseSequenceNumber: 5232
+• options: 
+
+## cd TransitCore && swift test (last 15 lines)
+✔ Test mnrDropsDepartedStops() passed after 0.101 seconds.
+✔ Test lirrSkipsTripsWithUnknownRoute() passed after 0.102 seconds.
+✔ Test timesSquareSevenTrainLabels() passed after 0.107 seconds.
+✔ Suite BoardBuilderTests passed after 0.123 seconds.
+✔ Test mnrGrandCentralDepartures() passed after 0.107 seconds.
+✔ Test terminalShowsNoArrivingTrains() passed after 0.117 seconds.
+✔ Test alertsFailureStillSavesArrivals() passed after 0.122 seconds.
+✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.127 seconds.
+✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.129 seconds.
+✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.130 seconds.
+✔ Suite TransitClientTests passed after 0.148 seconds.
+✔ Test railRefreshSharesOneDownload() passed after 0.153 seconds.
+✔ Test railRefreshFailureKeepsSnapshot() passed after 0.172 seconds.
+✔ Suite RailTests passed after 0.191 seconds.
+✔ Test run with 141 tests in 11 suites passed after 0.191 seconds.
