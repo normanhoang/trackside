@@ -54,12 +54,16 @@ struct SavedPlacesView: View {
                     .accessibilityLabel("Add place")
             }
         }
-        .task(id: model.places) { await refresh() }
+        .task(id: TaskKey(places: model.places, activation: model.activations)) { await refresh() }
         .refreshable { await refresh() }
         .sheet(item: $draft) { PlaceEditorView(draft: $0) }
     }
 
     private func refresh() async {
         await model.refresh(model.places.compactMap { model.catalog.station(id: $0.stationID) })
+    }
+
+    private struct TaskKey: Equatable {
+        let places: [SavedPlace], activation: Int
     }
 }

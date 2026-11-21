@@ -54,7 +54,7 @@ struct StationDetailView: View {
         }
         .navigationTitle(station.name)
         .navigationBarTitleDisplayMode(.inline)
-        .task { await model.refresh([station]) }
+        .task(id: model.activations) { await model.refresh([station]) }
         .refreshable { await model.refresh([station]) }
         .sheet(item: $draft) { PlaceEditorView(draft: $0) }
     }

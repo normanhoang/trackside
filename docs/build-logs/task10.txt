@@ -37,3 +37,45 @@ $ cd TransitCore && swift test
 ✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.074 seconds.
 ✔ Suite TransitClientTests passed after 0.087 seconds.
 ✔ Test run with 102 tests in 9 suites passed after 0.087 seconds.
+
+## Fix round 1
+
+$ xcodegen generate
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/normanhoang/repos/nyc_transit_widget/NYCTransit.xcodeproj
+
+$ xcodebuild -scheme NYCTransit -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' build
+    Target 'SwiftProtobuf' in project 'SwiftProtobuf'
+        ➜ Explicit dependency on target 'SwiftProtobuf_SwiftProtobuf' in project 'SwiftProtobuf'
+    Target 'SwiftProtobuf_SwiftProtobuf' in project 'SwiftProtobuf' (no dependencies)
+    Target 'TransitCore_TransitCore' in project 'TransitCore' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk /Users/normanhoang/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator26.5-23F73-6cfe768891a92b912361537c460fe42b.sdkstatcache
+    cd /Users/normanhoang/repos/nyc_transit_widget/NYCTransit.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -o /Users/normanhoang/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator26.5-23F73-6cfe768891a92b912361537c460fe42b.sdkstatcache
+
+** BUILD SUCCEEDED **
+
+
+$ cd TransitCore && swift test
+✔ Suite StationCatalogTests passed after 0.069 seconds.
+✔ Suite SharedStoreTests passed after 0.069 seconds.
+✔ Test subwayRoutesAreNormalized() passed after 0.060 seconds.
+✔ Test alertsFailureStillSavesArrivals() passed after 0.065 seconds.
+✔ Test duplicateTripCountedOnce() passed after 0.066 seconds.
+✔ Test subwayArrivalsAtOneTenthStreet() passed after 0.069 seconds.
+✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.072 seconds.
+✔ Test subwayOnlyRequestedStops() passed after 0.073 seconds.
+✔ Suite ParserTests passed after 0.085 seconds.
+✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.076 seconds.
+✔ Test timesSquareSevenTrainLabels() passed after 0.076 seconds.
+✔ Suite BoardBuilderTests passed after 0.090 seconds.
+✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.082 seconds.
+✔ Suite TransitClientTests passed after 0.094 seconds.
+✔ Test run with 102 tests in 9 suites passed after 0.095 seconds.

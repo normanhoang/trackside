@@ -21,6 +21,8 @@ struct NearbyView: View {
 
                 if location.isDenied {
                     LocationOffBanner()
+                } else if location.failed {
+                    LocationFailedBanner { location.refresh() }
                 } else if location.location == nil {
                     ProgressView("Finding your location…").padding(.top, 40)
                 }
@@ -41,7 +43,8 @@ struct NearbyView: View {
         .navigationTitle("Nearby")
         .refreshable { await reload(forceLocation: true) }
         .task(id: TaskKey(loc: location.location?.coordinate, mode: modeFilter,
-                          places: model.places, radius: model.settings.favoritesRadiusMeters)) { await reload() }
+                          places: model.places, radius: model.settings.favoritesRadiusMeters,
+                          activation: model.activations)) { await reload() }
         .sheet(item: $draft) { PlaceEditorView(draft: $0) }
     }
 
@@ -79,10 +82,10 @@ struct NearbyView: View {
     }
 
     private struct TaskKey: Equatable {
-        let lat: Double?, lon: Double?, mode: Mode?, places: [SavedPlace], radius: Double
-        init(loc: CLLocationCoordinate2D?, mode: Mode?, places: [SavedPlace], radius: Double) {
+        let lat: Double?, lon: Double?, mode: Mode?, places: [SavedPlace], radius: Double, activation: Int
+        init(loc: CLLocationCoordinate2D?, mode: Mode?, places: [SavedPlace], radius: Double, activation: Int) {
             lat = loc?.latitude; lon = loc?.longitude; self.mode = mode
-            self.places = places; self.radius = radius
+            self.places = places; self.radius = radius; self.activation = activation
         }
     }
 }
@@ -97,6 +100,27 @@ struct LocationOffBanner: View {
                 .font(.footnote).foregroundStyle(.secondary)
             Button("Open Settings") {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            }
+            .font(.footnote)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.yellow.opacity(0.15), in: RoundedRectangle(cornerRadius: 12))
+    }
+}
+
+/// Shown when the fix request fails or no fix arrives within 10 s, so Nearby never spins forever.
+struct LocationFailedBanner: View {
+    let retry: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label("Can't get your location", systemImage: "location.slash").font(.subheadline.weight(.semibold))
+            Text("Try again, or search for a station by name.")
+                .font(.footnote).foregroundStyle(.secondary)
+            HStack(spacing: 16) {
+                Button("Retry", action: retry)
+                NavigationLink("Search stations") { SearchView() }
             }
             .font(.footnote)
         }

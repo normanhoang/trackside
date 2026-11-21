@@ -5,8 +5,15 @@ import TransitCore
 
 @main
 struct NYCTransitApp: App {
-    @State private var model = AppModel()
-    @State private var location = LocationService()
+    @State private var model: AppModel
+    @State private var location: LocationService
+
+    init() {
+        // One SharedStore per process: its lock is per instance.
+        let model = AppModel()
+        _model = State(initialValue: model)
+        _location = State(initialValue: LocationService(store: model.store))
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -35,6 +42,8 @@ final class AppModel {
     private(set) var places: [SavedPlace]
     private var etaCache: [String: (seconds: TimeInterval, at: Date)] = [:]
     private(set) var etas: [String: TimeInterval] = [:]
+    /// Bumped each time the app becomes active, so the showing tab reloads its board.
+    var activations = 0
 
     init() {
         let store = SharedStore.appGroup() ?? SharedStore(
@@ -110,6 +119,9 @@ struct RootView: View {
     @State private var showSettings = false
     @State private var askAddHome = false
     @State private var homeDraft: PlaceDraft?
+    @State private var awaitingHomeFix = false
+    @State private var homeCoordinate: CLLocationCoordinate2D?
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         TabView(selection: $selection) {
@@ -124,7 +136,7 @@ struct RootView: View {
         .sheet(item: $homeDraft) { PlaceEditorView(draft: $0) }
         .alert("Add Home?", isPresented: $askAddHome) {
             Button("Add Home") {
-                homeDraft = PlaceDraft.new(name: "Home", at: location.location?.coordinate, model: model)
+                homeDraft = PlaceDraft.new(name: "Home", at: homeCoordinate, model: model)
             }
             Button("Not Now", role: .cancel) {}
         } message: {
@@ -132,6 +144,17 @@ struct RootView: View {
         }
         .onAppear(perform: start)
         .onChange(of: location.status) { _, _ in handleAuthorization() }
+        .onChange(of: location.location) { _, loc in
+            if awaitingHomeFix, let loc { offerHome(at: loc.coordinate) }
+        }
+        .onChange(of: location.failed) { _, failed in
+            if awaitingHomeFix, failed { offerHome(at: nil) }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            location.refresh()
+            model.activations += 1
+        }
         .onChange(of: model.settings.tabs) { _, tabs in
             if !tabs.contains(selection), let first = tabs.first { selection = first }
         }
@@ -178,11 +201,19 @@ struct RootView: View {
         default:
             location.refresh()
         }
-        // First launch: after the location prompt, offer to add Home.
+        // First launch: after the location prompt, offer to add Home. With permission, wait
+        // for the first fix (or the 10 s timeout) so Home is never prefilled with a made-up spot.
         if !didOnboard {
             didOnboard = true
-            if model.places.isEmpty { askAddHome = true }
+            guard model.places.isEmpty else { return }
+            if location.isDenied { offerHome(at: nil) } else { awaitingHomeFix = true }
         }
+    }
+
+    private func offerHome(at coordinate: CLLocationCoordinate2D?) {
+        awaitingHomeFix = false
+        homeCoordinate = coordinate
+        askAddHome = true
     }
 }
 

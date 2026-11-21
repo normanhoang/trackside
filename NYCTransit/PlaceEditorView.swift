@@ -6,7 +6,8 @@ import TransitCore
 struct PlaceDraft: Identifiable {
     let id: UUID
     var name: String
-    var coordinate: CLLocationCoordinate2D
+    /// nil until there is a real spot: a location fix, a chosen station or the user's pin.
+    var coordinate: CLLocationCoordinate2D?
     var stationID: String?
     var direction: Direction
     var hiddenRoutes: Set<String>
@@ -20,7 +21,7 @@ struct PlaceDraft: Identifiable {
         hiddenRoutes = place.hiddenRoutes
     }
 
-    private init(name: String, coordinate: CLLocationCoordinate2D, stationID: String?) {
+    private init(name: String, coordinate: CLLocationCoordinate2D?, stationID: String?) {
         id = UUID()
         self.name = name
         self.coordinate = coordinate
@@ -29,14 +30,13 @@ struct PlaceDraft: Identifiable {
         hiddenRoutes = []
     }
 
-    /// A new place at `coordinate` (else the station, else Midtown). Station defaults to the nearest one.
+    /// A new place at `coordinate` (else the station, else no pin yet). Station defaults to the nearest one.
     static func new(name: String, at coordinate: CLLocationCoordinate2D?, station: Station? = nil,
                     model: AppModel) -> PlaceDraft {
-        let coord = coordinate
-            ?? station.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
-            ?? CLLocationCoordinate2D(latitude: 40.7549, longitude: -73.9840)
-        let pick = station ?? model.catalog.nearest(latitude: coord.latitude, longitude: coord.longitude,
-                                                    mode: nil, limit: 1).first?.station
+        let coord = coordinate ?? station.map(\.coordinate)
+        let pick = station ?? coord.flatMap {
+            model.catalog.nearest(latitude: $0.latitude, longitude: $0.longitude, mode: nil, limit: 1).first?.station
+        }
         return PlaceDraft(name: name, coordinate: coord, stationID: pick?.id)
     }
 }
@@ -50,8 +50,14 @@ struct PlaceEditorView: View {
 
     init(draft: PlaceDraft) {
         _draft = State(initialValue: draft)
-        _camera = State(initialValue: .region(MKCoordinateRegion(
-            center: draft.coordinate, latitudinalMeters: 600, longitudinalMeters: 600)))
+        // No pin yet: show all of NYC (camera only; nothing is saved until a station is picked).
+        _camera = State(initialValue: .region(draft.coordinate.map(Self.region) ?? MKCoordinateRegion(
+            center: CLLocationCoordinate2D(latitude: 40.73, longitude: -73.95),
+            latitudinalMeters: 30_000, longitudinalMeters: 30_000)))
+    }
+
+    private static func region(_ center: CLLocationCoordinate2D) -> MKCoordinateRegion {
+        MKCoordinateRegion(center: center, latitudinalMeters: 600, longitudinalMeters: 600)
     }
 
     private var station: Station? { draft.stationID.flatMap { model.catalog.station(id: $0) } }
@@ -67,18 +73,24 @@ struct PlaceEditorView: View {
                     Map(position: $camera)
                         .frame(height: 200)
                         .overlay {
-                            Image(systemName: "mappin")
-                                .font(.title)
-                                .foregroundStyle(.red)
-                                .offset(y: -12)
-                                .allowsHitTesting(false)
+                            if draft.coordinate != nil {
+                                Image(systemName: "mappin")
+                                    .font(.title)
+                                    .foregroundStyle(.red)
+                                    .offset(y: -12)
+                                    .allowsHitTesting(false)
+                            }
                         }
-                        .onMapCameraChange(frequency: .onEnd) { draft.coordinate = $0.region.center }
+                        .onMapCameraChange(frequency: .onEnd) {
+                            if draft.coordinate != nil { draft.coordinate = $0.region.center }
+                        }
                         .listRowInsets(EdgeInsets())
                 } header: {
                     Text("Location")
                 } footer: {
-                    Text("Drag the map to put the pin on this place.")
+                    Text(draft.coordinate == nil
+                         ? "Search for a station below, then drag the map to put the pin on this place."
+                         : "Drag the map to put the pin on this place.")
                 }
                 stationSection
                 if let station {
@@ -136,6 +148,10 @@ struct PlaceEditorView: View {
                 Button {
                     draft.stationID = choice.id
                     draft.hiddenRoutes = []
+                    if draft.coordinate == nil {
+                        draft.coordinate = choice.coordinate
+                        camera = .region(Self.region(choice.coordinate))
+                    }
                     stationQuery = ""
                 } label: {
                     HStack {
@@ -151,7 +167,8 @@ struct PlaceEditorView: View {
     /// Search results, or the stations nearest the pin when the search is empty.
     private var stationChoices: [Station] {
         if stationQuery.isEmpty {
-            return model.catalog.nearest(latitude: draft.coordinate.latitude, longitude: draft.coordinate.longitude,
+            guard let c = draft.coordinate else { return [] }
+            return model.catalog.nearest(latitude: c.latitude, longitude: c.longitude,
                                          mode: nil, limit: 4).map(\.station)
         }
         return model.catalog.search(stationQuery, limit: 8)
@@ -175,15 +192,19 @@ struct PlaceEditorView: View {
     }
 
     private func save() {
-        guard let station else { return }
+        guard let station, let coordinate = draft.coordinate else { return }
         model.upsert(SavedPlace(
             id: draft.id,
             name: draft.name.trimmingCharacters(in: .whitespaces),
-            latitude: draft.coordinate.latitude,
-            longitude: draft.coordinate.longitude,
+            latitude: coordinate.latitude,
+            longitude: coordinate.longitude,
             stationID: station.id,
             direction: draft.direction,
             hiddenRoutes: draft.hiddenRoutes.intersection(station.routes)))
         dismiss()
     }
+}
+
+private extension Station {
+    var coordinate: CLLocationCoordinate2D { CLLocationCoordinate2D(latitude: latitude, longitude: longitude) }
 }
