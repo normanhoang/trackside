@@ -1,0 +1,89 @@
+import CoreLocation
+import WidgetKit
+import TransitCore
+
+/// One SharedStore per widget process: its lock is per instance.
+enum WidgetStore {
+    static let shared: SharedStore = SharedStore.appGroup() ?? SharedStore(
+        directory: URL.applicationSupportDirectory.appendingPathComponent("TransitStore"))
+
+    static func client() -> TransitClient {
+        #if DEBUG
+        // Verify hook: an App Group file named `debug-offline` makes every fetch fail,
+        // so the 2/10-minute freshness states can be checked without a reload hiding them.
+        if let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedStore.appGroupID),
+           FileManager.default.fileExists(atPath: dir.appendingPathComponent("debug-offline").path) {
+            return TransitClient(fetcher: OfflineFetcher(), store: shared)
+        }
+        #endif
+        return TransitClient(fetcher: URLSessionFetcher(), store: shared)
+    }
+}
+
+#if DEBUG
+private struct OfflineFetcher: HTTPFetching {
+    func data(from url: URL) async throws -> Data { throw URLError(.notConnectedToInternet) }
+}
+#endif
+
+struct TransitProvider: AppIntentTimelineProvider {
+    /// A snapshot this young (e.g. just fetched by ↻) is reused instead of fetching again.
+    private static let reuseWithin: TimeInterval = 30
+
+    func placeholder(in context: Context) -> TransitEntry { .placeholder }
+
+    func snapshot(for configuration: TransitConfigIntent, in context: Context) async -> TransitEntry {
+        await timeline(for: configuration, in: context).entries.first ?? .placeholder
+    }
+
+    func timeline(for configuration: TransitConfigIntent, in context: Context) async -> Timeline<TransitEntry> {
+        let store = WidgetStore.shared
+        let settings = store.settings
+        let source = (configuration.source ?? .auto).widgetSource
+        let now = Date()
+
+        let location = currentLocation()
+        // Our only direct store write. (SourceResolver itself also sets lastUsedPlaceID when Auto picks a place.)
+        if let location { store.lastKnownLocation = location }
+
+        let resolution = SourceResolver.resolve(source, location: location, store: store,
+                                                catalog: .bundled, settings: settings)
+        func entry(_ date: Date, _ snapshot: StationSnapshot?) -> TransitEntry {
+            TransitEntry(date: date, resolution: resolution, snapshot: snapshot,
+                         freshness: snapshot.map { FreshnessPolicy.state(fetchedAt: $0.fetchedAt, now: date) } ?? .expired,
+                         settings: settings, source: source)
+        }
+
+        let station: Station?
+        switch resolution {
+        case .board(let b): station = b.station
+        case .vacation(let fallback): station = fallback?.station
+        case .needsSetup: station = nil
+        }
+        guard let station else {
+            return Timeline(entries: [entry(now, nil)], policy: .after(now.addingTimeInterval(900)))
+        }
+
+        var snapshot = store.snapshot(stationID: station.id)
+        if snapshot.map({ now.timeIntervalSince($0.fetchedAt) >= Self.reuseWithin }) ?? true {
+            snapshot = await WidgetStore.client().refresh(station)
+        }
+        guard let snapshot else {
+            return Timeline(entries: [entry(now, nil)], policy: .after(now.addingTimeInterval(300)))
+        }
+
+        // One entry per minute for 10 minutes after the fetch; a stale snapshot starts at now.
+        let dates = [now] + FreshnessPolicy.timelineDates(fetchedAt: snapshot.fetchedAt).filter { $0 > now }
+        let reload = max(snapshot.fetchedAt.addingTimeInterval(FreshnessPolicy.expiredAfter),
+                         now.addingTimeInterval(300))   // don't spin when the stored snapshot is already old
+        return Timeline(entries: dates.map { entry($0, snapshot) }, policy: .after(reload))
+    }
+
+    /// The cached fix (When In Use + NSWidgetWantsLocation); nil when unauthorized or none yet.
+    private func currentLocation() -> CodableLocation? {
+        let manager = CLLocationManager()
+        guard manager.isAuthorizedForWidgetUpdates, let loc = manager.location else { return nil }
+        return CodableLocation(latitude: loc.coordinate.latitude, longitude: loc.coordinate.longitude,
+                               at: loc.timestamp)
+    }
+}
