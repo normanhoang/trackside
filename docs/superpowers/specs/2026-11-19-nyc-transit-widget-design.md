@@ -81,6 +81,46 @@ arrives.
 - **GPS nearest is mode-agnostic:** subway and PATH stations compete on
   distance. A per-widget setting can limit it to one mode (part of decision 8).
 
+## Settings (added 2026-11-20, Norman picked option C)
+
+Modeled on the reference app's Settings screen (Norman's screenshots). One
+Settings screen in the app. Values live in the App Group so widgets read them.
+Defaults are listed first.
+
+| # | Setting | Options | Applies to |
+|---|---------|---------|-----------|
+| 1 | Train label | **Direction** ("Downtown") / Last Stop ("Flatbush Av") | app, widgets, Live Activity |
+| 2 | Station display | **One station** / Separate (one card per direction) | app |
+| 3 | Favorites first within | slider 200 ft – 1 mi, **800 ft** | Auto widgets, app sort |
+| 4 | App color | Dark / Light / **System** | app |
+| 5 | Widget color | ~24 swatches, **black** default | widgets |
+| 6 | Show ♥ / 📌 in widgets | **Show** / Hide | widgets |
+| 7 | Alert status | **On** / Off | app, widgets |
+| 9 | Vacation mode | **On** / Off | Auto widgets |
+| 10+13 | Time format | **"4m"** / "4" (number only) / "8:46 PM" (clock) | app, widgets |
+| 14 | Last updated | **"2m ago"** / "3:45 PM" | app, widgets |
+| 15 | Open Maps on station tap | **On** / Off | app |
+| 16 | Prefer Google Maps | **Off** (Apple Maps) / On | app |
+| 17 | Manage pin order | drag to reorder saved places | app (Saved tab, Auto tie-break) |
+| 18 | Manage tabs | show/hide + reorder Nearby / Saved / Search | app |
+
+Rules (Claude's calls — flag any you object to):
+- **#1 Last Stop** = the station name of the last stop in that trip's live
+  update (verified: 9 trips at 110 St downtown end at Flatbush Av or New Lots
+  Av, and one short-turn 3 ends at 34 St-Penn). PATH already uses the headsign.
+  If a trip has no later stops, fall back to the direction label.
+- **#3 replaces the per-place radius.** Decision 9's per-place radius slider
+  goes away; one global slider sets how close you must be for a saved place to
+  win. Default 800 ft (≈ the 0.15 mi chosen earlier).
+- **#9 Vacation mode:** an Auto widget whose nearest station is over **2 mi**
+  away shows "No transit nearby" plus your first pinned place's board, instead of a
+  distant station.
+- **#10 and #13 merged** into one Time format picker with three options.
+- **#17** order = the saved-places list order; it also breaks ties when two
+  places both contain you (first in the list wins over closest center).
+- Not included (Later): elevator status, hide trains under X min, alerts only
+  for my lines. Skipped: Restore Purchases, Contact Me, Change Station Filters.
+
 ## Behavior details
 
 ### Widget freshness (decision 6)
