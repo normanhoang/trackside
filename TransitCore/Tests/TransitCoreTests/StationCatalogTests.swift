@@ -66,4 +66,22 @@ import Testing
         let new = try #require(catalog.station(id: "path-NEW"))
         #expect(Set(new.routes).isSuperset(of: ["33S", "HOB", "JSQ", "WTC"]))
     }
+
+    // MARK: Modes sets (R2)
+
+    @Test func nearestWithModesSet() throws {
+        let subway = try #require(catalog.nearest(latitude: 40.75058844, longitude: -73.99358408,
+                                                  modes: [.subway], limit: 1).first)
+        #expect(subway.station.mode == .subway)
+        let rail = try #require(catalog.nearest(latitude: 40.75058844, longitude: -73.99358408,
+                                                modes: [.lirr], limit: 1).first)
+        #expect(rail.station.id == "lirr-237")
+    }
+
+    @Test func searchWithModesSet() {
+        let city = catalog.search("Penn", limit: 50, modes: [.subway, .path])
+        #expect(!city.contains { $0.mode.isRail })
+        let all = catalog.search("Penn", limit: 50, modes: Set(Mode.allCases))
+        #expect(all.contains { $0.id == "lirr-237" })
+    }
 }

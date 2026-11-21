@@ -241,3 +241,65 @@ private let farAway = CodableLocation(latitude: 40.0, longitude: -75.5, at: t0)
         Issue.record("expected vacation"); return
     }
 }
+
+// MARK: Systems and Auto include (R2)
+
+private let pennLIRR = CodableLocation(latitude: 40.75058844, longitude: -73.99358408, at: t0)
+private let jamaica = CodableLocation(latitude: 40.699608, longitude: -73.80853, at: t0)
+private let stamford = CodableLocation(latitude: 41.046611, longitude: -73.542846, at: t0)
+private func jamaicaPlace() -> SavedPlace {
+    SavedPlace(name: "Jamaica", latitude: jamaica.latitude, longitude: jamaica.longitude,
+               stationID: "lirr-102", direction: .north)
+}
+
+@Test func autoIgnoresRailByDefault() throws {
+    let b = try #require(board(resolve(pennLIRR, makeStore())))
+    #expect(b.station.mode == .subway)
+}
+
+@Test func autoIncludesRailWhenOn() throws {
+    var s = AppSettings()
+    s.autoModes = [.subway, .path, .lirr]
+    let b = try #require(board(resolve(pennLIRR, makeStore(), s)))
+    #expect(b.station.id == "lirr-237")
+}
+
+@Test func autoSubwayWithSubwayOffIsSystemOff() {
+    var s = AppSettings()
+    s.enabledModes = [.path, .lirr, .mnr]
+    guard case .systemOff(let m) = resolve(pennLIRR, makeStore(), s, source: .auto(mode: .subway)) else {
+        Issue.record("expected systemOff"); return
+    }
+    #expect(m == .subway)
+}
+
+@Test func savedRailPlaceWinsWithRailOutOfAuto() throws {
+    let store = makeStore()
+    store.savedPlaces = [jamaicaPlace()]
+    let b = try #require(board(resolve(jamaica, store)))
+    #expect(b.station.id == "lirr-102")
+}
+
+@Test func savedPlaceOfDisabledSystemDoesNotWinAuto() throws {
+    let store = makeStore()
+    store.savedPlaces = [jamaicaPlace()]
+    var s = AppSettings()
+    s.enabledModes = [.subway, .path, .mnr]
+    let b = try #require(board(resolve(jamaica, store, s)))
+    #expect(b.station.mode == .subway)
+    #expect(b.place == nil)
+}
+
+@Test func fixedStationIgnoresSystems() {
+    var s = AppSettings()
+    s.enabledModes = [.subway, .path, .mnr]
+    #expect(board(resolve(jamaica, makeStore(), s, source: .station(id: "lirr-102", direction: nil))) != nil)
+}
+
+@Test func vacationUsesAutoSystems() throws {
+    guard case .vacation = resolve(stamford, makeStore()) else { Issue.record("expected vacation"); return }
+    var s = AppSettings()
+    s.autoModes = [.subway, .path, .mnr]
+    let b = try #require(board(resolve(stamford, makeStore(), s)))
+    #expect(b.station.id == "mnr-124")
+}

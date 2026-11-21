@@ -22,6 +22,21 @@ public enum USFormat {
         return formatter.string(from: date)
     }
 
+    /// "8:51" in America/New_York (no AM/PM), for the circular widget.
+    public static func shortClock(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "America/New_York")
+        formatter.dateFormat = "h:mm"
+        return formatter.string(from: date)
+    }
+
+    /// Railroad departure: "8:51 PM · Trk 4", or "8:51 PM" when the track is unknown.
+    public static func railTime(_ time: Date, track: String?) -> String {
+        guard let track, !track.isEmpty else { return clock(time) }
+        return "\(clock(time)) · Trk \(track)"
+    }
+
     /// Whole minutes until `until`, floored, never negative.
     public static func minutes(until: Date, now: Date) -> Int {
         max(0, Int((until.timeIntervalSince(now) / 60).rounded(.down)))

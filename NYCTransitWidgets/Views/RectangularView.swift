@@ -7,7 +7,7 @@ struct RectangularView: View {
 
     var body: some View {
         if entry.board == nil {
-            Text(entry.isVacation ? "No transit nearby" : "Open app to set up")
+            Text(entry.message)
                 .font(.caption.weight(.semibold))
                 .frame(maxWidth: .infinity, alignment: .leading)
         } else {

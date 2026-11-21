@@ -10,7 +10,7 @@ struct CircularView: View {
         if entry.board == nil {
             Image(systemName: entry.isVacation ? "location.slash" : "gearshape")
                 .font(.title2)
-                .accessibilityLabel(entry.isVacation ? "No transit nearby" : "Open app to set up")
+                .accessibilityLabel(entry.message)
         } else if let row = entry.rows(size: .circular)?.first, let time = row.times.first {
             VStack(spacing: 0) {
                 RouteBadge(route: row.route, colorHex: row.colorHex, size: 14)

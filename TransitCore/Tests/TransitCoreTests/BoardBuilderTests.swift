@@ -154,4 +154,73 @@ private func build(_ s: StationSnapshot, st: Station = station, dir: Direction? 
                                      size: .large, now: now, label: .lastStop)
         #expect(rows.map(\.label) == ["World Trade Center"])
     }
+
+    // MARK: Rail rows (R2)
+
+    private static let railNow = ISO8601DateFormatter().date(from: "2026-11-21T18:08:27Z")!
+
+    private func jamaicaSnapshot() throws -> (StationSnapshot, Station) {
+        let st = try #require(StationCatalog.bundled.station(id: "lirr-102"))
+        let a = try RailFeedParser.arrivals(from: fixture("lirr_gtfs.pb"), mode: .lirr,
+                                            stopIDs: Set(st.stopIDs), now: Self.railNow)
+        return (StationSnapshot(stationID: st.id, arrivals: a, alerts: [], fetchedAt: Self.railNow), st)
+    }
+
+    @Test func railRowsOneTrainPerRow() throws {
+        let (s, st) = try jamaicaSnapshot()
+        let rows = BoardBuilder.rows(snapshot: s, station: st, direction: nil, allowedRoutes: nil,
+                                     size: .medium, now: Self.railNow)
+        #expect(rows.count == 4)
+        #expect(rows.map(\.label) == ["Ronkonkoma", "Penn Station", "West Hempstead", "Atlantic Terminal"])
+        #expect(rows.allSatisfy { $0.times.count == 1 })
+        #expect(rows.map(\.tracks) == [["8"], ["1"], ["7"], ["12"]])
+    }
+
+    @Test func railRowsIgnoreTrainLabelSetting() throws {
+        let (s, st) = try jamaicaSnapshot()
+        let a = BoardBuilder.rows(snapshot: s, station: st, direction: nil, allowedRoutes: nil,
+                                  size: .medium, now: Self.railNow, label: .lastStop)
+        let b = BoardBuilder.rows(snapshot: s, station: st, direction: nil, allowedRoutes: nil,
+                                  size: .medium, now: Self.railNow, label: .direction)
+        #expect(a == b)
+    }
+
+    @Test func railRowsFilterDirection() throws {
+        let (s, st) = try jamaicaSnapshot()
+        let rows = BoardBuilder.rows(snapshot: s, station: st, direction: .north, allowedRoutes: nil,
+                                     size: .large, now: Self.railNow)
+        #expect(!rows.isEmpty)
+        #expect(rows.allSatisfy { $0.direction == .north })
+    }
+
+    @Test func trackedRailLine() throws {
+        let (s, st) = try jamaicaSnapshot()
+        let row = try #require(BoardBuilder.tracked(route: "RON", direction: .south, label: "Ronkonkoma",
+                                                    snapshot: s, station: st, now: Self.railNow,
+                                                    trainLabel: .direction))
+        #expect(row.route == "RON")
+        #expect(row.label == "Ronkonkoma")
+        #expect(!row.times.isEmpty && row.times.count <= 3)
+        #expect(row.times == row.times.sorted())
+        #expect(row.tracks.count == row.times.count)
+        let ron = s.arrivals.filter { $0.route == "RON" && $0.direction == .south }
+        let toRonkonkoma = ron.filter { a in
+            StationCatalog.bundled.stations.first { $0.mode == .lirr && $0.stopIDs.contains(a.lastStopID ?? "") }?.name
+                == "Ronkonkoma"
+        }
+        #expect(row.times == Array(toRonkonkoma.map(\.time).sorted().prefix(3)))
+    }
+
+    @Test func trackedSubwayUnchanged() throws {
+        let st = try #require(StationCatalog.bundled.station(id: "complex-441"))
+        let a = try SubwayFeedParser.arrivals(from: fixture("nyct_gtfs.pb"), stopIDs: Set(st.stopIDs), now: now)
+        let s = StationSnapshot(stationID: st.id, arrivals: a, alerts: [], fetchedAt: now)
+        let grouped = try #require(BoardBuilder.rows(snapshot: s, station: st, direction: nil, allowedRoutes: nil,
+                                                     size: .large, now: now)
+            .first { $0.route == "2" && $0.direction == .south })
+        let row = try #require(BoardBuilder.tracked(route: "2", direction: .south, label: grouped.label,
+                                                    snapshot: s, station: st, now: now, trainLabel: .direction))
+        #expect(row == grouped)
+        #expect(row.tracks.isEmpty)
+    }
 }

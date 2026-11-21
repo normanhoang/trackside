@@ -67,4 +67,37 @@ private func decode(_ json: String) throws -> AppSettings {
         try Data("not json{".utf8).write(to: dir.appendingPathComponent("settings.json"))
         #expect(store.settings == AppSettings())
     }
+
+    // MARK: Systems / Auto include (R2)
+
+    @Test func railSettingsDefaults() throws {
+        let s = AppSettings()
+        #expect(s.enabledModes == Set(Mode.allCases))
+        #expect(s.autoModes == [.subway, .path])
+        let old = try decode(#"{"trainLabel":"lastStop","vacationMode":false}"#)
+        #expect(old.enabledModes == Set(Mode.allCases))
+        #expect(old.autoModes == [.subway, .path])
+    }
+
+    @Test func emptyEnabledModesDecodesToAll() throws {
+        let s = try decode(#"{"enabledModes":[]}"#)
+        #expect(s.enabledModes == Set(Mode.allCases))
+    }
+
+    @Test func effectiveAutoFallsBackToEnabledSystems() {
+        var s = AppSettings()
+        s.enabledModes = [.lirr]
+        s.autoModes = [.subway, .path]
+        #expect(s.effectiveAutoModes == [.lirr])
+    }
+
+    @Test func greyedAutoModeKeepsValue() throws {
+        var s = AppSettings()
+        s.enabledModes = [.subway]
+        s.autoModes = [.subway, .lirr]
+        #expect(s.effectiveAutoModes == [.subway])
+        let round = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(s))
+        #expect(round.autoModes == [.subway, .lirr])
+        #expect(round.enabledModes == [.subway])
+    }
 }

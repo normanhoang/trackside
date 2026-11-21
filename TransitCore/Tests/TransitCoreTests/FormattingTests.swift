@@ -56,4 +56,18 @@ import Testing
         #expect(rel(2 * 3600 + 300) == "2h ago")
         #expect(USFormat.updated(fetchedAt: Self.t, now: Self.t.addingTimeInterval(500), format: .exact) == "8:42 AM")
     }
+
+    // MARK: Rail (R2)
+
+    @Test func railTimeWithTrack() {
+        let t = ISO8601DateFormatter().date(from: "2026-11-21T18:19:00Z")!
+        #expect(USFormat.railTime(t, track: "19") == "1:19 PM · Trk 19")
+        #expect(USFormat.railTime(t, track: nil) == "1:19 PM")
+        #expect(USFormat.railTime(t, track: "") == "1:19 PM")
+    }
+
+    @Test func shortClockNoSuffix() {
+        let t = ISO8601DateFormatter().date(from: "2026-11-21T18:19:00Z")!
+        #expect(USFormat.shortClock(t) == "1:19")
+    }
 }

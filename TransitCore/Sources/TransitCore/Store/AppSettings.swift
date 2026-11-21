@@ -21,6 +21,14 @@ public struct AppSettings: Codable, Hashable, Sendable {
     public var openMapsOnTap: Bool = true
     public var preferGoogleMaps: Bool = false
     public var tabs: [AppTab] = AppSettings.defaultTabs      // order = display order; absent = hidden; never empty
+    public var enabledModes: Set<Mode> = Set(Mode.allCases)  // Systems; never empty
+    public var autoModes: Set<Mode> = [.subway, .path]       // Auto widgets include, as chosen (may include disabled)
+
+    /// Auto include ∩ Systems; every enabled system when that is empty.
+    public var effectiveAutoModes: Set<Mode> {
+        let both = autoModes.intersection(enabledModes)
+        return both.isEmpty ? enabledModes : both
+    }
 
     public static let vacationThresholdMeters: Double = 3218.688   // 2 mi
     static let minRadiusMeters: Double = 60.96
@@ -32,6 +40,7 @@ public struct AppSettings: Codable, Hashable, Sendable {
     private enum CodingKeys: String, CodingKey {
         case trainLabel, stationDisplay, favoritesRadiusMeters, appColor, widgetColorID, showPlaceIcons
         case showAlerts, vacationMode, timeFormat, updatedFormat, openMapsOnTap, preferGoogleMaps, tabs
+        case enabledModes, autoModes
     }
 
     /// Every key is optional; a missing or unreadable value keeps that field's default.
@@ -56,5 +65,8 @@ public struct AppSettings: Codable, Hashable, Sendable {
         preferGoogleMaps = value(.preferGoogleMaps, preferGoogleMaps)
         let decodedTabs: [AppTab] = value(.tabs, [])
         tabs = decodedTabs.isEmpty ? Self.defaultTabs : decodedTabs
+        let decodedModes: Set<Mode> = value(.enabledModes, [])
+        enabledModes = decodedModes.isEmpty ? Set(Mode.allCases) : decodedModes
+        autoModes = value(.autoModes, autoModes)
     }
 }

@@ -27,6 +27,8 @@ public enum Resolution: Sendable {
     case board(ResolvedBoard)
     case vacation(fallback: ResolvedBoard?)
     case needsSetup
+    /// An Auto widget narrowed to a system that is off in Settings → Systems.
+    case systemOff(Mode)
 }
 
 public enum SourceResolver {
@@ -52,36 +54,43 @@ public enum SourceResolver {
     private static func resolveAuto(mode: Mode?, location: CodableLocation?,
                                     store: SharedStore, catalog: StationCatalog,
                                     settings: AppSettings) -> Resolution {
+        if let mode, !settings.enabledModes.contains(mode) { return .systemOff(mode) }
+        let allowed: Set<Mode> = mode.map { [$0] } ?? settings.effectiveAutoModes
+        // Saved places are explicit choices: any enabled system, narrowed only by a per-widget mode.
+        func placeBoard(_ place: SavedPlace, _ loc: CodableLocation?) -> ResolvedBoard? {
+            guard let b = board(for: place, location: loc, catalog: catalog),
+                  settings.enabledModes.contains(b.station.mode),
+                  mode == nil || b.station.mode == mode else { return nil }
+            return b
+        }
         let places = store.savedPlaces
         if let loc = location ?? store.lastKnownLocation {
             // Containing places in list order; the global radius replaces the per-place one.
             for place in places
             where StationCatalog.haversine(loc.latitude, loc.longitude, place.latitude, place.longitude)
                 <= settings.favoritesRadiusMeters {
-                if let board = board(for: place, location: loc, catalog: catalog),
-                   mode == nil || board.station.mode == mode {
+                if let board = placeBoard(place, loc) {
                     store.lastUsedPlaceID = place.id
                     return .board(board)
                 }
             }
-            // Vacation = far from transit of any mode, not just the requested one.
+            // Vacation = far from every system Auto includes, not just the requested one.
             if settings.vacationMode,
                let any = catalog.nearest(latitude: loc.latitude, longitude: loc.longitude,
-                                         mode: nil, limit: 1).first,
+                                         modes: settings.effectiveAutoModes.union(allowed), limit: 1).first,
                any.meters > AppSettings.vacationThresholdMeters {
                 let fallback = places.first.flatMap { board(for: $0, location: loc, catalog: catalog) }
                 return .vacation(fallback: fallback)
             }
             if let nearest = catalog.nearest(latitude: loc.latitude, longitude: loc.longitude,
-                                             mode: mode, limit: 1).first {
+                                             modes: allowed, limit: 1).first {
                 return .board(ResolvedBoard(station: nearest.station, direction: nil, allowedRoutes: nil,
                                             place: nil, meters: nearest.meters))
             }
         }
         if let id = store.lastUsedPlaceID,
            let place = places.first(where: { $0.id == id }),
-           let board = board(for: place, location: nil, catalog: catalog),
-           mode == nil || board.station.mode == mode {
+           let board = placeBoard(place, nil) {
             return .board(board)
         }
         return .needsSetup

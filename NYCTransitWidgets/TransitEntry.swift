@@ -14,13 +14,22 @@ struct TransitEntry: TimelineEntry {
         switch resolution {
         case .board(let b): b
         case .vacation(let fallback): fallback
-        case .needsSetup: nil
+        case .needsSetup, .systemOff: nil
         }
     }
 
     var isVacation: Bool {
         if case .vacation = resolution { return true }
         return false
+    }
+
+    /// Text shown when there is no board to draw.
+    var message: String {
+        switch resolution {
+        case .systemOff(let mode): "Turn on \(mode.displayName) in Settings"
+        case .vacation: "No transit nearby"
+        case .board, .needsSetup: "Open app to set up"
+        }
     }
 
     /// Rows recomputed at this entry's own date, so passed trains drop off.

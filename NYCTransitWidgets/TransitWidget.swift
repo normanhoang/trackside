@@ -124,13 +124,14 @@ struct RefreshButton: View {
     }
 }
 
-/// "Open app to set up", or "No transit nearby" when vacation mode has no fallback place.
+/// "Open app to set up", "No transit nearby" when vacation mode has no fallback place,
+/// or "Turn on <system> in Settings" for an Auto widget whose system is off.
 struct MessageView: View {
     let entry: TransitEntry
 
     var body: some View {
         VStack(spacing: 6) {
-            Text(entry.isVacation ? "No transit nearby" : "Open app to set up")
+            Text(entry.message)
                 .font(.subheadline.weight(.semibold))
                 .multilineTextAlignment(.center)
             if entry.isVacation, entry.board == nil {

@@ -29,9 +29,15 @@ public struct StationCatalog: Sendable {
 
     public func nearest(latitude: Double, longitude: Double, mode: Mode?, limit: Int)
         -> [(station: Station, meters: Double)] {
+        nearest(latitude: latitude, longitude: longitude, modes: mode.map { [$0] } ?? Set(Mode.allCases),
+                limit: limit)
+    }
+
+    public func nearest(latitude: Double, longitude: Double, modes: Set<Mode>, limit: Int)
+        -> [(station: Station, meters: Double)] {
         guard limit > 0 else { return [] }
         let ranked = stations
-            .filter { mode == nil || $0.mode == mode }
+            .filter { modes.contains($0.mode) }
             .map { (station: $0, meters: Self.haversine(latitude, longitude, $0.latitude, $0.longitude)) }
             .sorted { $0.meters < $1.meters }
         return Array(ranked.prefix(limit))
@@ -39,11 +45,15 @@ public struct StationCatalog: Sendable {
 
     /// Case- and diacritic-insensitive substring match on the name; prefix matches rank first.
     public func search(_ query: String, limit: Int) -> [Station] {
+        search(query, limit: limit, modes: Set(Mode.allCases))
+    }
+
+    public func search(_ query: String, limit: Int, modes: Set<Mode>) -> [Station] {
         let q = Self.fold(query.trimmingCharacters(in: .whitespacesAndNewlines))
         guard !q.isEmpty, limit > 0 else { return [] }
         var prefix: [Station] = []
         var contains: [Station] = []
-        for (station, key) in zip(stations, searchKeys) {
+        for (station, key) in zip(stations, searchKeys) where modes.contains(station.mode) {
             if key.hasPrefix(q) { prefix.append(station) }
             else if key.contains(q) { contains.append(station) }
         }

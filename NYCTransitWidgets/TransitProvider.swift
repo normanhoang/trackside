@@ -58,7 +58,7 @@ struct TransitProvider: AppIntentTimelineProvider {
         switch resolution {
         case .board(let b): station = b.station
         case .vacation(let fallback): station = fallback?.station
-        case .needsSetup: station = nil
+        case .needsSetup, .systemOff: station = nil
         }
         guard let station else {
             return Timeline(entries: [entry(now, nil)], policy: .after(now.addingTimeInterval(900)))
