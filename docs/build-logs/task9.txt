@@ -1,0 +1,15 @@
+# Task 9 Mac verify (pasted by Norman 2026-11-21; Mac session output)
+xcodegen generate
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/normanhoang/repos/nyc_transit_widget/NYCTransit.xcodeproj
+
+xcodebuild -scheme NYCTransit -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' build
+** BUILD SUCCEEDED **
+
+cd TransitCore && swift test
+✔ Suite BoardBuilderTests passed after 0.094 seconds.
+✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.082 seconds.
+✔ Suite TransitClientTests passed after 0.094 seconds.
+✔ Test run with 102 tests in 9 suites passed after 0.095 seconds.
