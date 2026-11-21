@@ -64,12 +64,16 @@ public enum SourceResolver {
                     return .board(board)
                 }
             }
+            // Vacation = far from transit of any mode, not just the requested one.
+            if settings.vacationMode,
+               let any = catalog.nearest(latitude: loc.latitude, longitude: loc.longitude,
+                                         mode: nil, limit: 1).first,
+               any.meters > AppSettings.vacationThresholdMeters {
+                let fallback = places.first.flatMap { board(for: $0, location: loc, catalog: catalog) }
+                return .vacation(fallback: fallback)
+            }
             if let nearest = catalog.nearest(latitude: loc.latitude, longitude: loc.longitude,
                                              mode: mode, limit: 1).first {
-                if settings.vacationMode, nearest.meters > AppSettings.vacationThresholdMeters {
-                    let fallback = places.first.flatMap { board(for: $0, location: loc, catalog: catalog) }
-                    return .vacation(fallback: fallback)
-                }
                 return .board(ResolvedBoard(station: nearest.station, direction: nil, allowedRoutes: nil,
                                             place: nil, meters: nearest.meters))
             }

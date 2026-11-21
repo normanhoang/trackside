@@ -20,8 +20,6 @@ private func home(radius: Double = 241.4, hidden: Set<String> = []) -> SavedPlac
     SavedPlace(name: "Home", latitude: homeLat, longitude: homeLon, radiusMeters: radius,
                stationID: "complex-441", direction: .south, hiddenRoutes: hidden)
 }
-/// Tests of mode filtering ask for far-away PATH stations; vacation mode would (rightly) intercept them.
-private var noVacation: AppSettings { var s = AppSettings(); s.vacationMode = false; return s }
 private func board(_ r: Resolution) -> ResolvedBoard? {
     if case .board(let b) = r { return b }
     return nil
@@ -72,7 +70,7 @@ private func board(_ r: Resolution) -> ResolvedBoard? {
 @Test func autoPathModeNearSubwayStationReturnsPathStation() throws {
     let store = makeStore()
     let b = try #require(board(SourceResolver.resolve(.auto(mode: .path), location: loc(),
-                                                      store: store, catalog: catalog, settings: noVacation)))
+                                                      store: store, catalog: catalog)))
     let expected = try #require(catalog.nearest(latitude: homeLat, longitude: homeLon,
                                                 mode: .path, limit: 1).first)
     #expect(b.station.id == expected.station.id)
@@ -84,7 +82,7 @@ private func board(_ r: Resolution) -> ResolvedBoard? {
     store.savedPlaces = [h]
     let l = loc(dLat: 0.0018)
     let path = try #require(board(SourceResolver.resolve(.auto(mode: .path), location: l,
-                                                         store: store, catalog: catalog, settings: noVacation)))
+                                                         store: store, catalog: catalog)))
     let expected = try #require(catalog.nearest(latitude: l.latitude, longitude: l.longitude,
                                                 mode: .path, limit: 1).first)
     #expect(path.station.id == expected.station.id)
@@ -226,4 +224,20 @@ private let farAway = CodableLocation(latitude: 40.0, longitude: -75.5, at: t0)
     store.savedPlaces = [h]
     #expect(board(resolve(farAway, store, source: .savedPlace(h.id))) != nil)
     #expect(board(resolve(farAway, store, source: .station(id: "complex-441", direction: nil))) != nil)
+}
+
+@Test func harlemAutoPathReturnsPathBoardNotVacation() throws {
+    let l = CodableLocation(latitude: 40.8075, longitude: -73.9465, at: t0)
+    let b = try #require(board(resolve(l, makeStore(), source: .auto(mode: .path))))
+    let expected = try #require(catalog.nearest(latitude: l.latitude, longitude: l.longitude,
+                                                mode: .path, limit: 1).first)
+    #expect(b.station.mode == .path)
+    #expect(b.station.id == expected.station.id)
+}
+
+@Test func catskillsAutoPathIsVacation() {
+    let l = CodableLocation(latitude: 42.10, longitude: -74.20, at: t0)
+    guard case .vacation = resolve(l, makeStore(), source: .auto(mode: .path)) else {
+        Issue.record("expected vacation"); return
+    }
 }
