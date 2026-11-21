@@ -54,7 +54,7 @@ xcrun devicectl device install app --device <UDID> <built>.app   # retry once if
 - One task per session. Finish it, verify it in the Simulator as the task's
   "Mac verify" step says, save the last 15 lines of each verify command
   (xcodegen, xcodebuild, swift test) to `docs/build-logs/taskN.txt`, commit
-  with the task's message, push `feat/v1`, then stop.
+  with the task's message, push `master`, then stop.
 - Run the Simulator in the background so it doesn't take over Norman's Mac.
   Boot it with `xcrun simctl boot <UDID>` and drive it with `simctl`
   (`install`, `launch`, `location set`, `ui appearance`,
