@@ -122,6 +122,38 @@ Both download their source when no local file is given and write JSON into
 `TransitCore/Sources/TransitCore/Resources/`. PATH stations
 (`path_stations.json`) are maintained by hand. Run `swift test` afterwards.
 
+## To check on the phone
+
+The final review wave (`fix: final review wave`) passes the tests and builds,
+but these items were never seen working on a real iPhone. They may need fixing
+after testing on the phone.
+
+**Not yet seen working**
+- **App refreshes every 45 s:** leave the app open on Nearby for a minute or
+  two. The times should update without pulling down.
+- **Widget refresh updates the Live Activity:** start a Live Activity, let the
+  widget refresh (or tap ↻), and check that the Live Activity's times change.
+- **PATH times (C1):** at a PATH platform, compare the shown time with when the
+  train actually arrives. The tests only use the saved feed sample.
+
+**Side effects to watch**
+- **One stale PATH message ages the whole station.** A station's data age is
+  its oldest message's `lastUpdated`. If one message stops updating, the
+  station shows as estimated or expired while its other trains are current.
+  Possible fix: ignore messages older than a few minutes when working out the
+  age.
+- **Extra PATH download after ↻.** The widget reuses data under 30 s old, but
+  PATH data is often 30 s–2 min old when it arrives, so the widget may download
+  again right after ↻.
+- **PATH Live Activities go stale sooner.** They count age from the same data
+  time, so they can reach the 10-minute stale point up to about 2 minutes
+  earlier than before.
+- **Widgets don't share downloads.** The widget creates a new `TransitClient`
+  on each refresh, so its feed cache starts empty every time. Fix: keep one
+  shared client in `WidgetStore`.
+- **Widget privacy manifest declares UserDefaults.** The widget doesn't use
+  UserDefaults. It does no harm, but the entry could be removed.
+
 ## Docs
 
 `docs/superpowers/` holds the design history: specs, task-by-task plans and
