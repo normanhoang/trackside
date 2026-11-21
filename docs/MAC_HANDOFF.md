@@ -67,7 +67,7 @@ git pull, then read CLAUDE.md, docs/superpowers/rulings.md, and Task R4 in docs/
 ### Task 13 — README + device install
 
 ```
-Read CLAUDE.md and Task 13 in the plan. Write README.md as described. Build a fresh device build, install it on the iPhone, and launch it. Write the last 15 lines of each verify command's output (xcodegen generate, xcodebuild, swift test) to docs/build-logs/task13.txt. Commit "docs: README", push origin feat/v1.
+git pull, then read CLAUDE.md and Task 13 in docs/superpowers/plans/2026-11-19-nyc-transit-widget-v1.md (the 2026-11-19 plan). Write README.md as described, and also cover: the four systems (Subway, PATH, LIRR, Metro-North) and the Systems / Auto widgets include settings, where the docs live (spec, railroads spec, plans, rulings, MAC_HANDOFF), and that docs/superpowers/ holds the design history. Keep it under 150 lines and US units. Do a fresh device build, install and launch on the iPhone. Write the last 15 lines of xcodegen, xcodebuild (device), devicectl install and swift test to docs/build-logs/task13.txt. Commit "docs: README" and push origin feat/v1.
 ```
 
 ## What Norman checks on the iPhone after Task 12/13
