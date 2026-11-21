@@ -182,6 +182,13 @@ private func tempStore() -> SharedStore {
         #expect(alerts.first?.routes == ["CTZ"])
     }
 
+    @Test func railCodeColorsStayWithinMode() {
+        #expect(RailLines.colorHex(mode: .lirr, code: "BAB") == "#00985F")
+        #expect(RailLines.colorHex(mode: .mnr, code: "HUD") == "#009B3A")
+        #expect(RailLines.colorHex(mode: .mnr, code: "BAB") == nil)
+        #expect(RailLines.colorHex(mode: .subway, code: "1") == nil)
+    }
+
     @Test func railAlertTypesAllowed() {
         for type in ["Some Delays", "Cancellations", "Delays & Cancellations",
                      "Delays", "Expect Delays", "Part Suspended", "Suspended"] {

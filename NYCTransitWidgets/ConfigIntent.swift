@@ -94,7 +94,8 @@ struct SourceQuery: EntityStringQuery {
     func entities(matching string: String) async throws -> [SourceEntity] {
         let q = string.lowercased()
         let fixed = try await suggestedEntities().filter { $0.title.lowercased().contains(q) }
-        let stations = catalog.search(string, limit: 10).flatMap { s in
+        let enabled = WidgetStore.shared.settings.enabledModes   // systems that are off are hidden
+        let stations = catalog.search(string, limit: 10, modes: enabled).flatMap { s in
             [SourceEntity.station(s, direction: nil),
              SourceEntity.station(s, direction: .north),
              SourceEntity.station(s, direction: .south)]

@@ -54,7 +54,8 @@ private struct StationCard: View {
                 if let snapshot {
                     let freshness = FreshnessPolicy.state(fetchedAt: snapshot.fetchedAt, now: now)
                     ForEach(rows(snapshot, now: now), id: \.self) { row in
-                        let rowView = BoardRowView(row: row, freshness: freshness, now: now, settings: settings)
+                        let rowView = BoardRowView(row: row, freshness: freshness, now: now, settings: settings,
+                                                   isRail: station.mode.isRail)
                         if row.times.isEmpty || freshness == .expired {
                             rowView
                         } else {
@@ -102,10 +103,19 @@ private struct StationCard: View {
                         .foregroundStyle(.pink)
                 }
                 Button(action: openMaps) {
-                    HStack(spacing: 4) {
-                        Text(station.name).font(.headline).foregroundStyle(.primary)
-                            .multilineTextAlignment(.leading)
-                        ForEach(badgeRoutes, id: \.self) { RouteBadge(route: $0, colorHex: nil, size: 18) }
+                    if station.mode.isRail {
+                        // Up to 11 branch pills (Penn Station): they wrap under the name.
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(station.name).font(.headline).foregroundStyle(.primary)
+                                .multilineTextAlignment(.leading)
+                            FlowLayout(spacing: 4) { badges }
+                        }
+                    } else {
+                        HStack(spacing: 4) {
+                            Text(station.name).font(.headline).foregroundStyle(.primary)
+                                .multilineTextAlignment(.leading)
+                            badges
+                        }
                     }
                 }
                 .buttonStyle(.plain)
@@ -125,9 +135,15 @@ private struct StationCard: View {
         }
     }
 
-    /// PATH line keys are targets, not bullets, so only subway gets header badges.
+    private var badges: some View {
+        ForEach(badgeRoutes, id: \.self) {
+            RouteBadge(route: $0, colorHex: RailLines.colorHex(mode: station.mode, code: $0), size: 18)
+        }
+    }
+
+    /// PATH line keys are targets, not bullets, so PATH gets no header badges.
     private var badgeRoutes: [String] {
-        guard station.mode == .subway else { return [] }
+        guard station.mode != .path else { return [] }
         return station.routes.filter { allowedRoutes?.contains($0) ?? true }
     }
 
@@ -183,6 +199,8 @@ struct BoardRowView: View {
     let freshness: Freshness
     let now: Date
     let settings: AppSettings
+    /// Rail rows are one train each: clock time + track, ignoring Time format.
+    var isRail = false
 
     var body: some View {
         HStack(spacing: 10) {
@@ -200,6 +218,11 @@ struct BoardRowView: View {
     @ViewBuilder private var times: some View {
         if freshness == .expired {
             Text("--").foregroundStyle(.secondary)
+        } else if isRail, let time = row.times.first {
+            Text(USFormat.railTime(time, track: row.tracks.first ?? nil))
+                .bold()
+                .monospacedDigit()
+                .opacity(freshness == .estimated ? 0.5 : 1)
         } else if !row.times.isEmpty {
             let strings = row.times.map { USFormat.trainTime($0, now: now, format: settings.timeFormat) }
             let rest = Text(strings.dropFirst().map { " · " + $0 }.joined()).foregroundStyle(.secondary)
@@ -207,5 +230,42 @@ struct BoardRowView: View {
                 .monospacedDigit()
                 .opacity(freshness == .estimated ? 0.5 : 1)
         }
+    }
+}
+
+/// Left-aligned rows that wrap, for railroad branch pills.
+struct FlowLayout: Layout {
+    var spacing: CGFloat = 4
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rows = arrange(width: proposal.width ?? .infinity, subviews: subviews)
+        return CGSize(width: rows.map(\.width).max() ?? 0,
+                      height: rows.map(\.height).reduce(0, +) + spacing * CGFloat(max(0, rows.count - 1)))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for row in arrange(width: bounds.width, subviews: subviews) {
+            var x = bounds.minX
+            for i in row.indices {
+                let size = subviews[i].sizeThatFits(.unspecified)
+                subviews[i].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+                x += size.width + spacing
+            }
+            y += row.height + spacing
+        }
+    }
+
+    private func arrange(width: CGFloat, subviews: Subviews) -> [(indices: [Int], width: CGFloat, height: CGFloat)] {
+        var rows: [(indices: [Int], width: CGFloat, height: CGFloat)] = []
+        for i in subviews.indices {
+            let size = subviews[i].sizeThatFits(.unspecified)
+            if let last = rows.last, last.width + spacing + size.width <= width {
+                rows[rows.count - 1] = (last.indices + [i], last.width + spacing + size.width, max(last.height, size.height))
+            } else {
+                rows.append(([i], size.width, size.height))
+            }
+        }
+        return rows
     }
 }

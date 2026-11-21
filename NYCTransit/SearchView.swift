@@ -6,21 +6,23 @@ struct SearchView: View {
     @Environment(AppModel.self) private var model
     @Environment(LocationService.self) private var location
     @State private var query = ""
+    @State private var modeFilter: Mode? = nil
 
     var body: some View {
         List {
+            ModeFilterControl(selection: $modeFilter).listRowSeparator(.hidden)
             if location.isDenied {
                 LocationOffBanner().listRowSeparator(.hidden)
             }
-            ForEach(model.catalog.search(query, limit: 30)) { station in
+            ForEach(model.catalog.search(query, limit: 30, modes: model.settings.filterModes(modeFilter))) { station in
                 NavigationLink(value: station) {
                     HStack {
                         Text(station.name)
                         Spacer()
-                        if station.mode == .path {
-                            Text("PATH").font(.caption.weight(.bold)).foregroundStyle(.secondary)
-                        } else {
+                        if station.mode == .subway {
                             ForEach(station.routes, id: \.self) { RouteBadge(route: $0, colorHex: nil, size: 18) }
+                        } else {
+                            Text(station.mode.displayName).font(.caption.weight(.bold)).foregroundStyle(.secondary)
                         }
                     }
                 }
@@ -30,12 +32,13 @@ struct SearchView: View {
         .overlay {
             if query.isEmpty && !location.isDenied {
                 ContentUnavailableView("Search stations", systemImage: "magnifyingglass",
-                                       description: Text("Subway and PATH stations by name."))
+                                       description: Text("Subway, PATH and railroad stations by name."))
             }
         }
         .navigationTitle("Search")
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Station name")
         .navigationDestination(for: Station.self) { StationDetailView(station: $0) }
+        .resetsFilter($modeFilter)
     }
 }
 

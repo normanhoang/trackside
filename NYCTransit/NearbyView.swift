@@ -5,19 +5,15 @@ import TransitCore
 struct NearbyView: View {
     @Environment(AppModel.self) private var model
     @Environment(LocationService.self) private var location
-    @State private var modeFilter: Mode? = nil
+    /// nil = All (the effective Auto set).
+    @State private var modeFilter: Mode? = NearbyView.initialFilter
     @State private var draft: PlaceDraft?
     @State private var favorite: ResolvedBoard?
 
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
-                Picker("Mode", selection: $modeFilter) {
-                    Text("All").tag(Mode?.none)
-                    Text("Subway").tag(Mode?.some(.subway))
-                    Text("PATH").tag(Mode?.some(.path))
-                }
-                .pickerStyle(.segmented)
+                ModeFilterControl(selection: $modeFilter)
 
                 if location.isDenied {
                     LocationOffBanner()
@@ -43,9 +39,18 @@ struct NearbyView: View {
         .navigationTitle("Nearby")
         .refreshable { await reload(forceLocation: true) }
         .task(id: TaskKey(loc: location.location?.coordinate, mode: modeFilter,
-                          places: model.places, radius: model.settings.favoritesRadiusMeters,
+                          places: model.places, settings: model.settings,
                           activation: model.activations)) { await reload() }
         .sheet(item: $draft) { PlaceEditorView(draft: $0) }
+        .resetsFilter($modeFilter)
+    }
+
+    private static var initialFilter: Mode? {
+        #if DEBUG
+        // Screenshot hook, like `-initialTab`: `-nearbyFilter subway|path|lirr|mnr`.
+        if let raw = UserDefaults.standard.string(forKey: "nearbyFilter") { return Mode(rawValue: raw) }
+        #endif
+        return nil
     }
 
     /// "Favorites first within": a saved place containing the current location goes on top.
@@ -61,7 +66,8 @@ struct NearbyView: View {
 
     private var nearby: [(station: Station, meters: Double)] {
         guard let c = location.location?.coordinate else { return [] }
-        return model.catalog.nearest(latitude: c.latitude, longitude: c.longitude, mode: modeFilter, limit: 8)
+        return model.catalog.nearest(latitude: c.latitude, longitude: c.longitude,
+                                     modes: model.settings.filterModes(modeFilter), limit: 8)
     }
 
     private var codableLocation: CodableLocation? {
@@ -82,10 +88,69 @@ struct NearbyView: View {
     }
 
     private struct TaskKey: Equatable {
-        let lat: Double?, lon: Double?, mode: Mode?, places: [SavedPlace], radius: Double, activation: Int
-        init(loc: CLLocationCoordinate2D?, mode: Mode?, places: [SavedPlace], radius: Double, activation: Int) {
+        let lat: Double?, lon: Double?, mode: Mode?, places: [SavedPlace], radius: Double, modes: Set<Mode>
+        let activation: Int
+        init(loc: CLLocationCoordinate2D?, mode: Mode?, places: [SavedPlace], settings: AppSettings, activation: Int) {
             lat = loc?.latitude; lon = loc?.longitude; self.mode = mode
-            self.places = places; self.radius = radius; self.activation = activation
+            self.places = places; radius = settings.favoritesRadiusMeters
+            modes = settings.filterModes(mode); self.activation = activation
+        }
+    }
+}
+
+extension AppSettings {
+    /// The Nearby/Search filter's stations: one system, or for All (nil) the effective Auto set.
+    func filterModes(_ filter: Mode?) -> Set<Mode> {
+        if let filter, enabledModes.contains(filter) { return [filter] }
+        return effectiveAutoModes
+    }
+}
+
+/// Nearby/Search system filter: "All" plus each system that's on. Two choices or fewer
+/// besides All → segmented; more → a menu ("All ▾").
+struct ModeFilterControl: View {
+    @Binding var selection: Mode?
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let choices = Mode.allCases.filter { model.settings.enabledModes.contains($0) }
+        if choices.count <= 2 {
+            Picker("System", selection: $selection) {
+                Text("All").tag(Mode?.none)
+                ForEach(choices, id: \.self) { Text($0.displayName).tag(Mode?.some($0)) }
+            }
+            .pickerStyle(.segmented)
+        } else {
+            HStack {
+                Menu {
+                    Picker("System", selection: $selection) {
+                        Text("All").tag(Mode?.none)
+                        ForEach(choices, id: \.self) { Text($0.displayName).tag(Mode?.some($0)) }
+                    }
+                } label: {
+                    Text("\(selection?.displayName ?? "All") \(Image(systemName: "chevron.down"))")
+                        .font(.subheadline.weight(.semibold))
+                }
+                Spacer()
+            }
+        }
+    }
+}
+
+extension View {
+    /// A filter choice whose system gets turned off resets to All.
+    func resetsFilter(_ filter: Binding<Mode?>) -> some View {
+        modifier(ResetFilter(filter: filter))
+    }
+}
+
+private struct ResetFilter: ViewModifier {
+    @Binding var filter: Mode?
+    @Environment(AppModel.self) private var model
+
+    func body(content: Content) -> some View {
+        content.onChange(of: model.settings.enabledModes, initial: true) { _, enabled in
+            if let f = filter, !enabled.contains(f) { filter = nil }
         }
     }
 }

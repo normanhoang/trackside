@@ -28,6 +28,11 @@ public enum RailLines {
         table(mode)[routeID]
     }
 
+    /// A branch code's color within one railroad (e.g. station header badges); nil when unknown.
+    public static func colorHex(mode: Mode, code: String) -> String? {
+        table(mode).values.first { $0.code == code }?.colorHex
+    }
+
     /// route_id → code, for translating alert route IDs.
     public static func routeMap(for mode: Mode) -> [String: String] {
         table(mode).mapValues(\.code)

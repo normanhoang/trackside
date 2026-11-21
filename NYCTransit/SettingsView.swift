@@ -15,6 +15,30 @@ struct SettingsView: View {
         @Bindable var model = model
         NavigationStack {
             Form {
+                Section("Systems") {
+                    ForEach(Mode.allCases, id: \.self) { mode in
+                        let on = model.settings.enabledModes.contains(mode)
+                        Toggle(mode.displayName, isOn: Binding(
+                            get: { model.settings.enabledModes.contains(mode) },
+                            set: { if $0 { model.settings.enabledModes.insert(mode) }
+                                   else if model.settings.enabledModes.count > 1 { model.settings.enabledModes.remove(mode) } }))
+                            .disabled(on && model.settings.enabledModes.count == 1)   // one system stays on
+                    }
+                }
+                Section {
+                    ForEach(Mode.allCases, id: \.self) { mode in
+                        Toggle(mode.displayName, isOn: Binding(
+                            get: { model.settings.autoModes.contains(mode) },
+                            set: { if $0 { model.settings.autoModes.insert(mode) } else { model.settings.autoModes.remove(mode) } }))
+                            .disabled(!model.settings.enabledModes.contains(mode))   // greyed, keeps its value
+                    }
+                } header: {
+                    Text("Auto widgets include")
+                } footer: {
+                    let none = model.settings.autoModes.isDisjoint(with: model.settings.enabledModes)
+                    Text("Auto widgets near Penn Station or Grand Central keep showing the subway unless LIRR / Metro-North are on here."
+                         + (none ? "\n\nNothing selected here is turned on, so Auto uses every system that's on." : ""))
+                }
                 Section("Train label") {
                     ChoiceCards(options: TrainLabel.allCases, selection: $model.settings.trainLabel) { option in
                         switch option {

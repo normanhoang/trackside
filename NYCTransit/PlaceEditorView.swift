@@ -35,7 +35,9 @@ struct PlaceDraft: Identifiable {
                     model: AppModel) -> PlaceDraft {
         let coord = coordinate ?? station.map(\.coordinate)
         let pick = station ?? coord.flatMap {
-            model.catalog.nearest(latitude: $0.latitude, longitude: $0.longitude, mode: nil, limit: 1).first?.station
+            // Default pick follows "All" (the effective Auto set), so railroads appear only when asked.
+            model.catalog.nearest(latitude: $0.latitude, longitude: $0.longitude,
+                                  modes: model.settings.effectiveAutoModes, limit: 1).first?.station
         }
         return PlaceDraft(name: name, coordinate: coord, stationID: pick?.id)
     }
@@ -105,8 +107,9 @@ struct PlaceEditorView: View {
                         ForEach(station.routes, id: \.self) { route in
                             Toggle(isOn: routeBinding(route, in: station)) {
                                 HStack {
-                                    if station.mode == .subway {
-                                        RouteBadge(route: route, colorHex: nil)
+                                    if station.mode != .path {
+                                        RouteBadge(route: route,
+                                                   colorHex: RailLines.colorHex(mode: station.mode, code: route))
                                     } else {
                                         Text(route)
                                     }
@@ -169,9 +172,9 @@ struct PlaceEditorView: View {
         if stationQuery.isEmpty {
             guard let c = draft.coordinate else { return [] }
             return model.catalog.nearest(latitude: c.latitude, longitude: c.longitude,
-                                         mode: nil, limit: 4).map(\.station)
+                                         modes: model.settings.enabledModes, limit: 4).map(\.station)
         }
-        return model.catalog.search(stationQuery, limit: 8)
+        return model.catalog.search(stationQuery, limit: 8, modes: model.settings.enabledModes)
     }
 
     private func checkedRoutes(_ station: Station) -> [String] {
