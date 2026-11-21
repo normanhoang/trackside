@@ -1,0 +1,69 @@
+# Task 13 build evidence (2026-11-21T20:11:22Z)
+
+## xcodegen generate (last 15 lines)
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/normanhoang/repos/nyc_transit_widget/NYCTransit.xcodeproj
+
+## xcodebuild -scheme NYCTransit -destination 'platform=iOS,id=00008120-001275500178A01E' -allowProvisioningUpdates DEVELOPMENT_TEAM=DZRPJF9JB6 CODE_SIGN_STYLE=Automatic clean build (last 15 lines)
+
+RegisterExecutionPolicyException /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphoneos/NYCTransit.app (in target 'NYCTransit' from project 'NYCTransit')
+    cd /Users/normanhoang/repos/nyc_transit_widget
+    builtin-RegisterExecutionPolicyException /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphoneos/NYCTransit.app
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphoneos/NYCTransit.app (in target 'NYCTransit' from project 'NYCTransit')
+    cd /Users/normanhoang/repos/nyc_transit_widget
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphoneos/NYCTransit.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphoneos/NYCTransit.app (in target 'NYCTransit' from project 'NYCTransit')
+    cd /Users/normanhoang/repos/nyc_transit_widget
+    /usr/bin/touch -c /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphoneos/NYCTransit.app
+
+** BUILD SUCCEEDED **
+
+
+## xcrun devicectl device install app --device 450502EC-3D10-5238-A7A0-EC27A6B0B97F NYCTransit.app (last 15 lines)
+15:11:00  Acquired tunnel connection to device.
+15:11:00  Enabling developer disk image services.
+15:11:01  Acquired usage assertion.
+App installed:
+• bundleID: com.normanhoang.nyctransit
+• installationURL: file:///private/var/containers/Bundle/Application/C8DA780F-A029-410A-99BC-6D56B3C0728F/NYCTransit.app/
+• launchServicesIdentifier: unknown
+• databaseUUID: C2A7F722-DF26-409C-8B9E-82FC41C9C876
+• databaseSequenceNumber: 5240
+• options: 
+
+## xcrun devicectl device process launch --device 450502EC-3D10-5238-A7A0-EC27A6B0B97F com.normanhoang.nyctransit (last 15 lines)
+15:11:03  Acquired tunnel connection to device.
+15:11:03  Enabling developer disk image services.
+15:11:03  Acquired usage assertion.
+ERROR: The application failed to launch. (com.apple.dt.CoreDeviceError error 10002 (0x2712))
+       BundleIdentifier = com.normanhoang.nyctransit
+       ----------------------------------------
+           The request to open "com.normanhoang.nyctransit" failed. (FBSOpenApplicationServiceErrorDomain error 1 (0x01))
+           NSLocalizedFailureReason = The request was denied by service delegate (SBMainWorkspace) for reason: Locked ("Unable to launch com.normanhoang.nyctransit because the device was not, or could not be, unlocked").
+           FBSOpenApplicationRequestID = 0x4c06
+           BSErrorCodeDescription = RequestDenied
+       ----------------------------------------
+               The operation couldn’t be completed. Unable to launch com.normanhoang.nyctransit because the device was not, or could not be, unlocked. (FBSOpenApplicationErrorDomain error 7 (0x07))
+               BSErrorCodeDescription = Locked
+               NSLocalizedFailureReason = Unable to launch com.normanhoang.nyctransit because the device was not, or could not be, unlocked.
+
+## cd TransitCore && swift test (last 15 lines)
+✔ Test subwayOnlyRequestedStops() passed after 0.111 seconds.
+✔ Test duplicateTripCountedOnce() passed after 0.111 seconds.
+✔ Test subwayRoutesAreNormalized() passed after 0.111 seconds.
+✔ Suite ParserTests passed after 0.130 seconds.
+✔ Test timesSquareSevenTrainLabels() passed after 0.117 seconds.
+✔ Suite BoardBuilderTests passed after 0.135 seconds.
+✔ Test alertsFailureStillSavesArrivals() passed after 0.130 seconds.
+✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.137 seconds.
+✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.142 seconds.
+✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.144 seconds.
+✔ Suite TransitClientTests passed after 0.155 seconds.
+✔ Test railRefreshSharesOneDownload() passed after 0.165 seconds.
+✔ Test railRefreshFailureKeepsSnapshot() passed after 0.191 seconds.
+✔ Suite RailTests passed after 0.202 seconds.
+✔ Test run with 141 tests in 11 suites passed after 0.202 seconds.
