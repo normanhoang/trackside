@@ -94,7 +94,7 @@ struct TimesView: View {
     }
 }
 
-/// ♥/📌 + title, the "updated" text, and ↻.
+/// ➤/♥/📌 + title, the "updated" text, and ↻.
 struct HeaderView: View {
     let entry: TransitEntry
     var showUpdated = true

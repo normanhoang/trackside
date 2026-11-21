@@ -23,13 +23,17 @@ struct SettingsView: View {
                         }
                     }
                 }
-                Section("Station display") {
+                Section {
                     ChoiceCards(options: StationDisplay.allCases, selection: $model.settings.stationDisplay) { option in
                         switch option {
-                        case .one: ("One station", AnyView(miniCards(count: 1)))
-                        case .separate: ("Separate", AnyView(miniCards(count: 2)))
+                        case .one: ("One card", AnyView(directionPreview(split: false)))
+                        case .separate: ("A card per direction", AnyView(directionPreview(split: true)))
                         }
                     }
+                } header: {
+                    Text("Both directions")
+                } footer: {
+                    Text("For Nearby and Search. Saved places always show their chosen direction.")
                 }
                 Section("Time format") {
                     ChoiceCards(options: TimeFormat.allCases, selection: $model.settings.timeFormat) { option in
@@ -77,11 +81,24 @@ struct SettingsView: View {
                     Text("A saved place wins over the nearest station when you're this close to it.")
                 }
                 Section {
-                    Toggle("Show ♥ / 📌 in widgets", isOn: $model.settings.showPlaceIcons)
-                    Toggle("Alert status", isOn: $model.settings.showAlerts)
+                    Toggle("Show ➤ / ♥ / 📌 in widgets", isOn: $model.settings.showPlaceIcons)
                     Toggle("Vacation mode", isOn: $model.settings.vacationMode)
+                } header: {
+                    Text("Widgets")
                 } footer: {
-                    Text("Vacation mode: when the nearest station is over 2 mi away, Auto widgets show \"No transit nearby\" and your first saved place.")
+                    Text("""
+                        Each widget picks its own station: long-press it, then Edit Widget. \
+                        ➤ Auto (a saved place you're near, else the nearest station), \
+                        ♥ always one saved place, 📌 always one station.
+
+                        Vacation mode: when the nearest station is over 2 mi away, Auto widgets \
+                        show "No transit nearby" and your first saved place.
+                        """)
+                }
+                Section {
+                    Toggle("Show service alerts", isOn: $model.settings.showAlerts)
+                } footer: {
+                    Text("⚠︎ on lines with delays or suspensions, in the app and widgets. Planned work isn't shown.")
                 }
                 Section("Maps") {
                     Toggle("Open Maps on station tap", isOn: $model.settings.openMapsOnTap)
@@ -89,7 +106,7 @@ struct SettingsView: View {
                         .disabled(!model.settings.openMapsOnTap)
                 }
                 Section("Organize") {
-                    NavigationLink("Manage pin order") { PinOrderView() }
+                    NavigationLink("Saved places order") { PinOrderView() }
                     NavigationLink("Manage tabs") { ManageTabsView() }
                 }
             }
@@ -108,13 +125,35 @@ struct SettingsView: View {
         }
     }
 
-    private func miniCards(count: Int) -> some View {
-        VStack(spacing: 3) {
-            ForEach(0..<count, id: \.self) { _ in
-                RoundedRectangle(cornerRadius: 3).fill(.secondary.opacity(0.35))
-                    .frame(width: 54, height: count == 1 ? 26 : 11)
+    /// Tiny boards: one card mixing ↑/↓ rows, or an Uptown card and a Downtown card.
+    @ViewBuilder private func directionPreview(split: Bool) -> some View {
+        if split {
+            VStack(spacing: 3) {
+                miniCard(title: "Uptown", rows: [("↑", "1", "3m"), ("↑", "2", "6m")])
+                miniCard(title: "Downtown", rows: [("↓", "3", "5m"), ("↓", "2", "8m")])
+            }
+        } else {
+            miniCard(title: nil, rows: [("↑", "1", "3m"), ("↓", "3", "5m"), ("↑", "2", "6m")])
+        }
+    }
+
+    private func miniCard(title: String?, rows: [(arrow: String, route: String, time: String)]) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if let title { Text(title).font(.system(size: 8, weight: .semibold)).foregroundStyle(.secondary) }
+            ForEach(rows, id: \.time) { row in
+                HStack(spacing: 3) {
+                    Text(row.arrow)
+                    RouteBadge(route: row.route, colorHex: nil, size: 10)
+                    Spacer(minLength: 2)
+                    Text(row.time).bold()
+                }
+                .font(.system(size: 9))
+                .monospacedDigit()
             }
         }
+        .padding(4)
+        .frame(width: 76)
+        .background(.secondary.opacity(0.15), in: RoundedRectangle(cornerRadius: 4))
     }
 
     private func colorPreview(_ left: Color, _ right: Color) -> some View {
@@ -141,7 +180,7 @@ struct ChoiceCards<T: Hashable>: View {
                 Button { selection = option } label: {
                     VStack(spacing: 8) {
                         item.preview
-                            .frame(maxWidth: .infinity, minHeight: 40)
+                            .frame(maxWidth: .infinity, minHeight: 40, maxHeight: .infinity)
                             .padding(.vertical, 6)
                             .background(.background.secondary, in: RoundedRectangle(cornerRadius: 8))
                         HStack(spacing: 4) {
@@ -155,6 +194,7 @@ struct ChoiceCards<T: Hashable>: View {
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
+        .fixedSize(horizontal: false, vertical: true)   // previews share the tallest one's height
         .padding(.vertical, 4)
     }
 }
@@ -204,7 +244,7 @@ struct PinOrderView: View {
             if model.places.isEmpty { ContentUnavailableView("No saved places", systemImage: "heart") }
         }
         .environment(\.editMode, .constant(.active))
-        .navigationTitle("Pin Order")
+        .navigationTitle("Saved Places")
     }
 }
 

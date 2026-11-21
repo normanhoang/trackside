@@ -31,12 +31,15 @@ struct TransitEntry: TimelineEntry {
                                  label: settings.trainLabel)
     }
 
-    /// "♥" for a saved place, "📌" for a fixed station, nothing for GPS; none when icons are hidden.
+    /// Where the widget's station comes from: "➤" Auto (even when Auto picked a saved place),
+    /// "♥" a chosen saved place, "📌" a chosen station; none when icons are hidden.
     var placeIcon: String? {
         guard settings.showPlaceIcons else { return nil }
-        if board?.place != nil { return "♥" }
-        if case .station = source { return "📌" }
-        return nil
+        switch source {
+        case .auto: return "➤"
+        case .savedPlace: return "♥"
+        case .station: return "📌"
+        }
     }
 
     var title: String {

@@ -143,7 +143,7 @@ struct RootView: View {
             }
             Button("Not Now", role: .cancel) {}
         } message: {
-            Text("Pin a station and direction for home so your widgets show it when you're there.")
+            Text("Save a station and direction for home so your widgets show it when you're there.")
         }
         .onAppear(perform: start)
         .onChange(of: location.status) { _, _ in handleAuthorization() }
