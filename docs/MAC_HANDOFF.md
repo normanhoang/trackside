@@ -52,6 +52,18 @@ Read CLAUDE.md, docs/superpowers/rulings.md, and Task 11 in the plan, including 
 Read CLAUDE.md, docs/superpowers/rulings.md, and Task 12 in the plan. Implement it. Build and install on the iPhone (see CLAUDE.md Commands). Leave the device verify step to Norman, but list exactly what he should check. Write the last 15 lines of each verify command's output (xcodegen generate, xcodebuild, swift test) to docs/build-logs/task12.txt. Commit "feat(widgets): live activity", push origin feat/v1.
 ```
 
+### Rail R3 — LIRR/Metro-North in the app
+
+```
+git pull, then read CLAUDE.md, docs/superpowers/rulings.md (through R17), docs/superpowers/specs/2026-11-21-railroads-design.md, and Task R3 in docs/superpowers/plans/2026-11-21-railroads.md. Implement Task R3 exactly. Run its Mac verify steps (Simulator in the background per CLAUDE.md), save the screenshots it names to docs/screenshots/rail3-*.png downscaled to at most 1000 px tall (sips -Z 1000), and write the last 15 lines of xcodegen, xcodebuild and swift test to docs/build-logs/rail3.txt. Commit "feat(ios): LIRR and Metro-North in the app" and push origin feat/v1. Do not start R4.
+```
+
+### Rail R4 — railroad widgets + Live Activity
+
+```
+git pull, then read CLAUDE.md, docs/superpowers/rulings.md, and Task R4 in docs/superpowers/plans/2026-11-21-railroads.md. Implement Task R4 exactly. Run its Mac verify steps, including the device build and install. Write the on-device checklist from the task into docs/reviews/railR4-device-check.md, save the logs to docs/build-logs/rail4.txt and any screenshots (downscaled, sips -Z 1000) to docs/screenshots/rail4-*.png. Commit "feat(widgets): LIRR and Metro-North widgets and Live Activity" and push origin feat/v1.
+```
+
 ### Task 13 — README + device install
 
 ```
