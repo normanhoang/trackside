@@ -1,0 +1,242 @@
+import SwiftUI
+import TransitCore
+
+/// Every row of the spec's Settings table. Edits write SharedStore.settings and reload widgets (AppModel).
+struct SettingsView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+
+    /// "200 ft" … "1 mi": the core clamps only on decode, so the slider holds the range.
+    private static let radiusRange: ClosedRange<Double> = 60.96...1609.344
+    /// A fixed moment for the preview cards: 2026-11-19 8:42 AM ET.
+    private static let previewNow = Date(timeIntervalSince1970: 1_795_095_720)
+
+    var body: some View {
+        @Bindable var model = model
+        NavigationStack {
+            Form {
+                Section("Train label") {
+                    ChoiceCards(options: TrainLabel.allCases, selection: $model.settings.trainLabel) { option in
+                        switch option {
+                        case .direction: ("Direction", AnyView(previewRow("Downtown")))
+                        case .lastStop: ("Last Stop", AnyView(previewRow("Flatbush Av")))
+                        }
+                    }
+                }
+                Section("Station display") {
+                    ChoiceCards(options: StationDisplay.allCases, selection: $model.settings.stationDisplay) { option in
+                        switch option {
+                        case .one: ("One station", AnyView(miniCards(count: 1)))
+                        case .separate: ("Separate", AnyView(miniCards(count: 2)))
+                        }
+                    }
+                }
+                Section("Time format") {
+                    ChoiceCards(options: TimeFormat.allCases, selection: $model.settings.timeFormat) { option in
+                        let text = USFormat.trainTime(Self.previewNow.addingTimeInterval(240),
+                                                      now: Self.previewNow, format: option)
+                        let title = switch option {
+                        case .minutesWithM: "Minutes"
+                        case .numberOnly: "Number"
+                        case .clock: "Clock"
+                        }
+                        return (title, AnyView(Text(text).font(.title3.bold()).monospacedDigit()))
+                    }
+                }
+                Section("Last updated") {
+                    ChoiceCards(options: UpdatedFormat.allCases, selection: $model.settings.updatedFormat) { option in
+                        let text = USFormat.updated(fetchedAt: Self.previewNow.addingTimeInterval(-125),
+                                                    now: Self.previewNow, format: option)
+                        return (option == .relative ? "Relative" : "Exact",
+                                AnyView(Text(text).font(.subheadline.weight(.semibold))))
+                    }
+                }
+                Section("App color") {
+                    ChoiceCards(options: AppColor.allCases, selection: $model.settings.appColor) { option in
+                        switch option {
+                        case .system: ("System", AnyView(colorPreview(.white, .black)))
+                        case .dark: ("Dark", AnyView(colorPreview(.black, .black)))
+                        case .light: ("Light", AnyView(colorPreview(.white, .white)))
+                        }
+                    }
+                }
+                Section("Widget color") {
+                    WidgetColorGrid(selection: $model.settings.widgetColorID)
+                }
+                Section {
+                    VStack(alignment: .leading) {
+                        HStack {
+                            Text("Favorites first within")
+                            Spacer()
+                            Text(USFormat.distance(meters: model.settings.favoritesRadiusMeters))
+                                .foregroundStyle(.secondary).monospacedDigit()
+                        }
+                        Slider(value: $model.settings.favoritesRadiusMeters, in: Self.radiusRange)
+                    }
+                } footer: {
+                    Text("A saved place wins over the nearest station when you're this close to it.")
+                }
+                Section {
+                    Toggle("Show ♥ / 📌 in widgets", isOn: $model.settings.showPlaceIcons)
+                    Toggle("Alert status", isOn: $model.settings.showAlerts)
+                    Toggle("Vacation mode", isOn: $model.settings.vacationMode)
+                } footer: {
+                    Text("Vacation mode: when the nearest station is over 2 mi away, Auto widgets show \"No transit nearby\" and your first saved place.")
+                }
+                Section("Maps") {
+                    Toggle("Open Maps on station tap", isOn: $model.settings.openMapsOnTap)
+                    Toggle("Prefer Google Maps", isOn: $model.settings.preferGoogleMaps)
+                        .disabled(!model.settings.openMapsOnTap)
+                }
+                Section("Organize") {
+                    NavigationLink("Manage pin order") { PinOrderView() }
+                    NavigationLink("Manage tabs") { ManageTabsView() }
+                }
+            }
+            .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+        }
+    }
+
+    private func previewRow(_ label: String) -> some View {
+        HStack(spacing: 4) {
+            RouteBadge(route: "2", colorHex: nil, size: 16)
+            Text(label).font(.caption).lineLimit(1)
+        }
+    }
+
+    private func miniCards(count: Int) -> some View {
+        VStack(spacing: 3) {
+            ForEach(0..<count, id: \.self) { _ in
+                RoundedRectangle(cornerRadius: 3).fill(.secondary.opacity(0.35))
+                    .frame(width: 54, height: count == 1 ? 26 : 11)
+            }
+        }
+    }
+
+    private func colorPreview(_ left: Color, _ right: Color) -> some View {
+        HStack(spacing: 0) {
+            left.frame(width: 18, height: 26)
+            right.frame(width: 18, height: 26)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 4))
+        .overlay(RoundedRectangle(cornerRadius: 4).stroke(.secondary.opacity(0.5)))
+    }
+}
+
+/// Side-by-side preview cards, each with a radio button.
+struct ChoiceCards<T: Hashable>: View {
+    let options: [T]
+    @Binding var selection: T
+    let content: (T) -> (title: String, preview: AnyView)
+
+    var body: some View {
+        HStack(spacing: 10) {
+            ForEach(options, id: \.self) { option in
+                let item = content(option)
+                let selected = option == selection
+                Button { selection = option } label: {
+                    VStack(spacing: 8) {
+                        item.preview
+                            .frame(maxWidth: .infinity, minHeight: 40)
+                            .padding(.vertical, 6)
+                            .background(.background.secondary, in: RoundedRectangle(cornerRadius: 8))
+                        HStack(spacing: 4) {
+                            Image(systemName: selected ? "largecircle.fill.circle" : "circle")
+                                .foregroundStyle(selected ? Color.accentColor : .secondary)
+                            Text(item.title).font(.caption).lineLimit(1).minimumScaleFactor(0.8)
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+struct WidgetColorGrid: View {
+    @Binding var selection: String
+
+    var body: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 6), spacing: 10) {
+            ForEach(WidgetPalette.swatches) { swatch in
+                Button { selection = swatch.id } label: {
+                    Circle()
+                        .fill(swatch.color)
+                        .overlay(Circle().stroke(.secondary.opacity(0.4)))
+                        .overlay {
+                            if swatch.id == selection {
+                                Image(systemName: "checkmark")
+                                    .font(.caption.bold())
+                                    .foregroundStyle(swatch.darkText ? Color.black : .white)
+                            }
+                        }
+                        .frame(height: 36)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(swatch.name)
+                .accessibilityAddTraits(swatch.id == selection ? .isSelected : [])
+            }
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+/// Saved-place order: the Saved tab order and the Auto widget tie-break.
+struct PinOrderView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        List {
+            ForEach(model.places) { Text($0.name) }
+                .onMove { from, to in
+                    var list = model.places
+                    list.move(fromOffsets: from, toOffset: to)
+                    model.setPlaces(list)
+                }
+        }
+        .overlay {
+            if model.places.isEmpty { ContentUnavailableView("No saved places", systemImage: "heart") }
+        }
+        .environment(\.editMode, .constant(.active))
+        .navigationTitle("Pin Order")
+    }
+}
+
+/// Show/hide and reorder the tabs. At least one tab stays shown.
+struct ManageTabsView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let shown = model.settings.tabs
+        let hidden = AppTab.allCases.filter { !shown.contains($0) }
+        List {
+            Section("Shown") {
+                ForEach(shown, id: \.self) { tab in
+                    Label(tab.title, systemImage: tab.icon)
+                        .deleteDisabled(shown.count == 1)
+                }
+                .onMove { from, to in model.settings.tabs.move(fromOffsets: from, toOffset: to) }
+                .onDelete { model.settings.tabs.remove(atOffsets: $0) }
+            }
+            if !hidden.isEmpty {
+                Section("Hidden") {
+                    ForEach(hidden, id: \.self) { tab in
+                        Button {
+                            model.settings.tabs.append(tab)
+                        } label: {
+                            Label(tab.title, systemImage: "plus.circle.fill")
+                        }
+                    }
+                }
+            }
+        }
+        .environment(\.editMode, .constant(.active))
+        .navigationTitle("Tabs")
+    }
+}

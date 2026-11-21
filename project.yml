@@ -20,6 +20,7 @@ targets:
     platform: iOS
     sources:
       - NYCTransit
+      - Shared
     dependencies:
       - package: TransitCore
       - target: NYCTransitWidgets
@@ -44,11 +45,14 @@ targets:
           - UIInterfaceOrientationPortrait
         NSLocationWhenInUseUsageDescription: "Finds the nearest subway or PATH station to show live train times."
         NSSupportsLiveActivities: true
+        LSApplicationQueriesSchemes:
+          - comgooglemaps
   NYCTransitWidgets:
     type: app-extension
     platform: iOS
     sources:
       - NYCTransitWidgets
+      - Shared
     dependencies:
       - package: TransitCore
     settings:

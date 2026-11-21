@@ -1,0 +1,39 @@
+$ xcodegen generate
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/normanhoang/repos/nyc_transit_widget/NYCTransit.xcodeproj
+
+$ xcodebuild -scheme NYCTransit -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' build
+/Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app/__preview.dylib: replacing existing signature
+
+CodeSign /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app (in target 'NYCTransit' from project 'NYCTransit')
+    cd /Users/normanhoang/repos/nyc_transit_widget
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Intermediates.noindex/NYCTransit.build/Debug-iphonesimulator/NYCTransit.build/NYCTransit.app.xcent --timestamp\=none --generate-entitlement-der /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app (in target 'NYCTransit' from project 'NYCTransit')
+    cd /Users/normanhoang/repos/nyc_transit_widget
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app -shallow-bundle -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+
+
+$ cd TransitCore && swift test
+✔ Suite FeedRouterTests passed after 0.069 seconds.
+✔ Test failureWithNoPreviousSnapshotReturnsNil() passed after 0.056 seconds.
+✔ Test subwayOnlyRequestedStops() passed after 0.059 seconds.
+✔ Test subwayArrivalsCarryLastStop() passed after 0.060 seconds.
+✔ Test subwayArrivalsAtOneTenthStreet() passed after 0.061 seconds.
+✔ Test duplicateTripCountedOnce() passed after 0.065 seconds.
+✔ Suite ParserTests passed after 0.077 seconds.
+✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.070 seconds.
+✔ Test alertsFailureStillSavesArrivals() passed after 0.070 seconds.
+✔ Test timesSquareSevenTrainLabels() passed after 0.073 seconds.
+✔ Suite BoardBuilderTests passed after 0.085 seconds.
+✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.073 seconds.
+✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.074 seconds.
+✔ Suite TransitClientTests passed after 0.087 seconds.
+✔ Test run with 102 tests in 9 suites passed after 0.087 seconds.
