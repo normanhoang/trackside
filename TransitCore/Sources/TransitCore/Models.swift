@@ -41,9 +41,10 @@ public struct Arrival: Codable, Hashable, Sendable {
     public let headsign: String
     public let time: Date
     public let colorHex: String?     // PATH lineColor
+    public let lastStopID: String?   // subway: trip's final stop (parent ID); nil for PATH / old snapshots
 
     public init(route: String, direction: Direction, stopID: String, tripID: String,
-                headsign: String, time: Date, colorHex: String? = nil) {
+                headsign: String, time: Date, colorHex: String? = nil, lastStopID: String? = nil) {
         self.route = route
         self.direction = direction
         self.stopID = stopID
@@ -51,6 +52,23 @@ public struct Arrival: Codable, Hashable, Sendable {
         self.headsign = headsign
         self.time = time
         self.colorHex = colorHex
+        self.lastStopID = lastStopID
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case route, direction, stopID, tripID, headsign, time, colorHex, lastStopID
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        route = try c.decode(String.self, forKey: .route)
+        direction = try c.decode(Direction.self, forKey: .direction)
+        stopID = try c.decode(String.self, forKey: .stopID)
+        tripID = try c.decode(String.self, forKey: .tripID)
+        headsign = try c.decode(String.self, forKey: .headsign)
+        time = try c.decode(Date.self, forKey: .time)
+        colorHex = try c.decodeIfPresent(String.self, forKey: .colorHex)
+        lastStopID = try c.decodeIfPresent(String.self, forKey: .lastStopID)
     }
 }
 

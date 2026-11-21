@@ -13,6 +13,10 @@ public enum SubwayFeedParser {
             let update = entity.tripUpdate
             let rawRoute = update.trip.routeID
             let route = routeAliases[rawRoute] ?? rawRoute
+            let lastStop = update.stopTimeUpdate.last.flatMap { stu -> String? in
+                guard let c = stu.stopID.last, c == "N" || c == "S" else { return nil }
+                return String(stu.stopID.dropLast())
+            }
             for stu in update.stopTimeUpdate {
                 guard let last = stu.stopID.last, last == "N" || last == "S" else { continue }
                 let parent = String(stu.stopID.dropLast())
@@ -26,7 +30,8 @@ public enum SubwayFeedParser {
                                       stopID: parent,
                                       tripID: update.trip.tripID,
                                       headsign: "",
-                                      time: time))
+                                      time: time,
+                                      lastStopID: lastStop))
             }
         }
         return merge([result])

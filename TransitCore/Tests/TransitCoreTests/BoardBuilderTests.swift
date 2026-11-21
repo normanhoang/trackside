@@ -129,4 +129,29 @@ private func build(_ s: StationSnapshot, st: Station = station, dir: Direction? 
             #expect(r.label == (r.direction == .north ? "Queens" : "Hudson Yards"))
         }
     }
+
+    @Test func lastStopLabelsUseCatalogNameAndSplitRows() {
+        func a(_ route: String, _ min: Double, last: String?) -> Arrival {
+            Arrival(route: route, direction: .south, stopID: "S1", tripID: "\(route)\(min)",
+                    headsign: "", time: at(min), lastStopID: last)
+        }
+        let s = snap([a("2", 1, last: "247"), a("3", 2, last: "257"), a("3", 3, last: "128"),
+                      a("3", 4, last: "257"), a("3", 5, last: nil), a("3", 6, last: "ZZZ")])
+        let rows = BoardBuilder.rows(snapshot: s, station: station, direction: nil, allowedRoutes: nil,
+                                     size: .large, now: now, label: .lastStop, catalog: .bundled)
+        #expect(rows.map(\.label) == ["Flatbush Av-Brooklyn College", "New Lots Av",
+                                       "34 St-Penn Station", "Downtown"])
+        #expect(rows.map(\.route) == ["2", "3", "3", "3"])
+        #expect(rows[1].times == [at(2), at(4)])
+        #expect(rows[3].times == [at(5), at(6)])
+    }
+
+    @Test func lastStopLabelLeavesPathHeadsign() {
+        let path = Station(id: "p", name: "P", mode: .path, stopIDs: ["CHR"], routes: ["WTC"],
+                           latitude: 0, longitude: 0, northLabel: "To NY", southLabel: "To NJ")
+        let s = snap([arr("WTC", .north, 1, head: "World Trade Center")])
+        let rows = BoardBuilder.rows(snapshot: s, station: path, direction: nil, allowedRoutes: nil,
+                                     size: .large, now: now, label: .lastStop)
+        #expect(rows.map(\.label) == ["World Trade Center"])
+    }
 }

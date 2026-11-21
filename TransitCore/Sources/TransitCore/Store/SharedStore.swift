@@ -57,6 +57,11 @@ public final class SharedStore: @unchecked Sendable {
         set { lock.withLock { write(newValue, to: file("places.json")) } }
     }
 
+    public var settings: AppSettings {
+        get { lock.withLock { read(AppSettings.self, from: file("settings.json")) ?? AppSettings() } }
+        set { lock.withLock { write(newValue, to: file("settings.json")) } }
+    }
+
     public var lastUsedPlaceID: UUID? {
         get { lock.withLock { readState().lastUsedPlaceID } }
         set { lock.withLock { var s = readState(); s.lastUsedPlaceID = newValue; write(s, to: file("state.json")) } }

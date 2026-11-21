@@ -16,6 +16,25 @@ private func capturedAt() throws -> Date {
 }
 
 @Suite struct ParserTests {
+    @Test func subwayArrivalsCarryLastStop() throws {
+        let now = try capturedAt()
+        let south = try SubwayFeedParser.arrivals(from: fixture("nyct_gtfs.pb"), stopIDs: ["227"], now: now)
+            .filter { $0.direction == .south }
+        let twos = south.filter { $0.route == "2" }
+        let threes = south.filter { $0.route == "3" }
+        #expect(!twos.isEmpty)
+        #expect(twos.allSatisfy { $0.lastStopID == "247" })
+        #expect(threes.contains { $0.lastStopID == "257" })
+    }
+
+    @Test func arrivalJSONWithoutLastStopDecodesNil() throws {
+        let json = #"{"route":"1","direction":"N","stopID":"101","tripID":"t","headsign":"","time":100}"#
+        let d = JSONDecoder()
+        d.dateDecodingStrategy = .secondsSince1970
+        let a = try d.decode(Arrival.self, from: Data(json.utf8))
+        #expect(a.lastStopID == nil)
+    }
+
     @Test func subwayArrivalsAtOneTenthStreet() throws {
         let now = try capturedAt()
         let arrivals = try SubwayFeedParser.arrivals(from: fixture("nyct_gtfs.pb"), stopIDs: ["227"], now: now)

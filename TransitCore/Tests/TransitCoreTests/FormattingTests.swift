@@ -28,4 +28,32 @@ import Testing
         #expect(USFormat.minutes(until: now.addingTimeInterval(359), now: now) == 5)
         #expect(USFormat.minutes(until: now.addingTimeInterval(-20), now: now) == 0)
     }
+
+    // 2026-11-19T13:42:00Z
+    private static let t = ISO8601DateFormatter().date(from: "2026-11-19T13:42:00Z")!
+
+    @Test func trainTimeFormats() {
+        let time = Self.t.addingTimeInterval(240)
+        #expect(USFormat.trainTime(time, now: Self.t, format: .minutesWithM) == "4m")
+        #expect(USFormat.trainTime(time, now: Self.t, format: .numberOnly) == "4")
+        #expect(USFormat.trainTime(time, now: Self.t, format: .clock) == "8:46 AM")
+    }
+
+    @Test func trainTimePastOrUnderAMinuteReadsZero() {
+        for time in [Self.t.addingTimeInterval(-30), Self.t.addingTimeInterval(45)] {
+            #expect(USFormat.trainTime(time, now: Self.t, format: .minutesWithM) == "0m")
+            #expect(USFormat.trainTime(time, now: Self.t, format: .numberOnly) == "0")
+            #expect(USFormat.trainTime(time, now: Self.t, format: .clock) == USFormat.clock(time))
+        }
+    }
+
+    @Test func updatedFormats() {
+        func rel(_ age: TimeInterval) -> String {
+            USFormat.updated(fetchedAt: Self.t.addingTimeInterval(-age), now: Self.t, format: .relative)
+        }
+        #expect(rel(30) == "now")
+        #expect(rel(125) == "2m ago")
+        #expect(rel(2 * 3600 + 300) == "2h ago")
+        #expect(USFormat.updated(fetchedAt: Self.t, now: Self.t.addingTimeInterval(500), format: .exact) == "8:42 AM")
+    }
 }

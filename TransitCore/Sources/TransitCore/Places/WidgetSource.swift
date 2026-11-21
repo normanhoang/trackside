@@ -25,12 +25,14 @@ public struct ResolvedBoard: Sendable {
 
 public enum Resolution: Sendable {
     case board(ResolvedBoard)
+    case vacation(fallback: ResolvedBoard?)
     case needsSetup
 }
 
 public enum SourceResolver {
     public static func resolve(_ source: WidgetSource, location: CodableLocation?,
-                               store: SharedStore, catalog: StationCatalog) -> Resolution {
+                               store: SharedStore, catalog: StationCatalog,
+                               settings: AppSettings = AppSettings()) -> Resolution {
         switch source {
         case .station(let id, let direction):
             guard let station = catalog.station(id: id) else { return .needsSetup }
@@ -42,28 +44,32 @@ public enum SourceResolver {
             else { return .needsSetup }
             return .board(board)
         case .auto(let mode):
-            return resolveAuto(mode: mode, location: location, store: store, catalog: catalog)
+            return resolveAuto(mode: mode, location: location, store: store, catalog: catalog,
+                               settings: settings)
         }
     }
 
     private static func resolveAuto(mode: Mode?, location: CodableLocation?,
-                                    store: SharedStore, catalog: StationCatalog) -> Resolution {
+                                    store: SharedStore, catalog: StationCatalog,
+                                    settings: AppSettings) -> Resolution {
         let places = store.savedPlaces
         if let loc = location ?? store.lastKnownLocation {
-            let containing = places
-                .map { (place: $0, meters: StationCatalog.haversine(loc.latitude, loc.longitude,
-                                                                    $0.latitude, $0.longitude)) }
-                .filter { $0.meters <= $0.place.radiusMeters }
-                .sorted { $0.meters < $1.meters }
-            for hit in containing {
-                if let board = board(for: hit.place, location: loc, catalog: catalog),
+            // Containing places in list order; the global radius replaces the per-place one.
+            for place in places
+            where StationCatalog.haversine(loc.latitude, loc.longitude, place.latitude, place.longitude)
+                <= settings.favoritesRadiusMeters {
+                if let board = board(for: place, location: loc, catalog: catalog),
                    mode == nil || board.station.mode == mode {
-                    store.lastUsedPlaceID = hit.place.id
+                    store.lastUsedPlaceID = place.id
                     return .board(board)
                 }
             }
             if let nearest = catalog.nearest(latitude: loc.latitude, longitude: loc.longitude,
                                              mode: mode, limit: 1).first {
+                if settings.vacationMode, nearest.meters > AppSettings.vacationThresholdMeters {
+                    let fallback = places.first.flatMap { board(for: $0, location: loc, catalog: catalog) }
+                    return .vacation(fallback: fallback)
+                }
                 return .board(ResolvedBoard(station: nearest.station, direction: nil, allowedRoutes: nil,
                                             place: nil, meters: nearest.meters))
             }

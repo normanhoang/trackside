@@ -36,8 +36,9 @@ public enum BoardBuilder {
     /// One row per (route, direction), soonest first, capped by widget size.
     /// Never returns an empty array: if nothing is upcoming, a single "No trains" row.
     public static func rows(snapshot: StationSnapshot, station: Station, direction: Direction?,
-                            allowedRoutes: Set<String>?, size: WidgetSize, now: Date) -> [BoardRow] {
-        struct Key: Hashable { let route: String; let direction: Direction }
+                            allowedRoutes: Set<String>?, size: WidgetSize, now: Date,
+                            label: TrainLabel = .direction, catalog: StationCatalog = .bundled) -> [BoardRow] {
+        struct Key: Hashable { let route: String; let direction: Direction; let label: String }
 
         let upcoming = snapshot.arrivals
             .filter { $0.time >= now }
@@ -48,7 +49,10 @@ public enum BoardBuilder {
         var order: [Key] = []
         var groups: [Key: [Arrival]] = [:]
         for a in upcoming {
-            let k = Key(route: a.route, direction: a.direction)
+            // Only last-stop labels split rows; direction labels keep the old (route, direction) grouping.
+            let k = Key(route: a.route, direction: a.direction,
+                        label: label == .lastStop && station.mode == .subway
+                            ? rowLabel(for: a, station: station, style: label, catalog: catalog) : "")
             if groups[k] == nil { order.append(k) }
             groups[k, default: []].append(a)
         }
@@ -60,7 +64,7 @@ public enum BoardBuilder {
             return BoardRow(
                 route: k.route,
                 direction: k.direction,
-                label: label(for: first, station: station),
+                label: rowLabel(for: first, station: station, style: label, catalog: catalog),
                 times: list.prefix(timesPerRow).map(\.time),
                 hasAlert: snapshot.alerts.contains { $0.routes.contains(k.route) },
                 colorHex: first.colorHex)
@@ -73,8 +77,13 @@ public enum BoardBuilder {
         return Array(rows.prefix(cap(for: size)))
     }
 
-    private static func label(for a: Arrival, station: Station) -> String {
+    private static func rowLabel(for a: Arrival, station: Station, style: TrainLabel,
+                                 catalog: StationCatalog) -> String {
         if station.mode == .path { return a.headsign }
+        if style == .lastStop, let last = a.lastStopID,
+           let name = catalog.stations.first(where: { $0.mode == .subway && $0.stopIDs.contains(last) })?.name {
+            return name
+        }
         let fallback = a.direction == .north ? station.northLabel : station.southLabel
         guard let labels = station.stopLabels[a.stopID], labels.count == 2 else { return fallback }
         let l = labels[a.direction == .north ? 0 : 1]

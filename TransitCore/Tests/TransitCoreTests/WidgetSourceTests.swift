@@ -20,6 +20,8 @@ private func home(radius: Double = 241.4, hidden: Set<String> = []) -> SavedPlac
     SavedPlace(name: "Home", latitude: homeLat, longitude: homeLon, radiusMeters: radius,
                stationID: "complex-441", direction: .south, hiddenRoutes: hidden)
 }
+/// Tests of mode filtering ask for far-away PATH stations; vacation mode would (rightly) intercept them.
+private var noVacation: AppSettings { var s = AppSettings(); s.vacationMode = false; return s }
 private func board(_ r: Resolution) -> ResolvedBoard? {
     if case .board(let b) = r { return b }
     return nil
@@ -55,7 +57,7 @@ private func board(_ r: Resolution) -> ResolvedBoard? {
     #expect(store.lastUsedPlaceID == nil)
 }
 
-@Test func overlappingPlacesPickNearerCenter() throws {
+@Test func overlappingPlacesPickEarlierInList() throws {
     let store = makeStore()
     let far = SavedPlace(name: "Far", latitude: homeLat + 0.0010, longitude: homeLon, radiusMeters: 500,
                          stationID: "complex-441", direction: .north)
@@ -64,13 +66,13 @@ private func board(_ r: Resolution) -> ResolvedBoard? {
     store.savedPlaces = [far, near]
     let b = try #require(board(SourceResolver.resolve(.auto(mode: nil), location: loc(),
                                                       store: store, catalog: catalog)))
-    #expect(b.place?.id == near.id)
+    #expect(b.place?.id == far.id)   // list order wins, not nearest center
 }
 
 @Test func autoPathModeNearSubwayStationReturnsPathStation() throws {
     let store = makeStore()
     let b = try #require(board(SourceResolver.resolve(.auto(mode: .path), location: loc(),
-                                                      store: store, catalog: catalog)))
+                                                      store: store, catalog: catalog, settings: noVacation)))
     let expected = try #require(catalog.nearest(latitude: homeLat, longitude: homeLon,
                                                 mode: .path, limit: 1).first)
     #expect(b.station.id == expected.station.id)
@@ -82,7 +84,7 @@ private func board(_ r: Resolution) -> ResolvedBoard? {
     store.savedPlaces = [h]
     let l = loc(dLat: 0.0018)
     let path = try #require(board(SourceResolver.resolve(.auto(mode: .path), location: l,
-                                                         store: store, catalog: catalog)))
+                                                         store: store, catalog: catalog, settings: noVacation)))
     let expected = try #require(catalog.nearest(latitude: l.latitude, longitude: l.longitude,
                                                 mode: .path, limit: 1).first)
     #expect(path.station.id == expected.station.id)
@@ -171,4 +173,57 @@ private func board(_ r: Resolution) -> ResolvedBoard? {
     store.lastUsedPlaceID = UUID()
     let r = SourceResolver.resolve(.auto(mode: nil), location: nil, store: store, catalog: catalog)
     #expect(board(r) == nil)
+}
+
+private func resolve(_ l: CodableLocation?, _ store: SharedStore, _ settings: AppSettings = AppSettings(),
+                     source: WidgetSource = .auto(mode: nil)) -> Resolution {
+    SourceResolver.resolve(source, location: l, store: store, catalog: catalog, settings: settings)
+}
+
+@Test func globalRadiusReplacesPerPlaceRadius() {
+    let store = makeStore()
+    // per-place radius 5 m would exclude a 200 m offset; the global 243.84 m includes it
+    let h = home(radius: 5)
+    store.savedPlaces = [h]
+    #expect(board(resolve(loc(dLat: 0.0018), store))?.place?.id == h.id)
+}
+
+@Test func smallGlobalRadiusExcludesPlace() {
+    let store = makeStore()
+    store.savedPlaces = [home(radius: 5000)]
+    var s = AppSettings()
+    s.favoritesRadiusMeters = 60.96
+    #expect(board(resolve(loc(dLat: 0.0009), store, s))?.place == nil)   // ~100 m
+}
+
+private let farAway = CodableLocation(latitude: 40.0, longitude: -75.5, at: t0)
+
+@Test func farFromEverythingWithVacationModeReturnsVacationWithFirstPlace() throws {
+    let store = makeStore()
+    let first = home()
+    let second = SavedPlace(name: "Work", latitude: 40.75, longitude: -73.99, stationID: "complex-611", direction: .north)
+    store.savedPlaces = [first, second]
+    guard case .vacation(let fallback) = resolve(farAway, store) else { Issue.record("expected vacation"); return }
+    #expect(try #require(fallback).place?.id == first.id)
+}
+
+@Test func vacationWithNoPlacesHasNilFallback() {
+    guard case .vacation(let fallback) = resolve(farAway, makeStore()) else { Issue.record("expected vacation"); return }
+    #expect(fallback == nil)
+}
+
+@Test func vacationModeOffReturnsFarStation() {
+    var s = AppSettings()
+    s.vacationMode = false
+    let b = board(resolve(farAway, makeStore(), s))
+    #expect(b != nil)
+    #expect(b!.meters! > AppSettings.vacationThresholdMeters)
+}
+
+@Test func savedPlaceAndStationSourcesNeverVacation() {
+    let store = makeStore()
+    let h = home()
+    store.savedPlaces = [h]
+    #expect(board(resolve(farAway, store, source: .savedPlace(h.id))) != nil)
+    #expect(board(resolve(farAway, store, source: .station(id: "complex-441", direction: nil))) != nil)
 }
