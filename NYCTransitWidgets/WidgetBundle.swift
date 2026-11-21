@@ -5,5 +5,6 @@ import WidgetKit
 struct NYCTransitWidgetsBundle: WidgetBundle {
     var body: some Widget {
         TransitWidget()
+        TrainLiveActivity()
     }
 }

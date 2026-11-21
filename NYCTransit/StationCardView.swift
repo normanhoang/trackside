@@ -54,7 +54,21 @@ private struct StationCard: View {
                 if let snapshot {
                     let freshness = FreshnessPolicy.state(fetchedAt: snapshot.fetchedAt, now: now)
                     ForEach(rows(snapshot, now: now), id: \.self) { row in
-                        BoardRowView(row: row, freshness: freshness, now: now, settings: settings)
+                        let rowView = BoardRowView(row: row, freshness: freshness, now: now, settings: settings)
+                        if row.times.isEmpty || freshness == .expired {
+                            rowView
+                        } else {
+                            // Tap a row → "Track this" starts a Live Activity for that route + direction.
+                            Menu {
+                                Button(intent: TrackIntent(row: row, stationID: station.id)) {
+                                    Label("Track this", systemImage: "bell.badge")
+                                }
+                            } label: {
+                                rowView.contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .foregroundStyle(.primary)
+                        }
                     }
                     if settings.showAlerts {
                         ForEach(alerts(snapshot), id: \.id) { alert in

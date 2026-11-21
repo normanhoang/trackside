@@ -89,7 +89,10 @@ final class AppModel {
         await withTaskGroup(of: StationSnapshot?.self) { group in
             for station in unique { group.addTask { await client.refresh(station) } }
             for await snap in group {
-                if let snap { await MainActor.run { self.snapshots[snap.stationID] = snap } }
+                if let snap {
+                    await MainActor.run { self.snapshots[snap.stationID] = snap }
+                    await LiveActivityController.update(with: snap)
+                }
             }
         }
     }
@@ -154,6 +157,7 @@ struct RootView: View {
             guard phase == .active else { return }
             location.refresh()
             model.activations += 1
+            Task { await LiveActivityController.endFinished() }
         }
         .onChange(of: model.settings.tabs) { _, tabs in
             if !tabs.contains(selection), let first = tabs.first { selection = first }

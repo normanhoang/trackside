@@ -1,0 +1,58 @@
+# Task 12 verify output (last 15 lines each), 2026-11-21 12:03
+
+## xcodegen generate
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/normanhoang/repos/nyc_transit_widget/NYCTransit.xcodeproj
+
+## xcodebuild (iPhone 17 Simulator, iOS 26.5)
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Intermediates.noindex/NYCTransit.build/Debug-iphonesimulator/NYCTransit.build/NYCTransit.app.xcent --timestamp\=none --generate-entitlement-der /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app/PlugIns/NYCTransitWidgets.appex (in target 'NYCTransit' from project 'NYCTransit')
+    cd /Users/normanhoang/repos/nyc_transit_widget
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app/PlugIns/NYCTransitWidgets.appex -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app/Info.plist
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app (in target 'NYCTransit' from project 'NYCTransit')
+    cd /Users/normanhoang/repos/nyc_transit_widget
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app -shallow-bundle -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+
+
+## xcodebuild (Norman's iPhone) — FAILED: Program License Agreement needs accepting
+Build description path: /var/folders/y2/5v8bhvvj25q7kjhmy80gh6xm0000gn/T/dd-device/Build/Intermediates.noindex/XCBuildData/8bd9d9f872239b299863689bcd8b8b6c.xcbuilddata
+/Users/normanhoang/repos/nyc_transit_widget/NYCTransit.xcodeproj: error: Unable to process request - PLA Update available: You currently don't have access to this membership resource. To resolve this issue, agree to the latest Program License Agreement in your developer account. (in target 'NYCTransitWidgets' from project 'NYCTransit')
+/Users/normanhoang/repos/nyc_transit_widget/NYCTransit.xcodeproj: error: Provisioning profile "iOS Team Provisioning Profile: *" doesn't include the App Groups capability. (in target 'NYCTransitWidgets' from project 'NYCTransit')
+/Users/normanhoang/repos/nyc_transit_widget/NYCTransit.xcodeproj: error: Provisioning profile "iOS Team Provisioning Profile: *" doesn't support the group.com.normanhoang.nyctransit App Group. (in target 'NYCTransitWidgets' from project 'NYCTransit')
+/Users/normanhoang/repos/nyc_transit_widget/NYCTransit.xcodeproj: error: Provisioning profile "iOS Team Provisioning Profile: *" doesn't include the com.apple.security.application-groups entitlement. (in target 'NYCTransitWidgets' from project 'NYCTransit')
+/Users/normanhoang/repos/nyc_transit_widget/NYCTransit.xcodeproj: error: Unable to process request - PLA Update available: You currently don't have access to this membership resource. To resolve this issue, agree to the latest Program License Agreement in your developer account. (in target 'NYCTransit' from project 'NYCTransit')
+/Users/normanhoang/repos/nyc_transit_widget/NYCTransit.xcodeproj: error: Provisioning profile "iOS Team Provisioning Profile: *" doesn't include the App Groups capability. (in target 'NYCTransit' from project 'NYCTransit')
+/Users/normanhoang/repos/nyc_transit_widget/NYCTransit.xcodeproj: error: Provisioning profile "iOS Team Provisioning Profile: *" doesn't support the group.com.normanhoang.nyctransit App Group. (in target 'NYCTransit' from project 'NYCTransit')
+/Users/normanhoang/repos/nyc_transit_widget/NYCTransit.xcodeproj: error: Provisioning profile "iOS Team Provisioning Profile: *" doesn't include the com.apple.security.application-groups entitlement. (in target 'NYCTransit' from project 'NYCTransit')
+** BUILD FAILED **
+
+
+The following build commands failed:
+	Building project NYCTransit with scheme NYCTransit
+(1 failure)
+
+## swift test (TransitCore)
+✔ Test failureWithNoPreviousSnapshotReturnsNil() passed after 0.051 seconds.
+✔ Suite FormattingTests passed after 0.062 seconds.
+✔ Test subwayOnlyRequestedStops() passed after 0.067 seconds.
+✔ Test subwayArrivalsCarryLastStop() passed after 0.062 seconds.
+✔ Test subwayRoutesAreNormalized() passed after 0.070 seconds.
+✔ Test alertsFailureStillSavesArrivals() passed after 0.064 seconds.
+✔ Test duplicateTripCountedOnce() passed after 0.067 seconds.
+✔ Suite ParserTests passed after 0.076 seconds.
+✔ Test timesSquareSevenTrainLabels() passed after 0.071 seconds.
+✔ Suite BoardBuilderTests passed after 0.083 seconds.
+✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.074 seconds.
+✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.075 seconds.
+✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.076 seconds.
+✔ Suite TransitClientTests passed after 0.087 seconds.
+✔ Test run with 102 tests in 9 suites passed after 0.087 seconds.

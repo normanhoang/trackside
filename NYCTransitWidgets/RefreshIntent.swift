@@ -15,7 +15,9 @@ struct RefreshIntent: AppIntent {
 
     func perform() async throws -> some IntentResult {
         if let stationID, let station = StationCatalog.bundled.station(id: stationID) {
-            _ = await WidgetStore.client().refresh(station)
+            if let snapshot = await WidgetStore.client().refresh(station) {
+                await LiveActivityController.update(with: snapshot)
+            }
         }
         WidgetCenter.shared.reloadAllTimelines()
         return .result()
