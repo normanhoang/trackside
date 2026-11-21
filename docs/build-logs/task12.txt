@@ -56,3 +56,20 @@ The following build commands failed:
 ✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.076 seconds.
 ✔ Suite TransitClientTests passed after 0.087 seconds.
 ✔ Test run with 102 tests in 9 suites passed after 0.087 seconds.
+
+## xcodebuild (Norman's iPhone) — retry after PLA accepted
+
+RegisterExecutionPolicyException /var/folders/y2/5v8bhvvj25q7kjhmy80gh6xm0000gn/T/dd-device/Build/Products/Debug-iphoneos/NYCTransit.app (in target 'NYCTransit' from project 'NYCTransit')
+    cd /Users/normanhoang/repos/nyc_transit_widget
+    builtin-RegisterExecutionPolicyException /var/folders/y2/5v8bhvvj25q7kjhmy80gh6xm0000gn/T/dd-device/Build/Products/Debug-iphoneos/NYCTransit.app
+
+Validate /var/folders/y2/5v8bhvvj25q7kjhmy80gh6xm0000gn/T/dd-device/Build/Products/Debug-iphoneos/NYCTransit.app (in target 'NYCTransit' from project 'NYCTransit')
+    cd /Users/normanhoang/repos/nyc_transit_widget
+    builtin-validationUtility /var/folders/y2/5v8bhvvj25q7kjhmy80gh6xm0000gn/T/dd-device/Build/Products/Debug-iphoneos/NYCTransit.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /var/folders/y2/5v8bhvvj25q7kjhmy80gh6xm0000gn/T/dd-device/Build/Products/Debug-iphoneos/NYCTransit.app (in target 'NYCTransit' from project 'NYCTransit')
+    cd /Users/normanhoang/repos/nyc_transit_widget
+    /usr/bin/touch -c /var/folders/y2/5v8bhvvj25q7kjhmy80gh6xm0000gn/T/dd-device/Build/Products/Debug-iphoneos/NYCTransit.app
+
+** BUILD SUCCEEDED **
+
