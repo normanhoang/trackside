@@ -131,10 +131,26 @@ private func tempStore() -> SharedStore {
     // MARK: Catalog
 
     @Test func railLastStopNamesStayWithinMode() throws {
-        #expect(catalog.station(id: "lirr-1")?.name == "Albertson")
-        #expect(catalog.station(id: "mnr-1")?.name == "Grand Central")
-        let toGCT = try #require(try mnr(["124"]).first { $0.lastStopID == "1" })
-        #expect(lastStopName(toGCT, mode: .mnr) == "Grand Central")
+        // Metro-North stop "1" is Grand Central; LIRR stop "1" is Albertson (earlier in the catalog).
+        let stamford = try #require(catalog.station(id: "mnr-124"))
+        let toGCT = Arrival(route: "NH", direction: .north, stopID: "124", tripID: "m", headsign: "",
+                            time: railCapturedAt.addingTimeInterval(300), lastStopID: "1")
+        let mnrRows = BoardBuilder.rows(snapshot: StationSnapshot(stationID: stamford.id, arrivals: [toGCT],
+                                                                  alerts: [], fetchedAt: railCapturedAt),
+                                        station: stamford, direction: nil, allowedRoutes: nil, size: .large,
+                                        now: railCapturedAt, label: .lastStop, catalog: .bundled)
+        #expect(mnrRows.map(\.label) == ["Grand Central"])
+
+        // LIRR route "1" (Babylon) into Penn: LIRR stop "237" is also subway Grand Army Plaza.
+        let jamaica = try #require(catalog.station(id: "lirr-102"))
+        let toPenn = Arrival(route: "BAB", direction: .north, stopID: "102", tripID: "l", headsign: "",
+                             time: railCapturedAt.addingTimeInterval(300), lastStopID: "237")
+        let lirrRows = BoardBuilder.rows(snapshot: StationSnapshot(stationID: jamaica.id, arrivals: [toPenn],
+                                                                   alerts: [], fetchedAt: railCapturedAt),
+                                         station: jamaica, direction: nil, allowedRoutes: nil, size: .large,
+                                         now: railCapturedAt, label: .lastStop, catalog: .bundled)
+        #expect(lirrRows.map(\.label) == ["Penn Station"])
+        #expect(!lirrRows.contains { $0.label == "Albertson" || $0.label == "Grand Army Plaza" })
     }
 
     @Test func railCatalogStations() throws {
@@ -153,13 +169,66 @@ private func tempStore() -> SharedStore {
     // MARK: Alerts, model
 
     @Test func railAlertsMapToBranchCodes() throws {
-        let map = Dictionary(uniqueKeysWithValues: (1...13).compactMap { id -> (String, String)? in
-            RailLines.line(mode: .lirr, routeID: String(id)).map { (String(id), $0.code) }
-        })
-        let alerts = try AlertsParser.activeUnplanned(from: fixture("lirr_alerts.json"), now: railCapturedAt,
-                                                      routeMap: map)
-        #expect(alerts.allSatisfy { $0.routes.isSubset(of: lirrCodes) })
-        #expect(RailLines.line(mode: .lirr, routeID: "12")?.code == "CTZ")
+        let t = Int(railCapturedAt.timeIntervalSince1970)
+        let json = """
+        {"entity":[{"id":"a1","alert":{"active_period":[{"start":\(t - 600),"end":\(t + 600)}],
+          "informed_entity":[{"agency_id":"LI","route_id":"12"},{"agency_id":"LI","route_id":"999"}],
+          "header_text":{"translation":[{"text":"Some delays","language":"en"}]},
+          "transit_realtime.mercury_alert":{"alert_type":"Some Delays"}}}]}
+        """
+        let alerts = try AlertsParser.activeUnplanned(from: Data(json.utf8), now: railCapturedAt,
+                                                      routeMap: RailLines.routeMap(for: .lirr))
+        #expect(alerts.count == 1)
+        #expect(alerts.first?.routes == ["CTZ"])
+    }
+
+    @Test func railAlertTypesAllowed() {
+        for type in ["Some Delays", "Cancellations", "Delays & Cancellations",
+                     "Delays", "Expect Delays", "Part Suspended", "Suspended"] {
+            #expect(AlertsParser.allowedTypes.contains(type), "\(type)")
+        }
+        for type in ["Planned Work", "Schedule", "Notice", "Extra Service"] {
+            #expect(!AlertsParser.allowedTypes.contains(type), "\(type)")
+        }
+    }
+
+    // MARK: Canceled trips and skipped stops (R15)
+
+    /// One normal trip, one CANCELED trip, one trip that SKIPs `stop`; all served at `stop` at now + 5 min.
+    private func cancelFeed(stop: String, routeID: String, last: String) throws -> Data {
+        func trip(_ id: String, canceled: Bool = false, skip: Bool = false) -> TransitRealtime_FeedEntity {
+            var e = TransitRealtime_FeedEntity()
+            e.id = id
+            e.tripUpdate.trip.tripID = id
+            e.tripUpdate.trip.routeID = routeID
+            if canceled { e.tripUpdate.trip.scheduleRelationship = .canceled }
+            var here = TransitRealtime_TripUpdate.StopTimeUpdate()
+            here.stopID = stop
+            here.arrival.time = Int64(railCapturedAt.timeIntervalSince1970) + 300
+            here.departure.time = here.arrival.time
+            if skip { here.scheduleRelationship = .skipped }
+            var end = TransitRealtime_TripUpdate.StopTimeUpdate()
+            end.stopID = last
+            end.arrival.time = here.arrival.time + 600
+            e.tripUpdate.stopTimeUpdate = [here, end]
+            return e
+        }
+        var feed = TransitRealtime_FeedMessage()
+        feed.header.gtfsRealtimeVersion = "2.0"
+        feed.entity = [trip("ok"), trip("canceled", canceled: true), trip("skipped", skip: true)]
+        return try feed.serializedData()
+    }
+
+    @Test func railDropsCanceledTripsAndSkippedStops() throws {
+        let data = try cancelFeed(stop: "102", routeID: "1", last: "237")
+        let a = try RailFeedParser.arrivals(from: data, mode: .lirr, stopIDs: ["102"], now: railCapturedAt)
+        #expect(a.map(\.tripID) == ["ok"])
+    }
+
+    @Test func subwayDropsCanceledTripsAndSkippedStops() throws {
+        let data = try cancelFeed(stop: "227S", routeID: "2", last: "247S")
+        let a = try SubwayFeedParser.arrivals(from: data, stopIDs: ["227"], now: railCapturedAt)
+        #expect(a.map(\.tripID) == ["ok"])
     }
 
     @Test func arrivalWithoutTrackDecodes() throws {

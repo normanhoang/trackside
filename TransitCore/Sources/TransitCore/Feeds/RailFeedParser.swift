@@ -7,19 +7,22 @@ public enum RailFeedParser {
     static let mnrGrandCentral = "1"
 
     /// Departures at `stopIDs` strictly after `now`, sorted by time. Drops stops marked
-    /// "Departed", trips that end at the stop, and trips whose route isn't in `RailLines`.
+    /// "Departed", canceled trips, skipped stops, trips that end at the stop, and trips whose
+    /// route isn't in `RailLines`.
     public static func arrivals(from data: Data, mode: Mode, stopIDs: Set<String>, now: Date) throws -> [Arrival] {
         let feed = try TransitRealtime_FeedMessage(serializedBytes: data)
         var result: [Arrival] = []
         for entity in feed.entity where entity.hasTripUpdate {
             let update = entity.tripUpdate
-            guard let line = RailLines.line(mode: mode, routeID: update.trip.routeID),
+            guard update.trip.scheduleRelationship != .canceled,
+                  let line = RailLines.line(mode: mode, routeID: update.trip.routeID),
                   let lastStop = update.stopTimeUpdate.last?.stopID else { continue }
             let direction: Direction = switch mode {
             case .mnr: lastStop == mnrGrandCentral ? .north : .south
             default: update.trip.hasDirectionID && update.trip.directionID == 1 ? .north : .south
             }
-            for stu in update.stopTimeUpdate where stopIDs.contains(stu.stopID) && stu.stopID != lastStop {
+            for stu in update.stopTimeUpdate where stopIDs.contains(stu.stopID) && stu.stopID != lastStop
+                && stu.scheduleRelationship != .skipped {
                 let event = stu.hasDeparture && stu.departure.hasTime ? stu.departure : stu.arrival
                 guard event.hasTime else { continue }
                 let time = Date(timeIntervalSince1970: TimeInterval(event.time))

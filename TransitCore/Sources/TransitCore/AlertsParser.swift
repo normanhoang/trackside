@@ -1,7 +1,9 @@
 import Foundation
 
 public enum AlertsParser {
-    public static let allowedTypes: Set<String> = ["Delays", "Expect Delays", "Part Suspended", "Suspended"]
+    /// Unplanned types. The last three are LIRR / Metro-North wording (ruling R14).
+    public static let allowedTypes: Set<String> = ["Delays", "Expect Delays", "Part Suspended", "Suspended",
+                                                   "Some Delays", "Cancellations", "Delays & Cancellations"]
 
     private struct Feed: Decodable { let entity: [Entity] }
     private struct Entity: Decodable {

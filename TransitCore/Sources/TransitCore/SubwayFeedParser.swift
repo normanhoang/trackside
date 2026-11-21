@@ -6,18 +6,20 @@ public enum SubwayFeedParser {
     private static let routeAliases = ["6X": "6", "7X": "7", "FX": "F", "SS": "SI"]
 
     /// Arrivals at `stopIDs` (GTFS parent IDs, no N/S suffix) strictly after `now`.
+    /// Canceled trips and skipped stops are dropped (ruling R15).
     public static func arrivals(from data: Data, stopIDs: Set<String>, now: Date) throws -> [Arrival] {
         let feed = try TransitRealtime_FeedMessage(serializedBytes: data)
         var result: [Arrival] = []
         for entity in feed.entity where entity.hasTripUpdate {
             let update = entity.tripUpdate
+            guard update.trip.scheduleRelationship != .canceled else { continue }
             let rawRoute = update.trip.routeID
             let route = routeAliases[rawRoute] ?? rawRoute
             let lastStop = update.stopTimeUpdate.last.flatMap { stu -> String? in
                 guard let c = stu.stopID.last, c == "N" || c == "S" else { return nil }
                 return String(stu.stopID.dropLast())
             }
-            for stu in update.stopTimeUpdate {
+            for stu in update.stopTimeUpdate where stu.scheduleRelationship != .skipped {
                 guard let last = stu.stopID.last, last == "N" || last == "S" else { continue }
                 let parent = String(stu.stopID.dropLast())
                 guard stopIDs.contains(parent) else { continue }
