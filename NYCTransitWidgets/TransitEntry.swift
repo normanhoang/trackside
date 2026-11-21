@@ -18,6 +18,9 @@ struct TransitEntry: TimelineEntry {
         }
     }
 
+    /// LIRR / Metro-North board: one train per row, clock time + track.
+    var isRail: Bool { board?.station.mode.isRail ?? false }
+
     var isVacation: Bool {
         if case .vacation = resolution { return true }
         return false

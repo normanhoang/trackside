@@ -19,8 +19,12 @@ struct TrainLiveActivity: Widget {
             } compactLeading: {
                 RouteBadge(route: context.attributes.route, colorHex: context.attributes.colorHex, size: 20)
             } compactTrailing: {
-                Countdown(context: context)
-                    .frame(maxWidth: 48)
+                if context.attributes.isRail {
+                    RailClock(context: context, compact: true)
+                } else {
+                    Countdown(context: context)
+                        .frame(maxWidth: 48)
+                }
             } minimal: {
                 RouteBadge(route: context.attributes.route, colorHex: context.attributes.colorHex, size: 20)
             }
@@ -28,7 +32,8 @@ struct TrainLiveActivity: Widget {
     }
 }
 
-/// Lock screen card and expanded Dynamic Island: badge + big countdown, "then 8:51 PM, 8:56 PM · Downtown",
+/// Lock screen card and expanded Dynamic Island: badge + big countdown (railroads: clock time + track),
+/// "then 8:51 PM, 8:56 PM · Downtown",
 /// station name and "as of". Stale (10 min after the fetch, or the train time passed) → `--`.
 private struct TrainActivityView: View {
     let context: ActivityViewContext<TrainActivityAttributes>
@@ -38,8 +43,12 @@ private struct TrainActivityView: View {
         HStack(alignment: .center, spacing: 12) {
             RouteBadge(route: a.route, colorHex: a.colorHex, size: 40)
             VStack(alignment: .leading, spacing: 2) {
-                Countdown(context: context)
-                    .font(.system(size: 34, weight: .bold))
+                Group {
+                    if a.isRail { RailClock(context: context, compact: false) } else { Countdown(context: context) }
+                }
+                .font(.system(size: a.isRail ? 28 : 34, weight: .bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 Text(following).font(.subheadline).lineLimit(1)
                 HStack {
                     Text(a.stationName).lineLimit(1)
@@ -59,6 +68,22 @@ private struct TrainActivityView: View {
         guard !context.isStale else { return label }
         let rest = context.state.times.dropFirst().map { USFormat.clock($0) }
         return rest.isEmpty ? label : "then " + rest.joined(separator: ", ") + " · " + label
+    }
+}
+
+/// Railroads: the departure clock time + track ("8:51 PM · Trk 4"); compact: "8:51". `--` once stale.
+private struct RailClock: View {
+    let context: ActivityViewContext<TrainActivityAttributes>
+    let compact: Bool
+
+    var body: some View {
+        if !context.isStale, let next = context.state.times.first {
+            Text(compact ? USFormat.shortClock(next)
+                 : USFormat.railTime(next, track: context.state.tracks.first ?? nil))
+                .monospacedDigit()
+        } else {
+            Text("--")
+        }
     }
 }
 

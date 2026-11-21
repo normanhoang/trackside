@@ -2,7 +2,7 @@ import SwiftUI
 import WidgetKit
 import TransitCore
 
-/// The single soonest train: badge, big minutes, "min".
+/// The single soonest train: badge, big minutes, "min". Railroads: badge + clock time ("8:51").
 struct CircularView: View {
     let entry: TransitEntry
 
@@ -20,7 +20,7 @@ struct CircularView: View {
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
                     .opacity(entry.freshness == .estimated ? 0.5 : 1)
-                if entry.settings.timeFormat != .clock {
+                if !entry.isRail && entry.settings.timeFormat != .clock {
                     Text("min").font(.system(size: 10))
                 }
             }
@@ -32,6 +32,7 @@ struct CircularView: View {
     private func bigText(_ time: Date) -> String {
         if entry.freshness == .expired { return "--" }
         let prefix = entry.freshness == .estimated ? "≈" : ""
+        if entry.isRail { return prefix + USFormat.shortClock(time) }   // "8:51": departure clock time
         if entry.settings.timeFormat == .clock {
             return prefix + USFormat.trainTime(time, now: entry.date, format: .clock)
         }

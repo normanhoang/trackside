@@ -27,8 +27,9 @@ enum LiveActivityController {
         let attributes = TrainActivityAttributes(
             stationID: station.id, stationName: station.name, route: row.route,
             direction: row.direction, label: row.label, colorHex: row.colorHex,
-            deadline: now.addingTimeInterval(maxDuration))
-        let state = TrainActivityAttributes.ContentState(times: row.times, fetchedAt: snapshot.fetchedAt)
+            isRail: station.mode.isRail, deadline: now.addingTimeInterval(maxDuration))
+        let state = TrainActivityAttributes.ContentState(times: row.times, fetchedAt: snapshot.fetchedAt,
+                                                         tracks: row.tracks)
         _ = try Activity.request(attributes: attributes, content: content(state, deadline: attributes.deadline))
     }
 
@@ -41,13 +42,13 @@ enum LiveActivityController {
         where activity.attributes.stationID == snapshot.stationID {
             let a = activity.attributes
             guard let station = StationCatalog.bundled.station(id: a.stationID) else { continue }
-            let rows = BoardBuilder.rows(snapshot: snapshot, station: station, direction: a.direction,
-                                         allowedRoutes: [a.route], size: .large, now: now,
-                                         label: settings.trainLabel)
             // No upcoming trains in the new data: keep the last good times rather than blank the card.
-            guard let row = rows.first(where: { $0.label == a.label }) ?? rows.first,
+            guard let row = BoardBuilder.tracked(route: a.route, direction: a.direction, label: a.label,
+                                                 snapshot: snapshot, station: station, now: now,
+                                                 trainLabel: settings.trainLabel),
                   !row.times.isEmpty else { continue }
-            let state = TrainActivityAttributes.ContentState(times: row.times, fetchedAt: snapshot.fetchedAt)
+            let state = TrainActivityAttributes.ContentState(times: row.times, fetchedAt: snapshot.fetchedAt,
+                                                             tracks: row.tracks)
             await activity.update(content(state, deadline: a.deadline))
         }
     }

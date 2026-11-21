@@ -27,10 +27,9 @@ struct TrackIntent: LiveActivityIntent {
               let direction = Direction(rawValue: direction),
               let store = SharedStore.appGroup(),
               let snapshot = store.snapshot(stationID: stationID) else { return .result() }
-        let rows = BoardBuilder.rows(snapshot: snapshot, station: station, direction: direction,
-                                     allowedRoutes: [route], size: .large, now: Date(),
-                                     label: store.settings.trainLabel)
-        guard let row = rows.first(where: { $0.label == label }) ?? rows.first else { return .result() }
+        guard let row = BoardBuilder.tracked(route: route, direction: direction, label: label,
+                                             snapshot: snapshot, station: station, now: Date(),
+                                             trainLabel: store.settings.trainLabel) else { return .result() }
         try LiveActivityController.start(row: row, station: station, snapshot: snapshot)
         return .result()
     }

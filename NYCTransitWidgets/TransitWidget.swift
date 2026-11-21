@@ -9,7 +9,7 @@ struct TransitWidget: Widget {
             TransitWidgetView(entry: entry)
         }
         .configurationDisplayName("Trains")
-        .description("Live subway and PATH times for a saved place, a station, or the nearest station.")
+        .description("Live subway, PATH, LIRR and Metro-North times for a saved place, a station, or the nearest station.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular])
     }
 }
@@ -64,7 +64,12 @@ struct RowView: View {
                 }
                 Text(row.label).lineLimit(1)
                 Spacer(minLength: 4)
-                TimesView(times: Array(row.times.prefix(maxTimes)), entry: entry)
+                if entry.isRail {
+                    // One train per row; the label truncates before the time does.
+                    RailTimeView(row: row, entry: entry).layoutPriority(1)
+                } else {
+                    TimesView(times: Array(row.times.prefix(maxTimes)), entry: entry)
+                }
             }
         }
         .lineLimit(1)
@@ -91,6 +96,23 @@ struct TimesView: View {
         }
         .monospacedDigit()
         .opacity(entry.freshness == .estimated ? 0.5 : 1)
+    }
+}
+
+/// Railroad row time: "8:51 PM · Trk 4" (or no track), ignoring Time format. Estimated: ≈ and
+/// half opacity. Expired: "--".
+struct RailTimeView: View {
+    let row: BoardRow
+    let entry: TransitEntry
+
+    var body: some View {
+        if let time = row.times.first {
+            Text(entry.freshness == .expired ? "--"
+                 : (entry.freshness == .estimated ? "≈" : "") + USFormat.railTime(time, track: row.tracks.first ?? nil))
+                .fontWeight(.bold)
+                .monospacedDigit()
+                .opacity(entry.freshness == .estimated ? 0.5 : 1)
+        }
     }
 }
 
