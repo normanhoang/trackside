@@ -54,6 +54,13 @@ xcrun devicectl device install app --device <UDID> <built>.app   # retry once if
   "Mac verify" step says, save the last 15 lines of each verify command
   (xcodegen, xcodebuild, swift test) to `docs/build-logs/taskN.txt`, commit
   with the task's message, push `feat/v1`, then stop.
+- Run the Simulator in the background so it doesn't take over Norman's Mac.
+  Boot it with `xcrun simctl boot <UDID>` and drive it with `simctl`
+  (`install`, `launch`, `location set`, `ui appearance`,
+  `io <UDID> screenshot`). Don't `open -a Simulator`, activate its window, or
+  use synthetic clicks (cliclick, osascript keystrokes). Some steps can't be
+  done without taps, like adding or configuring widgets in Edit mode. Ask
+  Norman first, or leave those steps to him with exact instructions.
 - Known gaps the UI must cover (deferred from the core reviews):
   - The place editor must keep at least one route checked. If every route is
     hidden, `allowedRoutes` comes back empty.
