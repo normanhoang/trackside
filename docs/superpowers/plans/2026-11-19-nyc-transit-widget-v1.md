@@ -253,6 +253,60 @@ public enum FreshnessPolicy {
 ```
 - [ ] **Steps:** Failing tests: age 119 s → live, 120 s → estimated, 599 s → estimated, 600 s → expired. `timelineDates` count 11, last = +600. A clock skew (fetchedAt in the future) → live. FAIL → implement → PASS → commit. **Pi milestone:** `swift test` all green. Push.
 
+### Task 8b: Settings model + settings-driven core logic (Pi)
+
+Spec: the design doc's "Settings" section (added 2026-11-20). This task covers only the parts with logic; screens are Tasks 10/11.
+
+**Files:**
+- Create: `Sources/TransitCore/Store/AppSettings.swift`; Test `AppSettingsTests.swift`
+- Modify: `Models.swift` (Arrival), `SubwayFeedParser.swift`, `Formatting.swift`, `Board/BoardBuilder.swift`, `Places/WidgetSource.swift`, `Store/SharedStore.swift`, and the existing tests these break.
+
+**Interfaces — Produces:**
+```swift
+public enum TrainLabel: String, Codable, Sendable, CaseIterable { case direction, lastStop }
+public enum StationDisplay: String, Codable, Sendable, CaseIterable { case one, separate }
+public enum AppColor: String, Codable, Sendable, CaseIterable { case system, dark, light }
+public enum TimeFormat: String, Codable, Sendable, CaseIterable { case minutesWithM, numberOnly, clock }
+public enum UpdatedFormat: String, Codable, Sendable, CaseIterable { case relative, exact }
+public enum AppTab: String, Codable, Sendable, CaseIterable { case nearby, saved, search }
+public struct AppSettings: Codable, Hashable, Sendable {
+  public var trainLabel: TrainLabel = .direction
+  public var stationDisplay: StationDisplay = .one
+  public var favoritesRadiusMeters: Double = 243.84        // 800 ft; clamp 60.96 (200 ft) ... 1609.344 (1 mi)
+  public var appColor: AppColor = .system
+  public var widgetColorID: String = "black"
+  public var showPlaceIcons: Bool = true
+  public var showAlerts: Bool = true
+  public var vacationMode: Bool = true
+  public var timeFormat: TimeFormat = .minutesWithM
+  public var updatedFormat: UpdatedFormat = .relative
+  public var openMapsOnTap: Bool = true
+  public var preferGoogleMaps: Bool = false
+  public var tabs: [AppTab] = [.nearby, .saved, .search]   // order = display order; absent = hidden; never empty
+  public init()
+  public static let vacationThresholdMeters: Double = 3218.688   // 2 mi
+}
+// SharedStore: public var settings: AppSettings { get set }   // settings.json; missing/corrupt file => AppSettings()
+// Arrival: + public let lastStopID: String?   (decodeIfPresent => nil for snapshots saved before this task; init param defaults to nil)
+// USFormat: + public static func trainTime(_ time: Date, now: Date, format: TimeFormat) -> String
+//           + public static func updated(fetchedAt: Date, now: Date, format: UpdatedFormat) -> String
+// BoardBuilder.rows: + parameters `label: TrainLabel = .direction, catalog: StationCatalog = .bundled` (defaults keep old call sites compiling)
+// Resolution: + case vacation(fallback: ResolvedBoard?)
+// SourceResolver.resolve: + parameter `settings: AppSettings = AppSettings()`
+```
+
+- [ ] **Step 1: Failing tests** (Swift Testing), one test per bullet:
+  - AppSettings: default values exactly as above; a JSON object `{}` decodes to `AppSettings()` (every key optional on decode); `{"timeFormat":"clock"}` keeps other defaults; an unknown enum raw value falls back to that field's default; `favoritesRadiusMeters` 10 → 60.96 and 5000 → 1609.344 after decoding; `tabs: []` decodes to the default three. SharedStore round-trips settings; a corrupt settings.json yields defaults.
+  - Arrival.lastStopID: parsing `nyct_gtfs.pb` with stopIDs {"227"} at the fixture time gives every 2-train southbound arrival lastStopID "247" (Flatbush Av-Brooklyn College) and contains at least one 3-train southbound arrival with lastStopID "257" (New Lots Av). lastStopID is the trip's final stop_time_update stop_id with the N/S suffix removed. An Arrival JSON without the key decodes with nil. PATH arrivals: nil.
+  - USFormat.trainTime: 4 min → "4m" / "4" / "8:46 PM" (now 2026-11-19T13:42:00Z, time +4 min, America/New_York); a past or <60 s time → "0m" / "0" / clock.
+  - USFormat.updated: age 30 s → "now"; 125 s → "2m ago"; 2 h 5 min → "2h ago"; `.exact` → "8:42 AM" (h:mm a, America/New_York).
+  - BoardBuilder with `label: .lastStop`: subway row label = `catalog` station name containing lastStopID (110 St downtown 2 → "Flatbush Av-Brooklyn College"); rows group by (route, direction, label), so a short-turn 3 to 34 St-Penn and a 3 to New Lots Av are separate rows; nil or unknown lastStopID → the direction label; PATH rows unchanged (headsign). `label: .direction` output identical to before (existing tests unchanged).
+  - SourceResolver with settings: a saved place wins when the location is within `settings.favoritesRadiusMeters` of it (the per-place `radiusMeters` is ignored); with radius 60.96 a location 100 m away does NOT pick the place; two containing places → the one earlier in `store.savedPlaces` wins (replaces the old nearest-center rule — update that test); `.auto` whose nearest station is > 3218.688 m away with `vacationMode` on → `.vacation(fallback:)` carrying the FIRST saved place's board (or nil with no places); same with `vacationMode` off → the far station as before; `.savedPlace` and `.station` sources never return `.vacation`.
+- [ ] **Step 2:** `swift test` → FAIL (types missing). Record the RED output in the report.
+- [ ] **Step 3:** Implement. Keep `SavedPlace.radiusMeters` in the model (old JSON stays decodable) but stop reading it.
+- [ ] **Step 4:** `swift test` → all PASS, output pristine apart from the known linker RWX warning.
+- [ ] **Step 5:** Commit `feat(core): settings model and settings-driven labels, formats, resolution`.
+
 ### Task 9: Xcode project (Mac)
 
 **Files:** Create `project.yml`, `NYCTransit/Info.plist` keys via project.yml, `NYCTransit/NYCTransit.entitlements`, `NYCTransitWidgets/NYCTransitWidgets.entitlements`
@@ -266,12 +320,14 @@ public enum FreshnessPolicy {
 
 **Interfaces — Consumes:** everything from Tasks 1–8. Produces `RouteBadge(route: String, colorHex: String?)`, which the widget reuses (`Shared/RouteBadge.swift` in both targets; move it there). Official route colors table in `RouteBadge`: 1/2/3 `#EE352E`, 4/5/6 `#00933C`, 7 `#B933AD`, A/C/E `#0039A6`, B/D/F/M `#FF6319`, G `#6CBE45`, J/Z `#996633`, L `#A7A9AC`, N/Q/R/W `#FCCC0A` (black text), S/FS/H `#808183`, SIR `#0039A6`.
 
-- [ ] Tabs: Nearby / Saved / Search (no Map tab; the offline map is a non-goal). Nearby lists `nearest(limit: 8)` with a mode filter segmented control (All/Subway/PATH). Cards show station name, route badges, distance (`USFormat.distance`), a MapKit walking ETA (`MKDirections`, walking, cached per station for 5 min), rows from `BoardBuilder` with `size: .large` and no cap beyond 6, inline alert headers, an "as of" clock, and pull-to-refresh. Tapping a row → a "Track this" action (Task 12). A heart → `PlaceEditorView` prefilled with that station and the current location.
-- [ ] `PlaceEditorView`: name, map pin (drag to set location), station picker (search), direction picker using the station's labels, a route checklist (all on), and a radius slider 0.05–0.5 mi showing in mi. Saving calls `WidgetCenter.shared.reloadAllTimelines()`.
+- [ ] **Settings screen (Task 10b scope folded in):** one Settings view editing `SharedStore.settings` for every row of the spec's Settings table, using the reference app's pattern of side-by-side preview cards with radio buttons for display choices. Widget color = a grid of ~24 swatches keyed by `widgetColorID` (palette defined once in `Shared/WidgetPalette.swift`, used by both targets). Saving calls `WidgetCenter.shared.reloadAllTimelines()`. Pin order = `.onMove` in the Saved tab writing `store.savedPlaces`. Station tap → Apple Maps walking directions, or `comgooglemaps://` when Prefer Google Maps is on and installed (add `LSApplicationQueriesSchemes: [comgooglemaps]`), no-op when Open Maps is off. Station display `.separate` renders one card per direction.\n- [ ] Tabs: Nearby / Saved / Search (no Map tab; the offline map is a non-goal), ordered and filtered by `settings.tabs`. Nearby lists `nearest(limit: 8)` with a mode filter segmented control (All/Subway/PATH). Cards show station name, route badges, distance (`USFormat.distance`), a MapKit walking ETA (`MKDirections`, walking, cached per station for 5 min), rows from `BoardBuilder` with `size: .large` and no cap beyond 6, inline alert headers, an "as of" clock, and pull-to-refresh. Tapping a row → a "Track this" action (Task 12). A heart → `PlaceEditorView` prefilled with that station and the current location.
+- [ ] `PlaceEditorView`: name, map pin (drag to set location), station picker (search), direction picker using the station's labels, a route checklist (all on; at least one must stay checked). No per-place radius: the global "Favorites first within" setting governs. Saving calls `WidgetCenter.shared.reloadAllTimelines()`.
 - [ ] Onboarding: on first launch, ask for location (When In Use), then prompt "Add Home".
 - [ ] **Mac verify:** in the Simulator with a custom location of `40.7995, -73.9516`, Nearby shows 110 St (2/3) first with live minutes. A saved Home at that location with Downtown direction shows only Downtown rows on its card. Denying location shows the Search tab with a banner, and no crash. Commit.
 
 ### Task 11: Widgets
+
+- [ ] **Settings in widgets:** every view reads `SharedStore.settings`. Background = `WidgetPalette[widgetColorID]`, labels via `BoardBuilder.rows(..., label: settings.trainLabel)`, times via `USFormat.trainTime(format: settings.timeFormat)` (the 10-min `--` rule still wins), header via `USFormat.updated(format: settings.updatedFormat)`, ♥ (saved place) / 📌 (fixed station) icons only when `showPlaceIcons`, ⚠︎ only when `showAlerts`. `.vacation(fallback:)` renders "No transit nearby" plus the fallback board (or just the message when nil).
 
 **Files:** Create `NYCTransitWidgets/WidgetBundle.swift`, `TransitWidget.swift`, `TransitEntry.swift`, `TransitProvider.swift`, `ConfigIntent.swift`, `RefreshIntent.swift`, `Views/{Small,Medium,Rectangular,Circular}View.swift`
 
