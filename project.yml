@@ -38,7 +38,7 @@ targets:
     info:
       path: NYCTransit/Info.plist
       properties:
-        CFBundleDisplayName: NYC Transit Core
+        CFBundleDisplayName: Trackside
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
@@ -69,7 +69,7 @@ targets:
     info:
       path: NYCTransitWidgets/Info.plist
       properties:
-        CFBundleDisplayName: NYC Transit Core
+        CFBundleDisplayName: Trackside
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSWidgetWantsLocation: true

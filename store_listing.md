@@ -1,6 +1,6 @@
-# NYC Transit Core — App Store listing and submission guide
+# Trackside — App Store listing and submission guide
 
-Everything needed to get NYC Transit Core from this repo onto the App Store,
+Everything needed to get Trackside from this repo onto the App Store,
 in the order to do it. Character counts are checked against Apple's limits.
 
 **Status:** the build side is done. `project.yml` sets the display name,
@@ -26,11 +26,10 @@ draw a takedown request later. Settle them before you pay for review time.
      is the safest path.
    - Or change the badges to a look that isn't the MTA's (for example plain
      text route names in a neutral pill). That is a code change.
-2. **The name "NYC Transit."** "MTA New York City Transit" is the agency's own
-   name. "NYC Transit Core" could read as an official MTA app. Apple rejects
-   apps that look like they come from a government agency when they don't.
-   The disclaimer below helps. If review pushes back, an alternative is a
-   name that doesn't start with the agency's name.
+2. **The name.** The app was renamed from "NYC Transit" to **Trackside** so it
+   doesn't read as an official MTA app ("MTA New York City Transit" is the
+   agency's own name). Keep agency names out of the app name; naming the
+   systems in the subtitle and description is fine.
 3. **MTA data terms.** Accept the terms at mta.info/developers (the feeds no
    longer need an API key, but the terms still apply: don't change the data,
    and you're responsible for accessibility).
@@ -51,11 +50,11 @@ draw a takedown request later. Settle them before you pay for review time.
    App Group `group.com.normanhoang.nyctransit` during the export.
 3. **Create the app record:** App Store Connect → Apps → **+** → New App.
    - Platform: iOS
-   - Name: **NYC Transit Core** (Apple needs the name to be unused; if it's
+   - Name: **Trackside** (Apple needs the name to be unused; if it's
      taken, the form tells you right away)
    - Primary language: English (U.S.)
    - Bundle ID: `com.normanhoang.nyctransit`
-   - SKU: `nyctransitcore-001`
+   - SKU: `trackside-001`
    - User access: Full Access
 
 ## 2. Host the privacy policy and support pages
@@ -68,10 +67,10 @@ This repo is **private**. GitHub Pages on a private repo needs a paid GitHub
 plan, and it would publish everything in `docs/`. Easiest options:
 
 - **Copy the two files** into the NYC Gay Bars Pages site, for example as
-  `docs/nyc-transit-core/privacy.html` and `support.html` in that repo, then
+  `docs/trackside/privacy.html` and `support.html` in that repo, then
   use:
-  - `https://normanhoang.github.io/nyc_gay_bars_phone_app_xcode/nyc-transit-core/privacy.html`
-  - `https://normanhoang.github.io/nyc_gay_bars_phone_app_xcode/nyc-transit-core/support.html`
+  - `https://normanhoang.github.io/nyc_gay_bars_phone_app_xcode/trackside/privacy.html`
+  - `https://normanhoang.github.io/nyc_gay_bars_phone_app_xcode/trackside/support.html`
 - Or create a small public repo with only those two pages and turn on Pages.
 
 Open both URLs in a browser before pasting them into App Store Connect.
@@ -80,7 +79,7 @@ Open both URLs in a browser before pasting them into App Store Connect.
 
 | Field | Value | Limit |
 | --- | --- | --- |
-| Name | NYC Transit Core | 30 (16) |
+| Name | Trackside | 30 (9) |
 | Subtitle | Live Subway, PATH & LIRR times | 30 (30) |
 | Primary category | Navigation | — |
 | Secondary category | Travel | — |
@@ -104,7 +103,7 @@ Subway, PATH, LIRR & Metro-North train times on your Home Screen and Lock Screen
 **Description** (4000 max):
 
 ```
-NYC Transit Core puts live train times where you already look: your Home Screen, your Lock Screen and a Live Activity that counts down to your train.
+Trackside puts live train times where you already look: your Home Screen, your Lock Screen and a Live Activity that counts down to your train.
 
 It covers the NYC Subway, PATH, LIRR and Metro-North, using the agencies' own real-time feeds.
 
@@ -129,14 +128,14 @@ MADE FOR NYC RIDERS
 PRIVATE BY DESIGN
 No account, no sign-up, no ads, no analytics. Your location stays on your iPhone and is only used to find the nearest station.
 
-NYC Transit Core is an independent app. It is not affiliated with or endorsed by the MTA or the Port Authority of New York and New Jersey. Always check station signs and announcements.
+Trackside is an independent app. It is not affiliated with or endorsed by the MTA or the Port Authority of New York and New Jersey. Always check station signs and announcements.
 ```
 
-**Keywords** (100 max, 97; don't repeat words from the name, Apple indexes
+**Keywords** (100 max, 92; don't repeat words from the name, Apple indexes
 those already):
 
 ```
-subway,train times,path,lirr,metro-north,widget,live activity,countdown,commute,arrivals,railroad
+subway,train times,nyc,path,lirr,metro-north,widget,live activity,countdown,commute,arrivals
 ```
 
 **Support URL / Marketing URL:** the support URL from step 2; skip Marketing.
@@ -206,7 +205,7 @@ No account or sign-in. The app shows live NYC Subway, PATH, LIRR and Metro-North
 
 Location ("While Using the App") is optional and used only on the device to find the nearest station. If you deny it, use the Search tab to pick a station. Outside New York the Nearby tab says no transit is nearby; to see full boards, set the simulator or device location to Times Square (40.7559, -73.9871).
 
-Widgets: touch and hold the Home Screen or Lock Screen → Edit → Add Widget → NYC Transit Core. Edit Widget lets you choose Auto, a saved place, or a station.
+Widgets: touch and hold the Home Screen or Lock Screen → Edit → Add Widget → Trackside. Edit Widget lets you choose Auto, a saved place, or a station.
 
 Live Activity: in the app, tap any arrival row and choose "Track this". It counts down on the Lock Screen and in the Dynamic Island.
 

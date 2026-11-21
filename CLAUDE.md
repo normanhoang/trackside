@@ -4,8 +4,9 @@ Guidance for Claude Code working in this repository.
 
 ## What this is
 
-**NYC Transit** is an iPhone app with home screen widgets, lock screen widgets
-and a Live Activity. It shows live NYC Subway and PATH arrival times for a
+**Trackside** is an iPhone app with home screen widgets, lock screen widgets
+and a Live Activity. (Its old working name, NYC Transit, stays in the repo,
+target, scheme and bundle IDs.) It shows live NYC Subway and PATH arrival times for a
 saved place or the nearest station (GPS). It is a personal app first, built so
 it can go to the App Store later. It has no server: the phone reads the public
 MTA and PATH feeds directly, and no API key is needed.

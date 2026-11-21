@@ -1,4 +1,4 @@
-# NYC Transit Core
+# Trackside
 
 An iPhone app with home screen widgets, lock screen widgets and a Live
 Activity that shows live arrival times for a saved place or the nearest

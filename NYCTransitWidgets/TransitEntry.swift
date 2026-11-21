@@ -55,7 +55,7 @@ struct TransitEntry: TimelineEntry {
     }
 
     var title: String {
-        guard let board else { return "NYC Transit Core" }
+        guard let board else { return "Trackside" }
         return board.place?.name ?? board.station.name
     }
 
