@@ -51,8 +51,9 @@ xcrun devicectl device install app --device <UDID> <built>.app   # retry once if
 - US units: ft/mi and a 12-hour clock. Use `USFormat` from TransitCore and
   never format distances or times by hand.
 - One task per session. Finish it, verify it in the Simulator as the task's
-  "Mac verify" step says, commit with the task's message, push `feat/v1`, then
-  stop.
+  "Mac verify" step says, save the last 15 lines of each verify command
+  (xcodegen, xcodebuild, swift test) to `docs/build-logs/taskN.txt`, commit
+  with the task's message, push `feat/v1`, then stop.
 - Known gaps the UI must cover (deferred from the core reviews):
   - The place editor must keep at least one route checked. If every route is
     hidden, `allowedRoutes` comes back empty.
