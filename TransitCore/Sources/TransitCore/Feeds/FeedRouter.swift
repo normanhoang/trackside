@@ -23,6 +23,24 @@ public enum FeedRouter {
         return map
     }()
 
+    /// The one GTFS-realtime feed for a railroad; nil for subway and PATH.
+    public static func railFeed(for mode: Mode) -> URL? {
+        switch mode {
+        case .lirr: URL(string: base + "lirr%2Fgtfs-lirr")
+        case .mnr: URL(string: base + "mnr%2Fgtfs-mnr")
+        case .subway, .path: nil
+        }
+    }
+
+    /// The railroad's alerts JSON; nil for subway (see `alertsURL`) and PATH.
+    public static func railAlerts(for mode: Mode) -> URL? {
+        switch mode {
+        case .lirr: URL(string: base + "camsys%2Flirr-alerts.json")
+        case .mnr: URL(string: base + "camsys%2Fmnr-alerts.json")
+        case .subway, .path: nil
+        }
+    }
+
     /// Distinct feed URLs needed to cover `routes`. Unknown route IDs are ignored.
     public static func subwayFeeds(for routes: some Sequence<String>) -> Set<URL> {
         Set(routes.compactMap { feedByRoute[$0] }.compactMap { URL(string: base + $0) })

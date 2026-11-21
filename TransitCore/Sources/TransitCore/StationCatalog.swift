@@ -11,7 +11,8 @@ public struct StationCatalog: Sendable {
         self.searchKeys = stations.map { Self.fold($0.name) }
     }
 
-    /// Subway (generated) + PATH (hand-written) stations from the package resources.
+    /// Subway (generated), PATH (hand-written), LIRR and Metro-North (generated) stations
+    /// from the package resources.
     public static let bundled: StationCatalog = {
         func load(_ name: String) -> [Station] {
             guard let url = Bundle.module.url(forResource: name, withExtension: "json"),
@@ -20,7 +21,8 @@ public struct StationCatalog: Sendable {
             else { fatalError("Missing or invalid bundled resource \(name).json") }
             return stations
         }
-        return StationCatalog(stations: load("subway_stations") + load("path_stations"))
+        return StationCatalog(stations: load("subway_stations") + load("path_stations")
+                              + load("lirr_stations") + load("mnr_stations"))
     }()
 
     public func station(id: String) -> Station? { byID[id] }

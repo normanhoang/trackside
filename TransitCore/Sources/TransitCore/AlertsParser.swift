@@ -41,7 +41,10 @@ public enum AlertsParser {
     }
 
     /// Unplanned alerts (allow-list types) with an active period containing `now`.
-    public static func activeUnplanned(from data: Data, now: Date) throws -> [ServiceAlert] {
+    /// A non-empty `routeMap` translates informed route_ids (railroad GTFS IDs → branch codes)
+    /// and drops the ones it doesn't list.
+    public static func activeUnplanned(from data: Data, now: Date,
+                                       routeMap: [String: String] = [:]) throws -> [ServiceAlert] {
         let feed = try JSONDecoder().decode(Feed.self, from: data)
         let t = now.timeIntervalSince1970
         return feed.entity.compactMap { entity in
@@ -53,7 +56,8 @@ public enum AlertsParser {
             guard active else { return nil }
             let translations = alert.headerText?.translation ?? []
             let header = (translations.first { $0.language == "en" } ?? translations.first)?.text ?? ""
-            let routes = Set(alert.informedEntity.compactMap(\.routeID))
+            let raw = alert.informedEntity.compactMap(\.routeID)
+            let routes = Set(routeMap.isEmpty ? raw : raw.compactMap { routeMap[$0] })
             return ServiceAlert(id: entity.id, type: type, header: header, routes: routes)
         }
     }

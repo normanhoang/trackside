@@ -81,7 +81,7 @@ public enum BoardBuilder {
                                  catalog: StationCatalog) -> String {
         if station.mode == .path { return a.headsign }
         if style == .lastStop, let last = a.lastStopID,
-           let name = catalog.stations.first(where: { $0.mode == .subway && $0.stopIDs.contains(last) })?.name {
+           let name = catalog.stations.first(where: { $0.mode == station.mode && $0.stopIDs.contains(last) })?.name {
             return name
         }
         let fallback = a.direction == .north ? station.northLabel : station.southLabel

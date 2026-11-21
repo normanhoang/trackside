@@ -41,3 +41,14 @@ import Testing
         #expect(FeedRouter.pathURL.absoluteString == "https://www.panynj.gov/bin/portauthority/ridepath.json")
     }
 }
+
+@Suite struct RailFeedRouterTests {
+    @Test func railFeedURLs() {
+        #expect(FeedRouter.railFeed(for: .lirr) == URL(string: FeedRouter.base + "lirr%2Fgtfs-lirr"))
+        #expect(FeedRouter.railFeed(for: .mnr) == URL(string: FeedRouter.base + "mnr%2Fgtfs-mnr"))
+        #expect(FeedRouter.railFeed(for: .subway) == nil)
+        #expect(FeedRouter.railAlerts(for: .lirr) == URL(string: FeedRouter.base + "camsys%2Flirr-alerts.json"))
+        #expect(FeedRouter.railAlerts(for: .mnr) == URL(string: FeedRouter.base + "camsys%2Fmnr-alerts.json"))
+        #expect(FeedRouter.railAlerts(for: .path) == nil)
+    }
+}

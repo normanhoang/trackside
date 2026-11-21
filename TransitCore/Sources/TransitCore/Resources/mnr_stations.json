@@ -1,0 +1,1841 @@
+[
+ {
+  "id": "mnr-168",
+  "name": "Ansonia",
+  "mode": "mnr",
+  "stopIDs": [
+   "168"
+  ],
+  "routes": [
+   "WAT"
+  ],
+  "latitude": 41.344156,
+  "longitude": -73.079892,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-99",
+  "name": "Appalachian Trail",
+  "mode": "mnr",
+  "stopIDs": [
+   "99"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 41.592871,
+  "longitude": -73.588032,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-24",
+  "name": "Ardsley-on-Hudson",
+  "mode": "mnr",
+  "stopIDs": [
+   "24"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 41.026198,
+  "longitude": -73.876543,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-46",
+  "name": "Beacon",
+  "mode": "mnr",
+  "stopIDs": [
+   "46"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 41.504007,
+  "longitude": -73.984528,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-170",
+  "name": "Beacon Falls",
+  "mode": "mnr",
+  "stopIDs": [
+   "170"
+  ],
+  "routes": [
+   "WAT"
+  ],
+  "latitude": 41.441752,
+  "longitude": -73.06359,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-85",
+  "name": "Bedford Hills",
+  "mode": "mnr",
+  "stopIDs": [
+   "85"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 41.237316,
+  "longitude": -73.699936,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-164",
+  "name": "Bethel",
+  "mode": "mnr",
+  "stopIDs": [
+   "164"
+  ],
+  "routes": [
+   "DAN"
+  ],
+  "latitude": 41.376225,
+  "longitude": -73.418171,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-57",
+  "name": "Botanical Garden",
+  "mode": "mnr",
+  "stopIDs": [
+   "57"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 40.866555,
+  "longitude": -73.883109,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-162",
+  "name": "Branchville",
+  "mode": "mnr",
+  "stopIDs": [
+   "162"
+  ],
+  "routes": [
+   "DAN"
+  ],
+  "latitude": 41.26763,
+  "longitude": -73.441421,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-91",
+  "name": "Brewster",
+  "mode": "mnr",
+  "stopIDs": [
+   "91"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 41.39447,
+  "longitude": -73.619802,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-140",
+  "name": "Bridgeport",
+  "mode": "mnr",
+  "stopIDs": [
+   "140"
+  ],
+  "routes": [
+   "NH",
+   "WAT"
+  ],
+  "latitude": 41.178677,
+  "longitude": -73.187076,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-65",
+  "name": "Bronxville",
+  "mode": "mnr",
+  "stopIDs": [
+   "65"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 40.93978,
+  "longitude": -73.835208,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-161",
+  "name": "Cannondale",
+  "mode": "mnr",
+  "stopIDs": [
+   "161"
+  ],
+  "routes": [
+   "DAN"
+  ],
+  "latitude": 41.21662,
+  "longitude": -73.426703,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-83",
+  "name": "Chappaqua",
+  "mode": "mnr",
+  "stopIDs": [
+   "83"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 41.158015,
+  "longitude": -73.774885,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-43",
+  "name": "Cold Spring",
+  "mode": "mnr",
+  "stopIDs": [
+   "43"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 41.415283,
+  "longitude": -73.95809,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-37",
+  "name": "Cortlandt",
+  "mode": "mnr",
+  "stopIDs": [
+   "37"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 41.246259,
+  "longitude": -73.921884,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-118",
+  "name": "Cos Cob",
+  "mode": "mnr",
+  "stopIDs": [
+   "118"
+  ],
+  "routes": [
+   "NC",
+   "NH"
+  ],
+  "latitude": 41.030171,
+  "longitude": -73.598306,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-68",
+  "name": "Crestwood",
+  "mode": "mnr",
+  "stopIDs": [
+   "68"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 40.958997,
+  "longitude": -73.820564,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-90",
+  "name": "Croton Falls",
+  "mode": "mnr",
+  "stopIDs": [
+   "90"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 41.347722,
+  "longitude": -73.662269,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-33",
+  "name": "Croton-Harmon",
+  "mode": "mnr",
+  "stopIDs": [
+   "33"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 41.189903,
+  "longitude": -73.882394,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-165",
+  "name": "Danbury",
+  "mode": "mnr",
+  "stopIDs": [
+   "165"
+  ],
+  "routes": [
+   "DAN"
+  ],
+  "latitude": 41.396146,
+  "longitude": -73.44879,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-128",
+  "name": "Darien",
+  "mode": "mnr",
+  "stopIDs": [
+   "128"
+  ],
+  "routes": [
+   "DAN",
+   "NH"
+  ],
+  "latitude": 41.076913,
+  "longitude": -73.472966,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-167",
+  "name": "Derby-Shelton",
+  "mode": "mnr",
+  "stopIDs": [
+   "167"
+  ],
+  "routes": [
+   "WAT"
+  ],
+  "latitude": 41.319718,
+  "longitude": -73.083548,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-23",
+  "name": "Dobbs Ferry",
+  "mode": "mnr",
+  "stopIDs": [
+   "23"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 41.012459,
+  "longitude": -73.87949,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-101",
+  "name": "Dover Plains",
+  "mode": "mnr",
+  "stopIDs": [
+   "101"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 41.740401,
+  "longitude": -73.576502,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-133",
+  "name": "East Norwalk",
+  "mode": "mnr",
+  "stopIDs": [
+   "133"
+  ],
+  "routes": [
+   "NH"
+  ],
+  "latitude": 41.103996,
+  "longitude": -73.404588,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-138",
+  "name": "Fairfield",
+  "mode": "mnr",
+  "stopIDs": [
+   "138"
+  ],
+  "routes": [
+   "NH"
+  ],
+  "latitude": 41.143077,
+  "longitude": -73.257742,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-188",
+  "name": "Fairfield-Black Rock",
+  "mode": "mnr",
+  "stopIDs": [
+   "188"
+  ],
+  "routes": [
+   "NH"
+  ],
+  "latitude": 41.161,
+  "longitude": -73.234336,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-64",
+  "name": "Fleetwood",
+  "mode": "mnr",
+  "stopIDs": [
+   "64"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 40.92699,
+  "longitude": -73.83948,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-56",
+  "name": "Fordham",
+  "mode": "mnr",
+  "stopIDs": [
+   "56"
+  ],
+  "routes": [
+   "HAR",
+   "NC",
+   "NH"
+  ],
+  "latitude": 40.8615,
+  "longitude": -73.89058,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-42",
+  "name": "Garrison",
+  "mode": "mnr",
+  "stopIDs": [
+   "42"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 41.38178,
+  "longitude": -73.947202,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-153",
+  "name": "Glenbrook",
+  "mode": "mnr",
+  "stopIDs": [
+   "153"
+  ],
+  "routes": [
+   "NC"
+  ],
+  "latitude": 41.070547,
+  "longitude": -73.520021,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-19",
+  "name": "Glenwood",
+  "mode": "mnr",
+  "stopIDs": [
+   "19"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 40.950496,
+  "longitude": -73.899062,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-88",
+  "name": "Goldens Bridge",
+  "mode": "mnr",
+  "stopIDs": [
+   "88"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 41.294338,
+  "longitude": -73.677655,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-1",
+  "name": "Grand Central",
+  "mode": "mnr",
+  "stopIDs": [
+   "1"
+  ],
+  "routes": [
+   "DAN",
+   "HAR",
+   "HUD",
+   "NC",
+   "NH"
+  ],
+  "latitude": 40.752998,
+  "longitude": -73.977056,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-136",
+  "name": "Green's Farms",
+  "mode": "mnr",
+  "stopIDs": [
+   "136"
+  ],
+  "routes": [
+   "NH"
+  ],
+  "latitude": 41.122265,
+  "longitude": -73.315408,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-116",
+  "name": "Greenwich",
+  "mode": "mnr",
+  "stopIDs": [
+   "116"
+  ],
+  "routes": [
+   "DAN",
+   "NC",
+   "NH"
+  ],
+  "latitude": 41.021277,
+  "longitude": -73.624621,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-20",
+  "name": "Greystone",
+  "mode": "mnr",
+  "stopIDs": [
+   "20"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 40.972705,
+  "longitude": -73.889069,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-100",
+  "name": "Harlem Valley-Wingdale",
+  "mode": "mnr",
+  "stopIDs": [
+   "100"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 41.637525,
+  "longitude": -73.57145,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-4",
+  "name": "Harlem-125 St",
+  "mode": "mnr",
+  "stopIDs": [
+   "4"
+  ],
+  "routes": [
+   "DAN",
+   "HAR",
+   "HUD",
+   "NC",
+   "NH"
+  ],
+  "latitude": 40.805157,
+  "longitude": -73.939149,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-112",
+  "name": "Harrison",
+  "mode": "mnr",
+  "stopIDs": [
+   "112"
+  ],
+  "routes": [
+   "NC",
+   "NH"
+  ],
+  "latitude": 40.969432,
+  "longitude": -73.712964,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-72",
+  "name": "Hartsdale",
+  "mode": "mnr",
+  "stopIDs": [
+   "72"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 41.010333,
+  "longitude": -73.796407,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-22",
+  "name": "Hastings-on-Hudson",
+  "mode": "mnr",
+  "stopIDs": [
+   "22"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 40.994109,
+  "longitude": -73.884512,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-80",
+  "name": "Hawthorne",
+  "mode": "mnr",
+  "stopIDs": [
+   "80"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 41.108581,
+  "longitude": -73.79625,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-184",
+  "name": "Highbridge Yard",
+  "mode": "mnr",
+  "stopIDs": [
+   "184"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 40.8359,
+  "longitude": -73.9315,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-25",
+  "name": "Irvington",
+  "mode": "mnr",
+  "stopIDs": [
+   "25"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 41.039993,
+  "longitude": -73.873083,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-86",
+  "name": "Katonah",
+  "mode": "mnr",
+  "stopIDs": [
+   "86"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 41.259552,
+  "longitude": -73.684155,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-110",
+  "name": "Larchmont",
+  "mode": "mnr",
+  "stopIDs": [
+   "110"
+  ],
+  "routes": [
+   "NC",
+   "NH"
+  ],
+  "latitude": 40.933394,
+  "longitude": -73.759792,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-17",
+  "name": "Ludlow",
+  "mode": "mnr",
+  "stopIDs": [
+   "17"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 40.924972,
+  "longitude": -73.904612,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-111",
+  "name": "Mamaroneck",
+  "mode": "mnr",
+  "stopIDs": [
+   "111"
+  ],
+  "routes": [
+   "NC",
+   "NH"
+  ],
+  "latitude": 40.954061,
+  "longitude": -73.736125,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-40",
+  "name": "Manitou",
+  "mode": "mnr",
+  "stopIDs": [
+   "40"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 41.332601,
+  "longitude": -73.970426,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-11",
+  "name": "Marble Hill",
+  "mode": "mnr",
+  "stopIDs": [
+   "11"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 40.874333,
+  "longitude": -73.910941,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-54",
+  "name": "Melrose",
+  "mode": "mnr",
+  "stopIDs": [
+   "54"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 40.825761,
+  "longitude": -73.915231,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-158",
+  "name": "Merritt 7",
+  "mode": "mnr",
+  "stopIDs": [
+   "158"
+  ],
+  "routes": [
+   "DAN"
+  ],
+  "latitude": 41.146618,
+  "longitude": -73.427859,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-145",
+  "name": "Milford",
+  "mode": "mnr",
+  "stopIDs": [
+   "145"
+  ],
+  "routes": [
+   "NH"
+  ],
+  "latitude": 41.223231,
+  "longitude": -73.057647,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-9",
+  "name": "Morris Heights",
+  "mode": "mnr",
+  "stopIDs": [
+   "9"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 40.854252,
+  "longitude": -73.919583,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-84",
+  "name": "Mt Kisco",
+  "mode": "mnr",
+  "stopIDs": [
+   "84"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 41.208242,
+  "longitude": -73.729778,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-79",
+  "name": "Mt Pleasant",
+  "mode": "mnr",
+  "stopIDs": [
+   "79"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 41.095877,
+  "longitude": -73.793822,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-105",
+  "name": "Mt Vernon East",
+  "mode": "mnr",
+  "stopIDs": [
+   "105"
+  ],
+  "routes": [
+   "NC",
+   "NH"
+  ],
+  "latitude": 40.912161,
+  "longitude": -73.832185,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-62",
+  "name": "Mt Vernon West",
+  "mode": "mnr",
+  "stopIDs": [
+   "62"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 40.912142,
+  "longitude": -73.851129,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-171",
+  "name": "Naugatuck",
+  "mode": "mnr",
+  "stopIDs": [
+   "171"
+  ],
+  "routes": [
+   "WAT"
+  ],
+  "latitude": 41.494204,
+  "longitude": -73.052655,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-157",
+  "name": "New Canaan",
+  "mode": "mnr",
+  "stopIDs": [
+   "157"
+  ],
+  "routes": [
+   "NC"
+  ],
+  "latitude": 41.146305,
+  "longitude": -73.495626,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-49",
+  "name": "New Hamburg",
+  "mode": "mnr",
+  "stopIDs": [
+   "49"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 41.587448,
+  "longitude": -73.947226,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-149",
+  "name": "New Haven",
+  "mode": "mnr",
+  "stopIDs": [
+   "149"
+  ],
+  "routes": [
+   "NH"
+  ],
+  "latitude": 41.296501,
+  "longitude": -72.92829,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-151",
+  "name": "New Haven-State St",
+  "mode": "mnr",
+  "stopIDs": [
+   "151"
+  ],
+  "routes": [
+   "NH"
+  ],
+  "latitude": 41.304979,
+  "longitude": -72.921747,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-108",
+  "name": "New Rochelle",
+  "mode": "mnr",
+  "stopIDs": [
+   "108"
+  ],
+  "routes": [
+   "NC",
+   "NH"
+  ],
+  "latitude": 40.911605,
+  "longitude": -73.783807,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-127",
+  "name": "Noroton Heights",
+  "mode": "mnr",
+  "stopIDs": [
+   "127"
+  ],
+  "routes": [
+   "DAN",
+   "NH"
+  ],
+  "latitude": 41.069041,
+  "longitude": -73.49788,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-76",
+  "name": "North White Plains",
+  "mode": "mnr",
+  "stopIDs": [
+   "76"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 41.049806,
+  "longitude": -73.773142,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-121",
+  "name": "Old Greenwich",
+  "mode": "mnr",
+  "stopIDs": [
+   "121"
+  ],
+  "routes": [
+   "NC",
+   "NH"
+  ],
+  "latitude": 41.033817,
+  "longitude": -73.565859,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-31",
+  "name": "Ossining",
+  "mode": "mnr",
+  "stopIDs": [
+   "31"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 41.157663,
+  "longitude": -73.869281,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-97",
+  "name": "Patterson",
+  "mode": "mnr",
+  "stopIDs": [
+   "97"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 41.511827,
+  "longitude": -73.604584,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-98",
+  "name": "Pawling",
+  "mode": "mnr",
+  "stopIDs": [
+   "98"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 41.564205,
+  "longitude": -73.600524,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-39",
+  "name": "Peekskill",
+  "mode": "mnr",
+  "stopIDs": [
+   "39"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 41.285962,
+  "longitude": -73.93042,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-106",
+  "name": "Pelham",
+  "mode": "mnr",
+  "stopIDs": [
+   "106"
+  ],
+  "routes": [
+   "NC",
+   "NH"
+  ],
+  "latitude": 40.910321,
+  "longitude": -73.810242,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-29",
+  "name": "Philipse Manor",
+  "mode": "mnr",
+  "stopIDs": [
+   "29"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 41.09492,
+  "longitude": -73.869755,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-81",
+  "name": "Pleasantville",
+  "mode": "mnr",
+  "stopIDs": [
+   "81"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 41.135222,
+  "longitude": -73.792661,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-115",
+  "name": "Port Chester",
+  "mode": "mnr",
+  "stopIDs": [
+   "115"
+  ],
+  "routes": [
+   "NC",
+   "NH"
+  ],
+  "latitude": 41.000732,
+  "longitude": -73.6647,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-51",
+  "name": "Poughkeepsie",
+  "mode": "mnr",
+  "stopIDs": [
+   "51"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 41.705839,
+  "longitude": -73.937946,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-89",
+  "name": "Purdy's",
+  "mode": "mnr",
+  "stopIDs": [
+   "89"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 41.325775,
+  "longitude": -73.659061,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-163",
+  "name": "Redding",
+  "mode": "mnr",
+  "stopIDs": [
+   "163"
+  ],
+  "routes": [
+   "DAN"
+  ],
+  "latitude": 41.325684,
+  "longitude": -73.4338,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-16",
+  "name": "Riverdale",
+  "mode": "mnr",
+  "stopIDs": [
+   "16"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 40.903981,
+  "longitude": -73.914126,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-120",
+  "name": "Riverside",
+  "mode": "mnr",
+  "stopIDs": [
+   "120"
+  ],
+  "routes": [
+   "NC",
+   "NH"
+  ],
+  "latitude": 41.031682,
+  "longitude": -73.588173,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-129",
+  "name": "Rowayton",
+  "mode": "mnr",
+  "stopIDs": [
+   "129"
+  ],
+  "routes": [
+   "DAN",
+   "NH"
+  ],
+  "latitude": 41.077456,
+  "longitude": -73.445527,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-114",
+  "name": "Rye",
+  "mode": "mnr",
+  "stopIDs": [
+   "114"
+  ],
+  "routes": [
+   "NC",
+   "NH"
+  ],
+  "latitude": 40.985922,
+  "longitude": -73.682553,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-30",
+  "name": "Scarborough",
+  "mode": "mnr",
+  "stopIDs": [
+   "30"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 41.135763,
+  "longitude": -73.866163,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-71",
+  "name": "Scarsdale",
+  "mode": "mnr",
+  "stopIDs": [
+   "71"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 40.989168,
+  "longitude": -73.808634,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-169",
+  "name": "Seymour",
+  "mode": "mnr",
+  "stopIDs": [
+   "169"
+  ],
+  "routes": [
+   "WAT"
+  ],
+  "latitude": 41.395139,
+  "longitude": -73.072499,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-131",
+  "name": "South Norwalk",
+  "mode": "mnr",
+  "stopIDs": [
+   "131"
+  ],
+  "routes": [
+   "DAN",
+   "NH"
+  ],
+  "latitude": 41.09673,
+  "longitude": -73.421132,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-94",
+  "name": "Southeast",
+  "mode": "mnr",
+  "stopIDs": [
+   "94"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 41.413203,
+  "longitude": -73.623787,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-137",
+  "name": "Southport",
+  "mode": "mnr",
+  "stopIDs": [
+   "137"
+  ],
+  "routes": [
+   "NH"
+  ],
+  "latitude": 41.134844,
+  "longitude": -73.28897,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-154",
+  "name": "Springdale",
+  "mode": "mnr",
+  "stopIDs": [
+   "154"
+  ],
+  "routes": [
+   "NC"
+  ],
+  "latitude": 41.08876,
+  "longitude": -73.517828,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-651",
+  "name": "Springdale MW Facility",
+  "mode": "mnr",
+  "stopIDs": [
+   "651"
+  ],
+  "routes": [
+   "NC"
+  ],
+  "latitude": 41.082147,
+  "longitude": -73.519675,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-14",
+  "name": "Spuyten Duyvil",
+  "mode": "mnr",
+  "stopIDs": [
+   "14"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 40.878245,
+  "longitude": -73.921455,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-124",
+  "name": "Stamford",
+  "mode": "mnr",
+  "stopIDs": [
+   "124"
+  ],
+  "routes": [
+   "DAN",
+   "NC",
+   "NH"
+  ],
+  "latitude": 41.046611,
+  "longitude": -73.542846,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-143",
+  "name": "Stratford",
+  "mode": "mnr",
+  "stopIDs": [
+   "143"
+  ],
+  "routes": [
+   "NH",
+   "WAT"
+  ],
+  "latitude": 41.194255,
+  "longitude": -73.131532,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-155",
+  "name": "Talmadge Hill",
+  "mode": "mnr",
+  "stopIDs": [
+   "155"
+  ],
+  "routes": [
+   "NC"
+  ],
+  "latitude": 41.116012,
+  "longitude": -73.498149,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-27",
+  "name": "Tarrytown",
+  "mode": "mnr",
+  "stopIDs": [
+   "27"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 41.076473,
+  "longitude": -73.864563,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-176",
+  "name": "Tenmile River",
+  "mode": "mnr",
+  "stopIDs": [
+   "176"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 41.779938,
+  "longitude": -73.558204,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-55",
+  "name": "Tremont",
+  "mode": "mnr",
+  "stopIDs": [
+   "55"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 40.847301,
+  "longitude": -73.89955,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-66",
+  "name": "Tuckahoe",
+  "mode": "mnr",
+  "stopIDs": [
+   "66"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 40.949393,
+  "longitude": -73.830166,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-10",
+  "name": "University Heights",
+  "mode": "mnr",
+  "stopIDs": [
+   "10"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 40.862248,
+  "longitude": -73.91312,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-78",
+  "name": "Valhalla",
+  "mode": "mnr",
+  "stopIDs": [
+   "78"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 41.072819,
+  "longitude": -73.772599,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-61",
+  "name": "Wakefield",
+  "mode": "mnr",
+  "stopIDs": [
+   "61"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 40.905936,
+  "longitude": -73.85568,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-177",
+  "name": "Wassaic",
+  "mode": "mnr",
+  "stopIDs": [
+   "177"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 41.814722,
+  "longitude": -73.562197,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-172",
+  "name": "Waterbury",
+  "mode": "mnr",
+  "stopIDs": [
+   "172"
+  ],
+  "routes": [
+   "WAT"
+  ],
+  "latitude": 41.552728,
+  "longitude": -73.046126,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-190",
+  "name": "West Haven",
+  "mode": "mnr",
+  "stopIDs": [
+   "190"
+  ],
+  "routes": [
+   "NH"
+  ],
+  "latitude": 41.27142,
+  "longitude": -72.963488,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-134",
+  "name": "Westport",
+  "mode": "mnr",
+  "stopIDs": [
+   "134"
+  ],
+  "routes": [
+   "NH"
+  ],
+  "latitude": 41.118928,
+  "longitude": -73.371413,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-74",
+  "name": "White Plains",
+  "mode": "mnr",
+  "stopIDs": [
+   "74"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 41.032589,
+  "longitude": -73.775208,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-58",
+  "name": "Williams Bridge",
+  "mode": "mnr",
+  "stopIDs": [
+   "58"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 40.878569,
+  "longitude": -73.871064,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-160",
+  "name": "Wilton",
+  "mode": "mnr",
+  "stopIDs": [
+   "160"
+  ],
+  "routes": [
+   "DAN"
+  ],
+  "latitude": 41.196202,
+  "longitude": -73.432434,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-59",
+  "name": "Woodlawn",
+  "mode": "mnr",
+  "stopIDs": [
+   "59"
+  ],
+  "routes": [
+   "HAR"
+  ],
+  "latitude": 40.895361,
+  "longitude": -73.862916,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-622",
+  "name": "Yankees-E 153 St",
+  "mode": "mnr",
+  "stopIDs": [
+   "622"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 40.8253,
+  "longitude": -73.9299,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ },
+ {
+  "id": "mnr-18",
+  "name": "Yonkers",
+  "mode": "mnr",
+  "stopIDs": [
+   "18"
+  ],
+  "routes": [
+   "HUD"
+  ],
+  "latitude": 40.935795,
+  "longitude": -73.902668,
+  "northLabel": "To the city",
+  "southLabel": "From the city",
+  "stopLabels": {}
+ }
+]

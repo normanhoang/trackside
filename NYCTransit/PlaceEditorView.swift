@@ -139,7 +139,7 @@ struct PlaceEditorView: View {
                 HStack {
                     Text(station.name).font(.headline)
                     Spacer()
-                    Text(station.mode == .path ? "PATH" : "Subway").font(.caption).foregroundStyle(.secondary)
+                    Text(station.mode.displayName).font(.caption).foregroundStyle(.secondary)
                 }
             }
             TextField("Search stations", text: $stationQuery)

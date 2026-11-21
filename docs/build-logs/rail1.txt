@@ -1,0 +1,55 @@
+# Task R1 verify output (last 15 lines each), 2026-11-21 13:14
+
+## swift test (RED, before implementation) — error summary
+   4 cannot find 'RailFeedParser' in scope
+   4 cannot find 'RailLines' in scope
+  16 cannot infer contextual base in reference to member 'lirr'
+   6 cannot infer contextual base in reference to member 'mnr'
+   2 cannot infer contextual base in reference to member 'path'
+   2 cannot infer contextual base in reference to member 'subway'
+   2 extra argument 'routeMap' in call
+   1 fatalError
+   8 type 'FeedRouter' has no member 'railAlerts'
+  10 type 'FeedRouter' has no member 'railFeed'
+   6 type 'Mode' has no member 'lirr'
+   4 type 'Mode' has no member 'mnr'
+
+## xcodegen generate
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/normanhoang/repos/nyc_transit_widget/NYCTransit.xcodeproj
+
+## xcodebuild (iPhone 17 Simulator, iOS 26.5)
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Intermediates.noindex/NYCTransit.build/Debug-iphonesimulator/NYCTransit.build/NYCTransit.app.xcent --timestamp\=none --generate-entitlement-der /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app/PlugIns/NYCTransitWidgets.appex (in target 'NYCTransit' from project 'NYCTransit')
+    cd /Users/normanhoang/repos/nyc_transit_widget
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app/PlugIns/NYCTransitWidgets.appex -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app/Info.plist
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app (in target 'NYCTransit' from project 'NYCTransit')
+    cd /Users/normanhoang/repos/nyc_transit_widget
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/NYCTransit-fuxrxsfzuxnllghiognovxrmtcjx/Build/Products/Debug-iphonesimulator/NYCTransit.app -shallow-bundle -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+
+
+## swift test (TransitCore)
+✔ Test subwayOnlyRequestedStops() passed after 0.093 seconds.
+✔ Test subwayRoutesAreNormalized() passed after 0.095 seconds.
+✔ Test subwayArrivalsCarryLastStop() passed after 0.095 seconds.
+✔ Suite ParserTests passed after 0.108 seconds.
+✔ Test alertsFailureStillSavesArrivals() passed after 0.103 seconds.
+✔ Test timesSquareSevenTrainLabels() passed after 0.105 seconds.
+✔ Suite BoardBuilderTests passed after 0.116 seconds.
+✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.116 seconds.
+✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.121 seconds.
+✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.123 seconds.
+✔ Suite TransitClientTests passed after 0.133 seconds.
+✔ Test railRefreshSharesOneDownload() passed after 0.143 seconds.
+✔ Test railRefreshFailureKeepsSnapshot() passed after 0.164 seconds.
+✔ Suite RailTests passed after 0.175 seconds.
+✔ Test run with 117 tests in 11 suites passed after 0.175 seconds.

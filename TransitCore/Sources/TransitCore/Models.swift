@@ -1,6 +1,20 @@
 import Foundation
 
-public enum Mode: String, Codable, Sendable { case subway, path }
+public enum Mode: String, Codable, Sendable, CaseIterable {
+    case subway, path, lirr, mnr
+
+    /// LIRR and Metro-North: departures with clock times and tracks.
+    public var isRail: Bool { self == .lirr || self == .mnr }
+
+    public var displayName: String {
+        switch self {
+        case .subway: "MTA Subway"
+        case .path: "PATH"
+        case .lirr: "LIRR"
+        case .mnr: "Metro-North"
+        }
+    }
+}
 
 /// PATH: north = ToNY, south = ToNJ.
 public enum Direction: String, Codable, Sendable { case north = "N", south = "S" }
@@ -41,10 +55,12 @@ public struct Arrival: Codable, Hashable, Sendable {
     public let headsign: String
     public let time: Date
     public let colorHex: String?     // PATH lineColor
-    public let lastStopID: String?   // subway: trip's final stop (parent ID); nil for PATH / old snapshots
+    public let lastStopID: String?   // subway/rail: trip's final stop (parent ID); nil for PATH / old snapshots
+    public let track: String?        // rail only, from the MTA extension; nil when unknown
 
     public init(route: String, direction: Direction, stopID: String, tripID: String,
-                headsign: String, time: Date, colorHex: String? = nil, lastStopID: String? = nil) {
+                headsign: String, time: Date, colorHex: String? = nil, lastStopID: String? = nil,
+                track: String? = nil) {
         self.route = route
         self.direction = direction
         self.stopID = stopID
@@ -53,10 +69,11 @@ public struct Arrival: Codable, Hashable, Sendable {
         self.time = time
         self.colorHex = colorHex
         self.lastStopID = lastStopID
+        self.track = track
     }
 
     private enum CodingKeys: String, CodingKey {
-        case route, direction, stopID, tripID, headsign, time, colorHex, lastStopID
+        case route, direction, stopID, tripID, headsign, time, colorHex, lastStopID, track
     }
 
     public init(from decoder: Decoder) throws {
@@ -69,6 +86,7 @@ public struct Arrival: Codable, Hashable, Sendable {
         time = try c.decode(Date.self, forKey: .time)
         colorHex = try c.decodeIfPresent(String.self, forKey: .colorHex)
         lastStopID = try c.decodeIfPresent(String.self, forKey: .lastStopID)
+        track = try c.decodeIfPresent(String.self, forKey: .track)
     }
 }
 

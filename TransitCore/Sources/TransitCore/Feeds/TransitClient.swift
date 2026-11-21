@@ -39,6 +39,8 @@ public struct TransitClient: Sendable {
     private let fetcher: HTTPFetching
     private let store: SharedStore
     private let now: @Sendable () -> Date
+    /// Shared by copies of this client: one railroad feed download serves every station.
+    private let cache = FeedCache()
 
     public init(fetcher: HTTPFetching, store: SharedStore, now: @Sendable @escaping () -> Date = { Date() }) {
         self.fetcher = fetcher
@@ -46,7 +48,7 @@ public struct TransitClient: Sendable {
         self.now = now
     }
 
-    /// Fetches fresh arrivals (and alerts for subway) and saves a snapshot.
+    /// Fetches fresh arrivals (and alerts for subway and railroads) and saves a snapshot.
     /// On any arrival failure, or PATH "no data", returns the stored snapshot untouched.
     public func refresh(_ station: Station) async -> StationSnapshot? {
         let fetchedAt = now()
@@ -55,6 +57,7 @@ public struct TransitClient: Sendable {
             switch station.mode {
             case .subway: snapshot = try await subwaySnapshot(station, at: fetchedAt)
             case .path: snapshot = try await pathSnapshot(station, at: fetchedAt)
+            case .lirr, .mnr: snapshot = try await railSnapshot(station, at: fetchedAt)
             }
             store.save(snapshot)
             return snapshot
@@ -92,6 +95,24 @@ public struct TransitClient: Sendable {
 
         return StationSnapshot(stationID: station.id, arrivals: SubwayFeedParser.merge(lists),
                                alerts: alerts, fetchedAt: fetchedAt)
+    }
+
+    private func railSnapshot(_ station: Station, at fetchedAt: Date) async throws -> StationSnapshot {
+        guard let url = FeedRouter.railFeed(for: station.mode) else { throw NoData() }
+        let data = try await cache.data(from: url, fetcher: fetcher, now: fetchedAt)
+        let arrivals = try RailFeedParser.arrivals(from: data, mode: station.mode,
+                                                   stopIDs: Set(station.stopIDs), now: fetchedAt)
+
+        // Alerts are best-effort: a failure leaves arrivals intact.
+        let routes = Set(station.routes)
+        var alerts: [ServiceAlert] = []
+        if let alertsURL = FeedRouter.railAlerts(for: station.mode),
+           let data = try? await cache.data(from: alertsURL, fetcher: fetcher, now: fetchedAt),
+           let parsed = try? AlertsParser.activeUnplanned(from: data, now: fetchedAt,
+                                                          routeMap: RailLines.routeMap(for: station.mode)) {
+            alerts = parsed.filter { !$0.routes.isDisjoint(with: routes) }
+        }
+        return StationSnapshot(stationID: station.id, arrivals: arrivals, alerts: alerts, fetchedAt: fetchedAt)
     }
 
     private func pathSnapshot(_ station: Station, at fetchedAt: Date) async throws -> StationSnapshot {
