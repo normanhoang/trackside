@@ -72,6 +72,16 @@ public final class SharedStore: @unchecked Sendable {
         set { lock.withLock { var s = readState(); s.lastKnownLocation = newValue; write(s, to: file("state.json")) } }
     }
 
+    /// Writes `location` only when it's newer (`at`) than the stored fix. Compare and write share one lock.
+    public func updateLastKnownLocationIfNewer(_ location: CodableLocation) {
+        lock.withLock {
+            var s = readState()
+            if let stored = s.lastKnownLocation, stored.at >= location.at { return }
+            s.lastKnownLocation = location
+            write(s, to: file("state.json"))
+        }
+    }
+
     // MARK: - Private (call with lock held)
 
     private func file(_ name: String) -> URL { directory.appendingPathComponent(name) }

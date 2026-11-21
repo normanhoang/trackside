@@ -10,6 +10,12 @@ public enum RailFeedParser {
     /// "Departed", canceled trips, skipped stops, trips that end at the stop, and trips whose
     /// route isn't in `RailLines`.
     public static func arrivals(from data: Data, mode: Mode, stopIDs: Set<String>, now: Date) throws -> [Arrival] {
+        try parse(from: data, mode: mode, stopIDs: stopIDs, now: now).arrivals
+    }
+
+    /// `arrivals` plus the feed header's timestamp (nil when the header has none).
+    public static func parse(from data: Data, mode: Mode, stopIDs: Set<String>,
+                             now: Date) throws -> (arrivals: [Arrival], timestamp: Date?) {
         let feed = try TransitRealtime_FeedMessage(serializedBytes: data)
         var result: [Arrival] = []
         for entity in feed.entity where entity.hasTripUpdate {
@@ -34,7 +40,7 @@ public enum RailFeedParser {
                                       colorHex: line.colorHex, lastStopID: lastStop, track: ext.track))
             }
         }
-        return SubwayFeedParser.merge([result])
+        return (SubwayFeedParser.merge([result]), SubwayFeedParser.headerTime(feed))
     }
 }
 

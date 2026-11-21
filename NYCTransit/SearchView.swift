@@ -31,8 +31,10 @@ struct SearchView: View {
         .listStyle(.plain)
         .overlay {
             if query.isEmpty && !location.isDenied {
+                let rail = !model.settings.filterModes(modeFilter).isDisjoint(with: [.lirr, .mnr])
                 ContentUnavailableView("Search stations", systemImage: "magnifyingglass",
-                                       description: Text("Subway, PATH and railroad stations by name."))
+                                       description: Text(rail ? "Subway, PATH and railroad stations by name."
+                                                              : "Subway and PATH stations by name."))
             }
         }
         .navigationTitle("Search")

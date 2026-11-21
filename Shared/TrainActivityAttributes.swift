@@ -35,3 +35,22 @@ struct TrainActivityAttributes: ActivityAttributes {
     /// Start + 30 min: the activity never outlives this.
     let deadline: Date
 }
+
+extension TrainActivityAttributes {
+    enum CodingKeys: String, CodingKey {
+        case stationID, stationName, route, direction, label, colorHex, isRail, deadline
+    }
+
+    /// Attributes saved before railroads have no `isRail`: decode it as false.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        stationID = try c.decode(String.self, forKey: .stationID)
+        stationName = try c.decode(String.self, forKey: .stationName)
+        route = try c.decode(String.self, forKey: .route)
+        direction = try c.decode(Direction.self, forKey: .direction)
+        label = try c.decode(String.self, forKey: .label)
+        colorHex = try c.decodeIfPresent(String.self, forKey: .colorHex)
+        isRail = try c.decodeIfPresent(Bool.self, forKey: .isRail) ?? false
+        deadline = try c.decode(Date.self, forKey: .deadline)
+    }
+}

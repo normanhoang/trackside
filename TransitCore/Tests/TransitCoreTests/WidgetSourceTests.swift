@@ -273,6 +273,19 @@ private func jamaicaPlace() -> SavedPlace {
     #expect(m == .subway)
 }
 
+@Test func autoLIRRWorksWithLIRROutOfAutoInclude() throws {
+    // Default settings: LIRR is off in "Auto widgets include"; the per-widget choice still narrows to it.
+    let b = try #require(board(resolve(pennLIRR, makeStore(), AppSettings(), source: .auto(mode: .lirr))))
+    #expect(b.station.mode == .lirr)
+    #expect(b.station.id == "lirr-237")
+}
+
+@Test func autoMetroNorthIsNotVacationNearItsStation() throws {
+    // R17: vacation distance for .auto(mode: m) includes m, so Stamford isn't "far from transit".
+    let b = try #require(board(resolve(stamford, makeStore(), AppSettings(), source: .auto(mode: .mnr))))
+    #expect(b.station.id == "mnr-124")
+}
+
 @Test func savedRailPlaceWinsWithRailOutOfAuto() throws {
     let store = makeStore()
     store.savedPlaces = [jamaicaPlace()]

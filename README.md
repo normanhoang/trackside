@@ -1,4 +1,4 @@
-# NYC Transit
+# NYC Transit Core
 
 An iPhone app with home screen widgets, lock screen widgets and a Live
 Activity that shows live arrival times for a saved place or the nearest
@@ -23,8 +23,9 @@ Two settings control which systems show up:
   system that is off is hidden from Nearby, Search, the Nearby/Search filter,
   Edit Widget station choices and plain Auto. Things you picked on purpose
   keep working: a widget set to a specific station, a saved place, a running
-  Live Activity. An "Auto Subway" / "Auto PATH" widget whose system is off
-  shows "Turn on MTA Subway in Settings" (or PATH).
+  Live Activity. An "Auto Subway" / "Auto PATH" / "Auto LIRR" /
+  "Auto Metro-North" widget whose system is off shows "Turn on MTA Subway in
+  Settings" (or PATH, LIRR, Metro-North).
 - **Auto widgets include:** four switches, one global choice for every Auto
   widget. Default: Subway and PATH on, LIRR and Metro-North off. A system that
   is off in Systems is greyed out here and excluded. The effective Auto set is
@@ -57,7 +58,7 @@ IDs: bundle `com.normanhoang.nyctransit`, widgets
 
 ```bash
 cd TransitCore && swift test          # core tests
-python3 scripts/test_build_stations.py
+python3 -m unittest scripts/test_build_stations.py
 ```
 
 ### Mac

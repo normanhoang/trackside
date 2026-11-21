@@ -162,9 +162,10 @@ AUTO WIDGETS INCLUDE
   any enabled system (a commuter who saves their home LIRR station gets it in
   Auto even with LIRR off in Auto include — the saved place is an explicit
   choice).
-- The per-widget **Auto Subway** / **Auto PATH** choices stay and narrow one
-  widget to that system (still subject to Systems). No "Auto LIRR" / "Auto
-  Metro-North" choices are added.
+- The per-widget **Auto Subway** / **Auto PATH** / **Auto LIRR** / **Auto
+  Metro-North** choices narrow one widget to that system (still subject to
+  Systems). *(Auto LIRR / Auto Metro-North added 2026-11-21 at Norman's
+  request; see ruling R18.)*
 - **Vacation mode** measures "far from transit" against the systems Auto
   includes (so a suburban user with LIRR in Auto isn't in vacation mode next to
   their LIRR station).

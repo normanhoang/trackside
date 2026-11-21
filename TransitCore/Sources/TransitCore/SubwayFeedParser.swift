@@ -8,6 +8,11 @@ public enum SubwayFeedParser {
     /// Arrivals at `stopIDs` (GTFS parent IDs, no N/S suffix) strictly after `now`.
     /// Canceled trips and skipped stops are dropped (ruling R15).
     public static func arrivals(from data: Data, stopIDs: Set<String>, now: Date) throws -> [Arrival] {
+        try parse(from: data, stopIDs: stopIDs, now: now).arrivals
+    }
+
+    /// `arrivals` plus the feed header's timestamp (nil when the header has none).
+    public static func parse(from data: Data, stopIDs: Set<String>, now: Date) throws -> (arrivals: [Arrival], timestamp: Date?) {
         let feed = try TransitRealtime_FeedMessage(serializedBytes: data)
         var result: [Arrival] = []
         for entity in feed.entity where entity.hasTripUpdate {
@@ -36,7 +41,11 @@ public enum SubwayFeedParser {
                                       lastStopID: lastStop))
             }
         }
-        return merge([result])
+        return (merge([result]), headerTime(feed))
+    }
+
+    static func headerTime(_ feed: TransitRealtime_FeedMessage) -> Date? {
+        feed.header.timestamp > 0 ? Date(timeIntervalSince1970: TimeInterval(feed.header.timestamp)) : nil
     }
 
     /// Merges lists, keeping one arrival per tripID + stopID + direction, sorted by time.

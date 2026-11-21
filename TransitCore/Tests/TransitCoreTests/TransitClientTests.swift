@@ -8,6 +8,8 @@ private func fixture(_ name: String) throws -> Data {
 }
 
 private let capturedAt = ISO8601DateFormatter().date(from: "2026-11-20T02:59:37Z")!
+/// nyct_gtfs.pb's header timestamp: a subway snapshot's fetchedAt is the feed's own time (I1).
+private let gtfsHeaderAt = ISO8601DateFormatter().date(from: "2026-11-20T02:59:33Z")!
 
 private struct Boom: Error {}
 
@@ -67,10 +69,10 @@ private func tenthStreet() throws -> Station {
 
         let snap = try #require(await client.refresh(station))
         #expect(!snap.arrivals.isEmpty)
-        #expect(snap.fetchedAt == capturedAt)
+        #expect(snap.fetchedAt == gtfsHeaderAt)
         #expect(snap.stationID == station.id)
         #expect(fetcher.requested == [gtfsURL(), FeedRouter.alertsURL])
-        #expect(store.snapshot(stationID: station.id)?.fetchedAt == capturedAt)
+        #expect(store.snapshot(stationID: station.id)?.fetchedAt == gtfsHeaderAt)
         #expect(snap.alerts.allSatisfy { !$0.routes.isDisjoint(with: Set(station.routes)) })
     }
 
@@ -85,7 +87,7 @@ private func tenthStreet() throws -> Station {
         let kept = try #require(await bad.refresh(station))
         #expect(kept.fetchedAt == first.fetchedAt)
         #expect(kept.arrivals == first.arrivals)
-        #expect(store.snapshot(stationID: station.id)?.fetchedAt == capturedAt)
+        #expect(store.snapshot(stationID: station.id)?.fetchedAt == gtfsHeaderAt)
     }
 
     @Test func failureWithNoPreviousSnapshotReturnsNil() async throws {
@@ -115,6 +117,15 @@ private func tenthStreet() throws -> Station {
         #expect(fetcher.requested == [FeedRouter.pathURL])
         #expect(!snap.arrivals.isEmpty)
         #expect(snap.alerts.isEmpty)
+        // C1: fetchedAt is the oldest `lastUpdated` used (CHR's ToNJ messages), so freshness measures data age.
+        #expect(snap.fetchedAt == PathFeedParser.parseTimestamp("2026-11-19T21:58:15.714771-05:00"))
+    }
+
+    @Test func pathSnapshotFetchedAtIsCappedAtNow() async throws {
+        let json = Data(#"{"results":[{"consideredStation":"CHR","destinations":[{"label":"ToNY","messages":[{"target":"33S","secondsToArrival":"60","lineColor":"FF9900","headSign":"33rd Street","lastUpdated":"2030-01-01T00:00:00.000000-05:00"}]}]}]}"#.utf8)
+        let chr = try #require(catalog.station(id: "path-CHR"))
+        let client = TransitClient(fetcher: FakeFetcher(responses: [FeedRouter.pathURL: json]), store: tempStore(), now: { capturedAt })
+        let snap = try #require(await client.refresh(chr))
         #expect(snap.fetchedAt == capturedAt)
     }
 
@@ -168,5 +179,36 @@ private func tenthStreet() throws -> Station {
         #expect(reopened.lastUsedPlaceID == place.id)
         #expect(reopened.lastKnownLocation == loc)
         #expect(place.radiusMeters == 241.4)
+    }
+
+    /// A v1 `places.json` exactly as v1 wrote it. If this stops decoding, a new SavedPlace field
+    /// needs a tolerant decoder (`decodeIfPresent ?? default`), or saved places vanish on upgrade.
+    @Test func decodesPinnedV1PlacesFile() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("SharedStoreTests-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let v1 = #"[{"id":"6F1C2A4E-8B3D-4C5E-9F60-1A2B3C4D5E6F","name":"Home","latitude":40.8075,"longitude":-73.9626,"radiusMeters":241.4,"stationID":"complex-611","direction":"S","hiddenRoutes":["7"]}]"#
+        try Data(v1.utf8).write(to: dir.appendingPathComponent("places.json"))
+
+        let places = SharedStore(directory: dir).savedPlaces
+        #expect(places == [SavedPlace(id: UUID(uuidString: "6F1C2A4E-8B3D-4C5E-9F60-1A2B3C4D5E6F")!,
+                                      name: "Home", latitude: 40.8075, longitude: -73.9626,
+                                      radiusMeters: 241.4, stationID: "complex-611", direction: .south,
+                                      hiddenRoutes: ["7"])])
+    }
+
+    /// T11: the widget's cached fix can be older than the app's; never overwrite newer with older.
+    @Test func lastKnownLocationUpdatesOnlyWhenNewer() throws {
+        let store = SharedStore(directory: FileManager.default.temporaryDirectory
+            .appendingPathComponent("SharedStoreTests-\(UUID().uuidString)"))
+        let fresh = CodableLocation(latitude: 40.8, longitude: -73.95, at: capturedAt)
+        let older = CodableLocation(latitude: 40.7, longitude: -74.0, at: capturedAt.addingTimeInterval(-60))
+        let newer = CodableLocation(latitude: 40.75, longitude: -73.99, at: capturedAt.addingTimeInterval(60))
+
+        store.updateLastKnownLocationIfNewer(fresh)
+        #expect(store.lastKnownLocation == fresh)
+        store.updateLastKnownLocationIfNewer(older)
+        #expect(store.lastKnownLocation == fresh)
+        store.updateLastKnownLocationIfNewer(newer)
+        #expect(store.lastKnownLocation == newer)
     }
 }

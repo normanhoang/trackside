@@ -15,7 +15,7 @@ struct TransitConfigIntent: WidgetConfigurationIntent {
 }
 
 /// A widget source as an App Intents entity. The ID encodes the `WidgetSource`:
-/// `auto`, `auto-subway`, `auto-path`, `place.<uuid>`, `station.<stationID>.<N, S or ->`.
+/// `auto`, `auto-subway`, `auto-path`, `auto-lirr`, `auto-mnr`, `place.<uuid>`, `station.<stationID>.<N, S or ->`.
 struct SourceEntity: AppEntity {
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "Source"
     static var defaultQuery = SourceQuery()
@@ -34,6 +34,8 @@ struct SourceEntity: AppEntity {
         auto,
         SourceEntity(id: "auto-subway", title: "Auto Subway", subtitle: "Nearest subway station"),
         SourceEntity(id: "auto-path", title: "Auto PATH", subtitle: "Nearest PATH station"),
+        SourceEntity(id: "auto-lirr", title: "Auto LIRR", subtitle: "Nearest LIRR station"),
+        SourceEntity(id: "auto-mnr", title: "Auto Metro-North", subtitle: "Nearest Metro-North station"),
     ]
 
     static func place(_ p: SavedPlace, catalog: StationCatalog) -> SourceEntity {
@@ -68,6 +70,8 @@ struct SourceEntity: AppEntity {
         switch parts.first {
         case "auto-subway": return .auto(mode: .subway)
         case "auto-path": return .auto(mode: .path)
+        case "auto-lirr": return .auto(mode: .lirr)
+        case "auto-mnr": return .auto(mode: .mnr)
         case "place":
             if parts.count == 2, let uuid = UUID(uuidString: parts[1]) { return .savedPlace(uuid) }
         case "station":

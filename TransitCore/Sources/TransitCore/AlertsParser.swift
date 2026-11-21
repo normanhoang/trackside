@@ -5,7 +5,12 @@ public enum AlertsParser {
     public static let allowedTypes: Set<String> = ["Delays", "Expect Delays", "Part Suspended", "Suspended",
                                                    "Some Delays", "Cancellations", "Delays & Cancellations"]
 
-    private struct Feed: Decodable { let entity: [Entity] }
+    private struct Feed: Decodable { let entity: [Lossy] }
+    /// One malformed entity is skipped instead of failing the whole file.
+    private struct Lossy: Decodable {
+        let entity: Entity?
+        init(from decoder: Decoder) throws { entity = try? Entity(from: decoder) }
+    }
     private struct Entity: Decodable {
         let id: String
         let alert: Alert
@@ -49,7 +54,7 @@ public enum AlertsParser {
                                        routeMap: [String: String] = [:]) throws -> [ServiceAlert] {
         let feed = try JSONDecoder().decode(Feed.self, from: data)
         let t = now.timeIntervalSince1970
-        return feed.entity.compactMap { entity in
+        return feed.entity.compactMap(\.entity).compactMap { entity in
             let alert = entity.alert
             guard let type = alert.mercury?.alertType, allowedTypes.contains(type) else { return nil }
             let active = alert.activePeriod.contains { p in

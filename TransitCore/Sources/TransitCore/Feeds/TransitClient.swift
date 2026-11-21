@@ -39,7 +39,7 @@ public struct TransitClient: Sendable {
     private let fetcher: HTTPFetching
     private let store: SharedStore
     private let now: @Sendable () -> Date
-    /// Shared by copies of this client: one railroad feed download serves every station.
+    /// Shared by copies of this client: one feed or alerts download serves every station.
     private let cache = FeedCache()
 
     public init(fetcher: HTTPFetching, store: SharedStore, now: @Sendable @escaping () -> Date = { Date() }) {
@@ -72,36 +72,39 @@ public struct TransitClient: Sendable {
         let stopIDs = Set(station.stopIDs)
         let urls = Array(FeedRouter.subwayFeeds(for: station.routes))
         let fetcher = self.fetcher
+        let cache = self.cache
 
-        let lists = try await withThrowingTaskGroup(of: [Arrival].self) { group in
+        // Alerts start alongside the arrivals and are best-effort: a failure leaves arrivals intact.
+        async let alertsData: Data? = try? cache.data(from: FeedRouter.alertsURL, fetcher: fetcher, now: fetchedAt)
+
+        let feeds = try await withThrowingTaskGroup(of: (arrivals: [Arrival], timestamp: Date?).self) { group in
             for url in urls {
                 group.addTask {
-                    let data = try await fetcher.data(from: url)
-                    return try SubwayFeedParser.arrivals(from: data, stopIDs: stopIDs, now: fetchedAt)
+                    let data = try await cache.data(from: url, fetcher: fetcher, now: fetchedAt)
+                    return try SubwayFeedParser.parse(from: data, stopIDs: stopIDs, now: fetchedAt)
                 }
             }
-            var all: [[Arrival]] = []
-            for try await list in group { all.append(list) }
+            var all: [(arrivals: [Arrival], timestamp: Date?)] = []
+            for try await feed in group { all.append(feed) }
             return all
         }
 
-        // Alerts are best-effort: a failure leaves arrivals intact.
         let routes = Set(station.routes)
         var alerts: [ServiceAlert] = []
-        if let data = try? await fetcher.data(from: FeedRouter.alertsURL),
+        if let data = await alertsData,
            let parsed = try? AlertsParser.activeUnplanned(from: data, now: fetchedAt) {
             alerts = parsed.filter { !$0.routes.isDisjoint(with: routes) }
         }
 
-        return StationSnapshot(stationID: station.id, arrivals: SubwayFeedParser.merge(lists),
-                               alerts: alerts, fetchedAt: fetchedAt)
+        return StationSnapshot(stationID: station.id, arrivals: SubwayFeedParser.merge(feeds.map(\.arrivals)),
+                               alerts: alerts, fetchedAt: dataTime(feeds.map(\.timestamp), now: fetchedAt))
     }
 
     private func railSnapshot(_ station: Station, at fetchedAt: Date) async throws -> StationSnapshot {
         guard let url = FeedRouter.railFeed(for: station.mode) else { throw NoData() }
         let data = try await cache.data(from: url, fetcher: fetcher, now: fetchedAt)
-        let arrivals = try RailFeedParser.arrivals(from: data, mode: station.mode,
-                                                   stopIDs: Set(station.stopIDs), now: fetchedAt)
+        let feed = try RailFeedParser.parse(from: data, mode: station.mode,
+                                            stopIDs: Set(station.stopIDs), now: fetchedAt)
 
         // Alerts are best-effort: a failure leaves arrivals intact.
         let routes = Set(station.routes)
@@ -112,16 +115,25 @@ public struct TransitClient: Sendable {
                                                           routeMap: RailLines.routeMap(for: station.mode)) {
             alerts = parsed.filter { !$0.routes.isDisjoint(with: routes) }
         }
-        return StationSnapshot(stationID: station.id, arrivals: arrivals, alerts: alerts, fetchedAt: fetchedAt)
+        return StationSnapshot(stationID: station.id, arrivals: feed.arrivals, alerts: alerts,
+                               fetchedAt: dataTime([feed.timestamp], now: fetchedAt))
+    }
+
+    /// How old the data is: the oldest feed header, capped at now (now when no header has a time).
+    private func dataTime(_ headers: [Date?], now: Date) -> Date {
+        headers.compactMap { $0 }.min().map { min($0, now) } ?? now
     }
 
     private func pathSnapshot(_ station: Station, at fetchedAt: Date) async throws -> StationSnapshot {
         let data = try await fetcher.data(from: FeedRouter.pathURL)
-        let byStation = try PathFeedParser.arrivals(from: data, stationCodes: Set(station.stopIDs), fetchedAt: fetchedAt)
+        let parsed = try PathFeedParser.parse(from: data, stationCodes: Set(station.stopIDs), fetchedAt: fetchedAt)
+        let byStation = parsed.arrivals
         // A station absent from the JSON is "no data", not "no trains".
         let present = station.stopIDs.filter { byStation[$0] != nil }
         guard !present.isEmpty else { throw NoData() }
         let arrivals = present.flatMap { byStation[$0] ?? [] }.sorted { $0.time < $1.time }
-        return StationSnapshot(stationID: station.id, arrivals: arrivals, alerts: [], fetchedAt: fetchedAt)
+        // Freshness measures how old the data is: the oldest `lastUpdated` used, capped at now.
+        let dataTime = present.compactMap { parsed.oldestUpdate[$0] }.min().map { min($0, fetchedAt) } ?? fetchedAt
+        return StationSnapshot(stationID: station.id, arrivals: arrivals, alerts: [], fetchedAt: dataTime)
     }
 }

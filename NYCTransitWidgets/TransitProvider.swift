@@ -43,8 +43,9 @@ struct TransitProvider: AppIntentTimelineProvider {
         let now = Date()
 
         let location = currentLocation()
-        // Our only direct store write. (SourceResolver itself also sets lastUsedPlaceID when Auto picks a place.)
-        if let location { store.lastKnownLocation = location }
+        // Our only direct store write, and only when our fix is newer than the stored one.
+        // (SourceResolver itself also sets lastUsedPlaceID when Auto picks a place.)
+        if let location { store.updateLastKnownLocationIfNewer(location) }
 
         let resolution = SourceResolver.resolve(source, location: location, store: store,
                                                 catalog: .bundled, settings: settings)
@@ -67,6 +68,7 @@ struct TransitProvider: AppIntentTimelineProvider {
         var snapshot = store.snapshot(stationID: station.id)
         if snapshot.map({ now.timeIntervalSince($0.fetchedAt) >= Self.reuseWithin }) ?? true {
             snapshot = await WidgetStore.client().refresh(station)
+            if let snapshot { await LiveActivityController.update(with: snapshot) }
         }
         guard let snapshot else {
             return Timeline(entries: [entry(now, nil)], policy: .after(now.addingTimeInterval(300)))

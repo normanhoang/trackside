@@ -38,14 +38,15 @@ targets:
     info:
       path: NYCTransit/Info.plist
       properties:
-        CFBundleDisplayName: NYC Transit
+        CFBundleDisplayName: NYC Transit Core
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
-        NSLocationWhenInUseUsageDescription: "Finds the nearest subway or PATH station to show live train times."
+        NSLocationWhenInUseUsageDescription: "Finds the nearest subway, PATH, LIRR or Metro-North station to show live train times."
         NSSupportsLiveActivities: true
+        ITSAppUsesNonExemptEncryption: false
         LSApplicationQueriesSchemes:
           - comgooglemaps
   NYCTransitWidgets:
@@ -68,10 +69,11 @@ targets:
     info:
       path: NYCTransitWidgets/Info.plist
       properties:
-        CFBundleDisplayName: NYC Transit
+        CFBundleDisplayName: NYC Transit Core
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSWidgetWantsLocation: true
-        NSLocationWhenInUseUsageDescription: "Finds the nearest subway or PATH station to show live train times."
+        ITSAppUsesNonExemptEncryption: false
+        NSLocationWhenInUseUsageDescription: "Finds the nearest subway, PATH, LIRR or Metro-North station to show live train times."
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension

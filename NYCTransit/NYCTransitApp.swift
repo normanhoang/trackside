@@ -42,7 +42,8 @@ final class AppModel {
     private(set) var places: [SavedPlace]
     private var etaCache: [String: (seconds: TimeInterval, at: Date)] = [:]
     private(set) var etas: [String: TimeInterval] = [:]
-    /// Bumped each time the app becomes active, so the showing tab reloads its board.
+    /// Bumped each time the app becomes active and every 45 s while it stays active,
+    /// so the showing tab reloads its board.
     var activations = 0
 
     init() {
@@ -158,6 +159,15 @@ struct RootView: View {
             location.refresh()
             model.activations += 1
             Task { await LiveActivityController.endFinished() }
+        }
+        .task(id: scenePhase) {
+            // While the app sits open, keep the visible stations fresh.
+            guard scenePhase == .active else { return }
+            while true {
+                try? await Task.sleep(for: .seconds(45))
+                guard !Task.isCancelled else { return }
+                model.activations += 1
+            }
         }
         .onChange(of: model.settings.tabs) { _, tabs in
             if !tabs.contains(selection), let first = tabs.first { selection = first }

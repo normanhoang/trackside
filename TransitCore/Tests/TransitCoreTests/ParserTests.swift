@@ -214,3 +214,45 @@ private func capturedAt() throws -> Date {
         #expect(routeByStop == ["601": "6", "701": "7", "B06": "F", "S31": "SI"])
     }
 }
+
+// C1: a PATH countdown is measured from its message's `lastUpdated`, not from download time.
+@Suite struct PathLastUpdatedTests {
+    @Test func parsesSixDigitFractionAndOffset() throws {
+        let d = try #require(PathFeedParser.parseTimestamp("2026-11-19T18:06:27.981959-05:00"))
+        let whole = try #require(ISO8601DateFormatter().date(from: "2026-11-19T23:06:27Z"))
+        #expect(abs(d.timeIntervalSince(whole) - 0.981959) < 1e-5)
+        #expect(PathFeedParser.parseTimestamp("2026-11-19T23:06:27Z") == whole)
+        #expect(PathFeedParser.parseTimestamp("x") == nil)
+        #expect(PathFeedParser.parseTimestamp("") == nil)
+    }
+
+    @Test func christopherStreetFirstTrainIsLastUpdatedPlusSeconds() throws {
+        let fetched = try capturedAt()
+        let list = try #require(try PathFeedParser.arrivals(from: fixture("ridepath.json"),
+                                                            stationCodes: ["CHR"], fetchedAt: fetched)["CHR"])
+        // Fixture: ToNJ JSQ "104" with lastUpdated 2026-11-19T21:58:15.714771-05:00.
+        let updated = try #require(PathFeedParser.parseTimestamp("2026-11-19T21:58:15.714771-05:00"))
+        let first = try #require(list.first)
+        #expect(first.route == "JSQ")
+        #expect(first.time == updated + 104)
+        #expect(first.time != fetched + 104)
+    }
+
+    @Test func unparseableLastUpdatedFallsBackToFetchedAt() throws {
+        let json = """
+        {"results":[{"consideredStation":"CHR","destinations":[{"label":"ToNY","messages":[
+          {"target":"33S","secondsToArrival":"60","lineColor":"FF9900","headSign":"33rd Street","lastUpdated":"garbage"},
+          {"target":"33S","secondsToArrival":"120","lineColor":"FF9900","headSign":"33rd Street"}]}]}]}
+        """
+        let fetched = Date(timeIntervalSince1970: 5_000)
+        let result = try PathFeedParser.parse(from: Data(json.utf8), stationCodes: ["CHR"], fetchedAt: fetched)
+        #expect(result.arrivals["CHR"]?.map(\.time) == [fetched + 60, fetched + 120])
+        #expect(result.oldestUpdate["CHR"] == nil)
+    }
+
+    @Test func oldestUpdatePerStation() throws {
+        let result = try PathFeedParser.parse(from: fixture("ridepath.json"), stationCodes: ["CHR"],
+                                              fetchedAt: try capturedAt())
+        #expect(result.oldestUpdate["CHR"] == PathFeedParser.parseTimestamp("2026-11-19T21:58:15.714771-05:00"))
+    }
+}
