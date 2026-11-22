@@ -70,4 +70,5 @@ xcrun devicectl device install app --device <UDID> <built>.app   # retry once if
   - A failed alerts fetch saves `alerts: []`.
   - `SharedStore` locking is per process, so the app and the widget can both
     write and lose an update. Keep widget-side writes to `lastKnownLocation`
-    only.
+    and `widget-log.json` (`appendWidgetLog`) only. The app only reads that
+    log.
