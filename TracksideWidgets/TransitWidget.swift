@@ -69,6 +69,7 @@ struct RowView: View {
                     RailTimeView(row: row, entry: entry).layoutPriority(1)
                 } else {
                     TimesView(times: Array(row.times.prefix(maxTimes)), entry: entry)
+                        .layoutPriority(entry.freshness == .clockOnly ? 1 : 0)   // never cut a clock time
                 }
             }
         }
@@ -76,30 +77,34 @@ struct RowView: View {
     }
 }
 
-/// First time bold, the rest after " · ". Estimated: ≈ and half opacity. Expired: every time is "--".
+/// First time bold, the rest after " · ". Estimated: ≈ and half opacity. Clock only: the same, as
+/// "8:51" instead of minutes. Expired: every time is "--".
 struct TimesView: View {
     let times: [Date]
     let entry: TransitEntry
 
     var body: some View {
         let texts = times.map { time -> String in
-            entry.freshness == .expired ? "--"
-                : USFormat.trainTime(time, now: entry.date, format: entry.settings.timeFormat)
+            switch entry.freshness {
+            case .expired: "--"
+            case .clockOnly: USFormat.shortClock(time)
+            case .live, .estimated: USFormat.trainTime(time, now: entry.date, format: entry.settings.timeFormat)
+            }
         }
         HStack(spacing: 0) {
             if let first = texts.first {
-                Text((entry.freshness == .estimated ? "≈" : "") + first).fontWeight(.bold)
+                Text((entry.freshness.isApproximate ? "≈" : "") + first).fontWeight(.bold)
             }
             if texts.count > 1 {
                 Text(" · " + texts.dropFirst().joined(separator: " · ")).opacity(0.65)
             }
         }
         .monospacedDigit()
-        .opacity(entry.freshness == .estimated ? 0.5 : 1)
+        .opacity(entry.freshness.isApproximate ? 0.5 : 1)
     }
 }
 
-/// Railroad row time: "8:51 PM · Trk 4" (or no track), ignoring Time format. Estimated: ≈ and
+/// Railroad row time: "8:51 PM · Trk 4" (or no track), ignoring Time format. Estimated or clock only: ≈ and
 /// half opacity. Expired: "--".
 struct RailTimeView: View {
     let row: BoardRow
@@ -108,10 +113,10 @@ struct RailTimeView: View {
     var body: some View {
         if let time = row.times.first {
             Text(entry.freshness == .expired ? "--"
-                 : (entry.freshness == .estimated ? "≈" : "") + USFormat.railTime(time, track: row.tracks.first ?? nil))
+                 : (entry.freshness.isApproximate ? "≈" : "") + USFormat.railTime(time, track: row.tracks.first ?? nil))
                 .fontWeight(.bold)
                 .monospacedDigit()
-                .opacity(entry.freshness == .estimated ? 0.5 : 1)
+                .opacity(entry.freshness.isApproximate ? 0.5 : 1)
         }
     }
 }
@@ -128,6 +133,7 @@ struct HeaderView: View {
             Spacer(minLength: 4)
             if showUpdated, let updated = entry.updatedText {
                 Text(updated).font(.caption2).opacity(0.7).lineLimit(1)
+                    .layoutPriority(1)   // a long title truncates before the age does
             }
             RefreshButton(entry: entry)
         }

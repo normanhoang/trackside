@@ -10,7 +10,7 @@ enum WidgetStore {
     static func client() -> TransitClient {
         #if DEBUG
         // Verify hook: an App Group file named `debug-offline` makes every fetch fail,
-        // so the 2/10-minute freshness states can be checked without a reload hiding them.
+        // so the 2/10/30-minute freshness states can be checked without a reload hiding them.
         if let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedStore.appGroupID),
            FileManager.default.fileExists(atPath: dir.appendingPathComponent("debug-offline").path) {
             return TransitClient(fetcher: OfflineFetcher(), store: shared)
@@ -65,7 +65,7 @@ struct TransitProvider: AppIntentTimelineProvider {
                                                 catalog: .bundled, settings: settings)
         func entry(_ date: Date, _ snapshot: StationSnapshot?) -> TransitEntry {
             TransitEntry(date: date, resolution: resolution, snapshot: snapshot,
-                         freshness: snapshot.map { FreshnessPolicy.state(fetchedAt: $0.fetchedAt, now: date) } ?? .expired,
+                         freshness: snapshot.map { FreshnessPolicy.widgetState(fetchedAt: $0.fetchedAt, now: date) } ?? .expired,
                          settings: settings, source: source)
         }
 
@@ -94,7 +94,8 @@ struct TransitProvider: AppIntentTimelineProvider {
             return Timeline(entries: [entry(now, nil)], policy: .after(now.addingTimeInterval(300)))
         }
 
-        // One entry per minute for 10 minutes after the fetch; a stale snapshot starts at now.
+        // One entry per minute for 30 minutes after the fetch; a stale snapshot starts at now.
+        // Still ask for a reload at 10 minutes: the older times are only a fallback.
         let dates = [now] + FreshnessPolicy.timelineDates(fetchedAt: snapshot.fetchedAt).filter { $0 > now }
         let reload = max(snapshot.fetchedAt.addingTimeInterval(FreshnessPolicy.expiredAfter),
                          now.addingTimeInterval(300))   // don't spin when the stored snapshot is already old

@@ -17,7 +17,7 @@ struct MediumView: View {
                 if let rows = entry.rows(size: .medium) {
                     ForEach(rows.prefix(entry.isVacation ? 3 : 4), id: \.self) { row in
                         RowView(row: row, entry: entry,
-                                maxTimes: entry.settings.timeFormat == .clock ? 2 : 3)
+                                maxTimes: entry.settings.timeFormat == .clock || entry.freshness == .clockOnly ? 2 : 3)
                     }
                     .font(.subheadline)
                 } else {

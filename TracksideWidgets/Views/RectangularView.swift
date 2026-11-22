@@ -12,11 +12,17 @@ struct RectangularView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             VStack(alignment: .leading, spacing: 1) {
-                Text(heading).font(.caption2.weight(.semibold)).lineLimit(1)
+                HStack(spacing: 0) {
+                    Text(heading)
+                    // A long station name truncates before the age does.
+                    if let updated = entry.updatedText { Text(" · " + updated).layoutPriority(1) }
+                }
+                .font(.caption2.weight(.semibold))
+                .lineLimit(1)
                 if let rows = entry.rows(size: .rectangular) {
                     ForEach(rows.prefix(entry.isVacation ? 1 : 2), id: \.self) { row in
                         RowView(row: row, entry: entry, badgeSize: 14,
-                                maxTimes: entry.settings.timeFormat == .clock ? 1 : 2)
+                                maxTimes: entry.settings.timeFormat == .clock || entry.freshness == .clockOnly ? 1 : 2)
                     }
                     .font(.caption)
                 } else {
@@ -29,7 +35,6 @@ struct RectangularView: View {
 
     private var heading: String {
         if entry.isVacation { return "No transit nearby" }
-        let title = [entry.placeIcon, entry.title].compactMap { $0 }.joined(separator: " ")
-        return [title, entry.updatedText].compactMap { $0 }.joined(separator: " · ")
+        return [entry.placeIcon, entry.title].compactMap { $0 }.joined(separator: " ")
     }
 }

@@ -126,7 +126,7 @@ Jamaica                         as of 8:42 PM ↻
   Metro-North: to the city when the trip's last stop is Grand Central. Station
   `northLabel`/`southLabel` = "To the city" / "From the city".
 - **Freshness, "as of", ↻, alerts ⚠︎:** unchanged rules (2 min dimmed, 10 min
-  `--`).
+  `--`; R21 later moved the widgets' `--` to 30 min).
 
 ### Widgets and Live Activity
 

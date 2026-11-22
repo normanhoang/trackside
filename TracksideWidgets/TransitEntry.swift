@@ -36,12 +36,18 @@ struct TransitEntry: TimelineEntry {
     }
 
     /// Rows recomputed at this entry's own date, so passed trains drop off.
+    /// Nil (shown as "--") when there is no data, or old data has run out of trains.
     func rows(size: WidgetSize) -> [BoardRow]? {
         guard let board, let snapshot else { return nil }
-        return BoardBuilder.rows(snapshot: snapshot, station: board.station, direction: board.direction,
-                                 allowedRoutes: board.allowedRoutes, size: size, now: date,
-                                 label: settings.trainLabel)
+        let rows = BoardBuilder.rows(snapshot: snapshot, station: board.station, direction: board.direction,
+                                     allowedRoutes: board.allowedRoutes, size: size, now: date,
+                                     label: settings.trainLabel)
+        if !freshness.canClaimNoTrains, rows.allSatisfy({ $0.times.isEmpty }) { return nil }
+        return rows
     }
+
+    /// Over 10 minutes old: the widget says when the data is from.
+    var isOld: Bool { freshness == .clockOnly || freshness == .expired }
 
     /// Where the widget's station comes from: "➤" Auto (even when Auto picked a saved place),
     /// "♥" a chosen saved place, "📌" a chosen station; none when icons are hidden.
@@ -61,6 +67,8 @@ struct TransitEntry: TimelineEntry {
 
     var updatedText: String? {
         guard let snapshot else { return nil }
+        // Absolute when old: the last entry stays up until iOS reloads, so "30m ago" would freeze.
+        if isOld { return "as of \(USFormat.clock(snapshot.fetchedAt))" }
         let text = USFormat.updated(fetchedAt: snapshot.fetchedAt, now: date, format: settings.updatedFormat)
         return settings.updatedFormat == .exact ? "as of \(text)" : text
     }

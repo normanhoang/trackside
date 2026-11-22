@@ -64,13 +64,13 @@ arrives.
 | 3 | v1 modes: Subway + PATH. |
 | 4 | Personal app first, built clean enough to ship to the App Store later. |
 | 5 | Live Activity starts manually ("Track this"). No background location. |
-| 6 | Between fetches the widget counts down from the last fetch for up to **10 min**, then shows `--`. The "as of 8:42 AM" timestamp is always visible. |
+| 6 | Between fetches the widget counts down from the last fetch for up to **10 min**, then shows dimmed clock times (`≈8:51`) until **30 min**, then `--` (R21, 2026-11-22; was `--` at 10 min). The "as of 8:42 AM" timestamp is always visible. |
 | 7 | Direction: saved places show only their pinned direction (up to 4 lines). GPS-picked stations show both directions. |
 | 8 | **Each widget is set up on its own** (long-press → Edit Widget): **Auto** (saved place if near one, else GPS nearest), **a specific saved place**, or **a specific station + direction**. Default is Auto. |
 | 9 | **A saved place pins one station + one direction**, with routes you can uncheck (e.g. Times Sq downtown, keep 1/2/3, hide N/Q/R/W/S/7). Every route at the station is checked by default. |
 
 ### Builder-check calls (Claude's, not Norman's)
-- **Live Activity freshness:** same 10-minute rule. Set the ActivityKit
+- **Live Activity freshness:** 10-minute rule (not extended by R21). Set the ActivityKit
   `staleDate` to fetch time + 10 min. When `context.isStale` is true, the
   card shows `--` with the "as of" time. It refreshes whenever the app gets
   foreground or background time. It ends on its own when the tracked train's
@@ -125,11 +125,13 @@ Rules (Claude's calls — flag any you object to):
 
 ### Widget freshness (decision 6)
 - Each fetch stores absolute arrival timestamps, not "minutes away".
-- The widget timeline makes one entry per minute for 10 minutes after the
+- The widget timeline makes one entry per minute for 30 minutes after the
   fetch, and each entry recomputes the minutes from those timestamps. Trains
-  whose time has passed drop off.
+  whose time has passed drop off. It still asks for a reload at 10 minutes.
 - When the last fetch is more than 2 minutes old, the times get a subdued
-  "estimated" look. After 10 minutes they become `--`.
+  "estimated" look. From 10 minutes they become dimmed clock times with
+  "as of", and from 30 minutes `--` (R21). Data over 10 minutes old never
+  says "No trains". The app and the Live Activity still show `--` at 10.
 - iOS 17+ interactive ↻ button (App Intent) refetches right away, including
   the GPS lookup.
 - iOS limits background widget reloads (roughly every 15 minutes, not
