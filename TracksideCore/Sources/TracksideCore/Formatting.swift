@@ -37,6 +37,11 @@ public enum USFormat {
         return "\(clock(time)) · Trk \(track)"
     }
 
+    /// A short duration: "1.2 s".
+    public static func seconds(_ value: TimeInterval) -> String {
+        String(format: "%.1f s", value)
+    }
+
     /// Whole minutes until `until`, floored, never negative.
     public static func minutes(until: Date, now: Date) -> Int {
         max(0, Int((until.timeIntervalSince(now) / 60).rounded(.down)))

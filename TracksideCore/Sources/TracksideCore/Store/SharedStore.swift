@@ -15,7 +15,7 @@ public struct StationSnapshot: Codable, Sendable {
 }
 
 /// JSON-file store shared by the app and widgets: one file per station snapshot,
-/// plus `places.json` and `state.json`. Writes are atomic.
+/// plus `places.json`, `state.json` and `widget-log.json`. Writes are atomic.
 public final class SharedStore: @unchecked Sendable {
     public static let appGroupID = "group.com.normanhoang.trackside"
 
@@ -23,6 +23,8 @@ public final class SharedStore: @unchecked Sendable {
         var lastUsedPlaceID: UUID?
         var lastKnownLocation: CodableLocation?
     }
+
+    private static let widgetLogLimit = 50
 
     private let directory: URL
     private let lock = NSLock()
@@ -82,6 +84,18 @@ public final class SharedStore: @unchecked Sendable {
         }
     }
 
+    /// Oldest first. A corrupt file reads as empty.
+    public var widgetLog: [WidgetLogEntry] {
+        lock.withLock { readWidgetLog() }
+    }
+
+    public func appendWidgetLog(_ entry: WidgetLogEntry) {
+        lock.withLock {
+            let log = (readWidgetLog() + [entry]).suffix(Self.widgetLogLimit)
+            write(Array(log), to: file("widget-log.json"))
+        }
+    }
+
     // MARK: - Private (call with lock held)
 
     private func file(_ name: String) -> URL { directory.appendingPathComponent(name) }
@@ -93,6 +107,10 @@ public final class SharedStore: @unchecked Sendable {
     }
 
     private func readState() -> State { read(State.self, from: file("state.json")) ?? State() }
+
+    private func readWidgetLog() -> [WidgetLogEntry] {
+        read([WidgetLogEntry].self, from: file("widget-log.json")) ?? []
+    }
 
     private func read<T: Decodable>(_ type: T.Type, from url: URL) -> T? {
         guard let data = try? Data(contentsOf: url) else { return nil }

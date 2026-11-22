@@ -17,6 +17,11 @@ import Testing
         #expect(USFormat.distance(meters: 644) == "0.4 mi")
     }
 
+    @Test func secondsHaveOneDecimal() {
+        #expect(USFormat.seconds(1.24) == "1.2 s")
+        #expect(USFormat.seconds(8) == "8.0 s")
+    }
+
     @Test func clockIsNewYorkTwelveHour() {
         // 2026-11-19T13:42:00Z is 8:42 AM EST
         let date = Date(timeIntervalSince1970: 1_795_095_720)

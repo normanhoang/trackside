@@ -95,6 +95,25 @@ private func tenthStreet() throws -> Station {
         #expect(await client.refresh(try tenthStreet()) == nil)
     }
 
+    /// fetchedAt is the feed's own time, so it can't tell a fetch from a failure that kept the old snapshot.
+    @Test func outcomeTellsUnchangedFeedFromFailedFetch() async throws {
+        let store = tempStore()
+        let station = try tenthStreet()
+        let later = capturedAt.addingTimeInterval(60)
+        let first = TransitClient(fetcher: FakeFetcher(responses: try allFixtures()), store: store, now: { capturedAt })
+        _ = await first.refresh(station)
+
+        let good = TransitClient(fetcher: FakeFetcher(responses: try allFixtures()), store: store, now: { later })
+        let fetched = await good.refreshOutcome(station)
+        #expect(fetched.fetched)
+        #expect(fetched.snapshot?.fetchedAt == gtfsHeaderAt)
+
+        let bad = TransitClient(fetcher: FakeFetcher(responses: [:], failAll: true), store: store, now: { later })
+        let failed = await bad.refreshOutcome(station)
+        #expect(!failed.fetched)
+        #expect(failed.snapshot?.fetchedAt == gtfsHeaderAt)
+    }
+
     @Test func garbageArrivalFeedKeepsPreviousSnapshot() async throws {
         let store = tempStore()
         let station = try tenthStreet()

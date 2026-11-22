@@ -30,6 +30,8 @@ final class AppModel {
     let store: SharedStore
     let catalog = StationCatalog.bundled
     private let client: TransitClient
+    private static let widgetReloadInterval: TimeInterval = 60
+    @ObservationIgnored private var lastWidgetReload = Date.distantPast
 
     var snapshots: [String: StationSnapshot] = [:]
     var settings: AppSettings {
@@ -87,15 +89,27 @@ final class AppModel {
     func refresh(_ stations: [Station]) async {
         let unique = Dictionary(stations.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }).values
         let client = self.client
-        await withTaskGroup(of: StationSnapshot?.self) { group in
-            for station in unique { group.addTask { await client.refresh(station) } }
-            for await snap in group {
+        var savedFresh = false
+        await withTaskGroup(of: (snapshot: StationSnapshot?, fetched: Bool).self) { group in
+            for station in unique { group.addTask { await client.refreshOutcome(station) } }
+            for await (snap, fetched) in group {
+                savedFresh = savedFresh || fetched
                 if let snap {
                     await MainActor.run { self.snapshots[snap.stationID] = snap }
                     await LiveActivityController.update(with: snap)
                 }
             }
         }
+        // Only after a save: Nearby refreshes nothing until it has a fix, and that mustn't use up the 60 s.
+        if savedFresh { await MainActor.run { reloadWidgets() } }
+    }
+
+    /// At most once per 60 s, so the 45 s loop doesn't spam WidgetKit.
+    private func reloadWidgets() {
+        let now = Date()
+        guard now.timeIntervalSince(lastWidgetReload) >= Self.widgetReloadInterval else { return }
+        lastWidgetReload = now
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     // MARK: Walking ETA (MapKit, cached per station for 5 min)

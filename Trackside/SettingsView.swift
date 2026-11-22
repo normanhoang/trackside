@@ -133,6 +133,9 @@ struct SettingsView: View {
                     NavigationLink("Saved places order") { PinOrderView() }
                     NavigationLink("Manage tabs") { ManageTabsView() }
                 }
+                Section("About") {
+                    NavigationLink("Widget activity") { WidgetActivityView() }
+                }
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)

@@ -51,6 +51,11 @@ public struct TransitClient: Sendable {
     /// Fetches fresh arrivals (and alerts for subway and railroads) and saves a snapshot.
     /// On any arrival failure, or PATH "no data", returns the stored snapshot untouched.
     public func refresh(_ station: Station) async -> StationSnapshot? {
+        await refreshOutcome(station).snapshot
+    }
+
+    /// `refresh`, plus whether the fetch worked: `fetched` is false when `snapshot` is the stored one.
+    public func refreshOutcome(_ station: Station) async -> (snapshot: StationSnapshot?, fetched: Bool) {
         let fetchedAt = now()
         do {
             let snapshot: StationSnapshot
@@ -60,9 +65,9 @@ public struct TransitClient: Sendable {
             case .lirr, .mnr: snapshot = try await railSnapshot(station, at: fetchedAt)
             }
             store.save(snapshot)
-            return snapshot
+            return (snapshot, true)
         } catch {
-            return store.snapshot(stationID: station.id)
+            return (store.snapshot(stationID: station.id), false)
         }
     }
 

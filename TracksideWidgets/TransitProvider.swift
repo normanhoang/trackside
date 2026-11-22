@@ -32,11 +32,25 @@ struct TransitProvider: AppIntentTimelineProvider {
 
     func placeholder(in context: Context) -> TransitEntry { .placeholder }
 
+    // Previews go through `load` so that only real timeline reloads are logged.
     func snapshot(for configuration: TransitConfigIntent, in context: Context) async -> TransitEntry {
-        await timeline(for: configuration, in: context).entries.first ?? .placeholder
+        await load(configuration).entries.first ?? .placeholder
     }
 
     func timeline(for configuration: TransitConfigIntent, in context: Context) async -> Timeline<TransitEntry> {
+        let at = Date()
+        return await load(configuration) { station, path, snapshot, fetchSeconds in
+            WidgetStore.shared.appendWidgetLog(WidgetLogEntry(
+                at: at, family: context.family.logName, station: station?.name, path: path,
+                snapshotAge: snapshot.map { Date().timeIntervalSince($0.fetchedAt) },
+                fetchSeconds: fetchSeconds))
+        }
+    }
+
+    private func load(
+        _ configuration: TransitConfigIntent,
+        log: (Station?, WidgetLogEntry.Path, StationSnapshot?, Double?) -> Void = { _, _, _, _ in }
+    ) async -> Timeline<TransitEntry> {
         let store = WidgetStore.shared
         let settings = store.settings
         let source = (configuration.source ?? .auto).widgetSource
@@ -62,13 +76,19 @@ struct TransitProvider: AppIntentTimelineProvider {
         case .needsSetup, .systemOff: station = nil
         }
         guard let station else {
+            log(nil, .noStation, nil, nil)
             return Timeline(entries: [entry(now, nil)], policy: .after(now.addingTimeInterval(900)))
         }
 
         var snapshot = store.snapshot(stationID: station.id)
         if snapshot.map({ now.timeIntervalSince($0.fetchedAt) >= Self.reuseWithin }) ?? true {
-            snapshot = await WidgetStore.client().refresh(station)
+            let started = Date()
+            let outcome = await WidgetStore.client().refreshOutcome(station)
+            snapshot = outcome.snapshot
+            log(station, outcome.fetched ? .fetched : .fetchFailed, snapshot, Date().timeIntervalSince(started))
             if let snapshot { await LiveActivityController.update(with: snapshot) }
+        } else {
+            log(station, .reused, snapshot, nil)
         }
         guard let snapshot else {
             return Timeline(entries: [entry(now, nil)], policy: .after(now.addingTimeInterval(300)))
@@ -87,5 +107,17 @@ struct TransitProvider: AppIntentTimelineProvider {
         guard manager.isAuthorizedForWidgetUpdates, let loc = manager.location else { return nil }
         return CodableLocation(latitude: loc.coordinate.latitude, longitude: loc.coordinate.longitude,
                                at: loc.timestamp)
+    }
+}
+
+private extension WidgetFamily {
+    var logName: String {
+        switch self {
+        case .systemSmall: "small"
+        case .systemMedium: "medium"
+        case .accessoryRectangular: "rectangular"
+        case .accessoryCircular: "circular"
+        default: String(describing: self)
+        }
     }
 }
