@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Generate TransitCore/Sources/TransitCore/Resources/subway_stations.json from the MTA stations CSV.
+"""Generate TracksideCore/Sources/TracksideCore/Resources/subway_stations.json from the MTA stations CSV.
 
 Usage: build_stations.py [--csv PATH] [--out PATH]
 Without --csv the CSV is downloaded from data.ny.gov.
@@ -12,7 +12,7 @@ import urllib.request
 from collections import Counter
 
 URL = "https://data.ny.gov/api/views/39hk-dx4f/rows.csv?accessType=DOWNLOAD"
-DEFAULT_OUT = "TransitCore/Sources/TransitCore/Resources/subway_stations.json"
+DEFAULT_OUT = "TracksideCore/Sources/TracksideCore/Resources/subway_stations.json"
 
 
 def map_route(route, line):

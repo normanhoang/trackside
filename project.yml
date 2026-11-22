@@ -1,4 +1,4 @@
-name: NYCTransit
+name: Trackside
 options:
   bundleIdPrefix: com.normanhoang
   deploymentTarget:
@@ -12,31 +12,31 @@ settings:
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
 packages:
-  TransitCore:
-    path: TransitCore
+  TracksideCore:
+    path: TracksideCore
 targets:
-  NYCTransit:
+  Trackside:
     type: application
     platform: iOS
     sources:
-      - NYCTransit
+      - Trackside
       - Shared
     dependencies:
-      - package: TransitCore
-      - target: NYCTransitWidgets
+      - package: TracksideCore
+      - target: TracksideWidgets
         embed: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.normanhoang.nyctransit
+        PRODUCT_BUNDLE_IDENTIFIER: com.normanhoang.trackside
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     entitlements:
-      path: NYCTransit/NYCTransit.entitlements
+      path: Trackside/Trackside.entitlements
       properties:
         com.apple.security.application-groups:
-          - group.com.normanhoang.nyctransit
+          - group.com.normanhoang.trackside
     info:
-      path: NYCTransit/Info.plist
+      path: Trackside/Info.plist
       properties:
         CFBundleDisplayName: Trackside
         CFBundleShortVersionString: $(MARKETING_VERSION)
@@ -49,25 +49,25 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         LSApplicationQueriesSchemes:
           - comgooglemaps
-  NYCTransitWidgets:
+  TracksideWidgets:
     type: app-extension
     platform: iOS
     sources:
-      - NYCTransitWidgets
+      - TracksideWidgets
       - Shared
     dependencies:
-      - package: TransitCore
+      - package: TracksideCore
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.normanhoang.nyctransit.widgets
+        PRODUCT_BUNDLE_IDENTIFIER: com.normanhoang.trackside.widgets
         TARGETED_DEVICE_FAMILY: "1"
     entitlements:
-      path: NYCTransitWidgets/NYCTransitWidgets.entitlements
+      path: TracksideWidgets/TracksideWidgets.entitlements
       properties:
         com.apple.security.application-groups:
-          - group.com.normanhoang.nyctransit
+          - group.com.normanhoang.trackside
     info:
-      path: NYCTransitWidgets/Info.plist
+      path: TracksideWidgets/Info.plist
       properties:
         CFBundleDisplayName: Trackside
         CFBundleShortVersionString: $(MARKETING_VERSION)

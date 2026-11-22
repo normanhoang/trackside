@@ -18,38 +18,38 @@ MTA and PATH feeds directly, and no API key is needed.
 
 ## Layout
 
-- `TransitCore/` is a local Swift package with all the logic: feeds, station
+- `TracksideCore/` is a local Swift package with all the logic: feeds, station
   catalog, board rows, freshness, saved places, settings and US formatting.
   **Done and reviewed (Tasks 1–8b, 102 tests).** Do not change its behavior
   without a failing test first. Read its public API before writing UI code:
-  `grep -rn "public " TransitCore/Sources --include=*.swift --exclude=gtfs-realtime.pb.swift`
+  `grep -rn "public " TracksideCore/Sources --include=*.swift --exclude=gtfs-realtime.pb.swift`
 - `project.yml` (XcodeGen) generates the Xcode project. Never hand-edit
   `.xcodeproj`, and keep it gitignored.
-- `NYCTransit/` holds the app target, `NYCTransitWidgets/` the widget extension
+- `Trackside/` holds the app target, `TracksideWidgets/` the widget extension
   (widgets plus Live Activity), and `Shared/` the files compiled into both.
 - `scripts/build_stations.py` regenerates the subway station JSON from MTA data.
 
 ## Commands
 
 ```bash
-cd TransitCore && swift test                       # core tests (also run on the Pi)
+cd TracksideCore && swift test                       # core tests (also run on the Pi)
 xcodegen generate                                  # after adding/removing files
-xcodebuild -scheme NYCTransit -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' build
-xcodebuild -scheme NYCTransit -destination 'platform=iOS,id=<UDID>' -allowProvisioningUpdates DEVELOPMENT_TEAM=DZRPJF9JB6 CODE_SIGN_STYLE=Automatic build
+xcodebuild -scheme Trackside -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' build
+xcodebuild -scheme Trackside -destination 'platform=iOS,id=<UDID>' -allowProvisioningUpdates DEVELOPMENT_TEAM=DZRPJF9JB6 CODE_SIGN_STYLE=Automatic build
 xcrun devicectl list devices                       # find the iPhone UDID
 xcrun devicectl device install app --device <UDID> <built>.app   # retry once if "connection interrupted"
 ```
 
 ## Rules
 
-- iOS 26 target, iPhone only, bundle `com.normanhoang.nyctransit`, widgets
-  `com.normanhoang.nyctransit.widgets`, App Group
-  `group.com.normanhoang.nyctransit`, team `DZRPJF9JB6`. These match Norman's
+- iOS 26 target, iPhone only, bundle `com.normanhoang.trackside`, widgets
+  `com.normanhoang.trackside.widgets`, App Group
+  `group.com.normanhoang.trackside`, team `DZRPJF9JB6`. These match Norman's
   other app at `nyc_gay_bars_phone_app_xcode`, so copy its `project.yml`
   patterns.
 - Location permission is When In Use plus `NSWidgetWantsLocation` only. Never
   ask for Always, and never add a background location mode.
-- US units: ft/mi and a 12-hour clock. Use `USFormat` from TransitCore and
+- US units: ft/mi and a 12-hour clock. Use `USFormat` from TracksideCore and
   never format distances or times by hand.
 - One task per session. Finish it, verify it in the Simulator as the task's
   "Mac verify" step says, save the last 15 lines of each verify command

@@ -38,26 +38,26 @@ mode** ("far from transit") is measured against the same Auto set.
 
 ## Layout
 
-- `TransitCore/` — local Swift package with all the logic: feeds, station
+- `TracksideCore/` — local Swift package with all the logic: feeds, station
   catalogs, board rows, freshness, saved places, settings, US formatting.
   Runs anywhere Swift runs, including the Pi.
-- `NYCTransit/` — the app target.
-- `NYCTransitWidgets/` — widget extension (widgets plus Live Activity).
+- `Trackside/` — the app target.
+- `TracksideWidgets/` — widget extension (widgets plus Live Activity).
 - `Shared/` — files compiled into both targets.
 - `project.yml` — XcodeGen spec. The `.xcodeproj` is generated and gitignored;
   never hand-edit it.
 - `scripts/` — station JSON generators and their tests.
 
-IDs: bundle `com.normanhoang.nyctransit`, widgets
-`com.normanhoang.nyctransit.widgets`, App Group
-`group.com.normanhoang.nyctransit`, team `DZRPJF9JB6`, iOS 26, iPhone only.
+IDs: bundle `com.normanhoang.trackside`, widgets
+`com.normanhoang.trackside.widgets`, App Group
+`group.com.normanhoang.trackside`, team `DZRPJF9JB6`, iOS 26, iPhone only.
 
 ## Commands
 
 ### Pi (or any machine with Swift)
 
 ```bash
-cd TransitCore && swift test          # core tests
+cd TracksideCore && swift test          # core tests
 python3 -m unittest scripts/test_build_stations.py
 ```
 
@@ -66,21 +66,21 @@ python3 -m unittest scripts/test_build_stations.py
 ```bash
 brew install xcodegen                 # once
 xcodegen generate                     # after adding/removing files
-xcodebuild -scheme NYCTransit \
+xcodebuild -scheme Trackside \
   -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' build
 ```
 
 Device install (find the UDID with `xcrun devicectl list devices`):
 
 ```bash
-xcodebuild -scheme NYCTransit -destination 'platform=iOS,id=<DEVICE_UDID>' \
+xcodebuild -scheme Trackside -destination 'platform=iOS,id=<DEVICE_UDID>' \
   -allowProvisioningUpdates DEVELOPMENT_TEAM=DZRPJF9JB6 CODE_SIGN_STYLE=Automatic build
 xcrun devicectl device install app --device <DEVICE_UDID> <built>.app   # retry once; first attempt often fails "connection interrupted"
-xcrun devicectl device process launch --device <DEVICE_UDID> com.normanhoang.nyctransit   # fails if phone is locked
+xcrun devicectl device process launch --device <DEVICE_UDID> com.normanhoang.trackside   # fails if phone is locked
 ```
 
 `<built>.app` is under
-`~/Library/Developer/Xcode/DerivedData/NYCTransit-*/Build/Products/Debug-iphoneos/NYCTransit.app`.
+`~/Library/Developer/Xcode/DerivedData/Trackside-*/Build/Products/Debug-iphoneos/Trackside.app`.
 
 Run the Simulator in the background (`xcrun simctl boot`, `install`,
 `launch`, `location set`, `io <UDID> screenshot`) rather than opening its
@@ -89,12 +89,12 @@ window.
 ## Refreshing fixtures
 
 The core tests read captured feeds from
-`TransitCore/Tests/TransitCoreTests/Fixtures/`. `CAPTURED.txt` records when
+`TracksideCore/Tests/TracksideCoreTests/Fixtures/`. `CAPTURED.txt` records when
 each file was fetched. To refresh one, download it from the URL the app uses
 (see `FeedRouter.swift`), for example:
 
 ```bash
-cd TransitCore/Tests/TransitCoreTests/Fixtures
+cd TracksideCore/Tests/TracksideCoreTests/Fixtures
 B=https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds
 curl -sf "$B/nyct%2Fgtfs"              -o nyct_gtfs.pb
 curl -sf "$B/nyct%2Fgtfs-ace"          -o nyct_gtfs_ace.pb
@@ -119,7 +119,7 @@ python3 scripts/build_rail_stations.py  # LIRR + Metro-North, from MTA static GT
 ```
 
 Both download their source when no local file is given and write JSON into
-`TransitCore/Sources/TransitCore/Resources/`. PATH stations
+`TracksideCore/Sources/TracksideCore/Resources/`. PATH stations
 (`path_stations.json`) are maintained by hand. Run `swift test` afterwards.
 
 ## To check on the phone

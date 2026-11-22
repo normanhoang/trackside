@@ -26,7 +26,7 @@ taps ↻.
    call `WidgetCenter.shared.reloadAllTimelines()`, at most once every 60 s
    so the 45 s loop doesn't spam it.
 2. **Widget diagnostics log.** Add `SharedStore.appendWidgetLog(_:)` and
-   `widgetLog` in TransitCore, writing `widget-log.json` in the App Group.
+   `widgetLog` in TracksideCore, writing `widget-log.json` in the App Group.
    Keep the last 50 entries, each
    `{ at: Date, family: String, station: String?, path: "reused" | "fetched" | "fetchFailed" | "noStation", snapshotAge: seconds, fetchSeconds: Double? }`.
    Write a failing test first: round trip, cap at 50, a corrupt file reads as

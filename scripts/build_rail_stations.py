@@ -4,7 +4,7 @@
 Usage: build_rail_stations.py [--lirr-zip PATH] [--mnr-zip PATH] [--out-dir DIR]
 Without a zip path the feed is downloaded from rrgtfsfeeds.s3.amazonaws.com.
 One station per stop that at least one trip serves. Route codes must match
-RailLines.swift in TransitCore.
+RailLines.swift in TracksideCore.
 """
 import argparse
 import csv
@@ -13,7 +13,7 @@ import json
 import urllib.request
 import zipfile
 
-DEFAULT_OUT_DIR = "TransitCore/Sources/TransitCore/Resources"
+DEFAULT_OUT_DIR = "TracksideCore/Sources/TracksideCore/Resources"
 
 RAILROADS = {
     "lirr": {

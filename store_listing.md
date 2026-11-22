@@ -5,7 +5,7 @@ in the order to do it. Character counts are checked against Apple's limits.
 
 **Status:** the build side is done. `project.yml` sets the display name,
 `ITSAppUsesNonExemptEncryption = false`, a privacy manifest
-(`NYCTransit/PrivacyInfo.xcprivacy`) and a location string that names all four
+(`Trackside/PrivacyInfo.xcprivacy`) and a location string that names all four
 systems. A Release archive exports a signed App Store IPA (Apple Distribution,
 `get-task-allow = false`). What's left is the account side (App Store Connect,
 hosting, screenshots) plus the MTA licensing question in step 0.
@@ -46,14 +46,14 @@ draw a takedown request later. Settle them before you pay for review time.
 1. **Apple Developer Program:** team `DZRPJF9JB6` is already enrolled (the
    NYC Gay Bars app ships under it).
 2. **App ID:** Xcode's automatic signing already registered
-   `com.normanhoang.nyctransit`, `com.normanhoang.nyctransit.widgets` and the
-   App Group `group.com.normanhoang.nyctransit` during the export.
+   `com.normanhoang.trackside`, `com.normanhoang.trackside.widgets` and the
+   App Group `group.com.normanhoang.trackside` during the export.
 3. **Create the app record:** App Store Connect → Apps → **+** → New App.
    - Platform: iOS
    - Name: **Trackside** (Apple needs the name to be unused; if it's
      taken, the form tells you right away)
    - Primary language: English (U.S.)
-   - Bundle ID: `com.normanhoang.nyctransit`
+   - Bundle ID: `com.normanhoang.trackside`
    - SKU: `trackside-001`
    - User access: Full Access
 
@@ -155,7 +155,7 @@ access: **No**. User-generated content / messaging: **No**. Result: **4+**.
 - Why that's accurate: location is used only on the device (Apple counts data
   as "collected" only when it leaves the device), feed requests carry no
   user data, and there are no analytics or ads SDKs.
-- This matches `NYCTransit/PrivacyInfo.xcprivacy` (no collected data types,
+- This matches `Trackside/PrivacyInfo.xcprivacy` (no collected data types,
   no tracking, UserDefaults reason `CA92.1`). SwiftProtobuf ships its own
   manifest in the bundle.
 - Privacy Policy URL: from step 2.
@@ -181,10 +181,10 @@ How to capture them (Simulator in the background, per `CLAUDE.md`):
 xcrun simctl create "Store 6.9" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max com.apple.CoreSimulator.SimRuntime.iOS-26-5   # prints <UDID>
 xcrun simctl boot <UDID>
 xcrun simctl status_bar <UDID> override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
-xcodebuild -scheme NYCTransit -destination 'platform=iOS Simulator,id=<UDID>' build
-xcrun simctl install <UDID> ~/Library/Developer/Xcode/DerivedData/NYCTransit-*/Build/Products/Debug-iphonesimulator/NYCTransit.app
+xcodebuild -scheme Trackside -destination 'platform=iOS Simulator,id=<UDID>' build
+xcrun simctl install <UDID> ~/Library/Developer/Xcode/DerivedData/Trackside-*/Build/Products/Debug-iphonesimulator/Trackside.app
 xcrun simctl location <UDID> set 40.7559,-73.9871                # Times Sq
-xcrun simctl launch <UDID> com.normanhoang.nyctransit
+xcrun simctl launch <UDID> com.normanhoang.trackside
 xcrun simctl io <UDID> screenshot docs/appstore/screenshots/1-nearby.png
 sips -g pixelWidth -g pixelHeight docs/appstore/screenshots/1-nearby.png   # expect 1320 x 2868
 ```
@@ -219,9 +219,9 @@ first (App Store Connect rejects a build number it has seen), then:
 
 ```bash
 xcodegen generate
-xcodebuild -scheme NYCTransit -destination 'generic/platform=iOS' \
-  -archivePath build/NYCTransit.xcarchive archive -allowProvisioningUpdates
-xcodebuild -exportArchive -archivePath build/NYCTransit.xcarchive \
+xcodebuild -scheme Trackside -destination 'generic/platform=iOS' \
+  -archivePath build/Trackside.xcarchive archive -allowProvisioningUpdates
+xcodebuild -exportArchive -archivePath build/Trackside.xcarchive \
   -exportPath build/ipa -exportOptionsPlist build/ExportOptions.plist -allowProvisioningUpdates
 ```
 
@@ -229,7 +229,7 @@ xcodebuild -exportArchive -archivePath build/NYCTransit.xcarchive \
 as a plist dict with `method=app-store-connect`, `teamID=DZRPJF9JB6`,
 `signingStyle=automatic`, `destination=export`.
 
-Upload `build/ipa/NYCTransit.ipa` with the **Transporter** app (drag it in), or
+Upload `build/ipa/Trackside.ipa` with the **Transporter** app (drag it in), or
 open the archive in Xcode → Window → Organizer → Distribute App → App Store
 Connect → Upload. Processing takes 10–30 min; you get an email when the build
 is ready.

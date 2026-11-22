@@ -1,6 +1,6 @@
 import ActivityKit
 import Foundation
-import TransitCore
+import TracksideCore
 
 /// One tracked train line (route + direction) at one station.
 struct TrainActivityAttributes: ActivityAttributes {

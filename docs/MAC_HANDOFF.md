@@ -9,9 +9,9 @@ any fixes.
 ```bash
 brew install xcodegen                      # skip if `xcodegen --version` works
 cd ~/repos 2>/dev/null || mkdir -p ~/repos && cd ~/repos
-git clone https://github.com/normanhoang/nyc_transit_widget.git
-cd nyc_transit_widget
-cd TransitCore && swift test && cd ..      # expect: 102 tests passed
+git clone https://github.com/normanhoang/trackside.git
+cd trackside
+cd TracksideCore && swift test && cd ..      # expect: 102 tests passed
 ```
 
 ## Build evidence (every task)
@@ -22,7 +22,7 @@ The Pi can't run Xcode, so each task commits its proof:
 
 ## Each task
 
-1. Open a fresh `claude` session in `~/repos/nyc_transit_widget`.
+1. Open a fresh `claude` session in `~/repos/trackside`.
 2. Paste the prompt for that task, shown below.
 3. When it says it pushed, message Hermes: **"task N pushed"**.
 4. Wait for the review. If Hermes sends fixes, paste them into the same Claude
@@ -31,13 +31,13 @@ The Pi can't run Xcode, so each task commits its proof:
 ### Task 9 — Xcode project
 
 ```
-Read CLAUDE.md, docs/superpowers/rulings.md, and Task 9 in docs/superpowers/plans/2026-11-19-nyc-transit-widget-v1.md. Implement Task 9 exactly. Run its Mac verify step (xcodegen generate, Simulator build, and swift test in TransitCore) and paste the last lines of each output in your reply. Commit "feat(ios): xcodegen project, app + widget targets" and git push origin master. Do not start Task 10.
+Read CLAUDE.md, docs/superpowers/rulings.md, and Task 9 in docs/superpowers/plans/2026-11-19-nyc-transit-widget-v1.md. Implement Task 9 exactly. Run its Mac verify step (xcodegen generate, Simulator build, and swift test in TracksideCore) and paste the last lines of each output in your reply. Commit "feat(ios): xcodegen project, app + widget targets" and git push origin master. Do not start Task 10.
 ```
 
 ### Task 10 — App screens + Settings
 
 ```
-Read CLAUDE.md, docs/superpowers/rulings.md, the Settings section of docs/superpowers/specs/2026-11-19-nyc-transit-widget-design.md, and Task 10 in the plan. Implement Task 10, including the Settings screen bullet. Use TransitCore's public API; do not reimplement logic it already has. Run Task 10's Mac verify steps in the Simulator (custom location 40.7995, -73.9516) and take one Simulator screenshot each of Nearby, Saved, and Settings into docs/screenshots/task10-*.png. Write the last 15 lines of each verify command's output (xcodegen generate, xcodebuild, swift test) to docs/build-logs/task10.txt. Commit "feat(ios): app screens and settings", push origin master. Do not start Task 11.
+Read CLAUDE.md, docs/superpowers/rulings.md, the Settings section of docs/superpowers/specs/2026-11-19-nyc-transit-widget-design.md, and Task 10 in the plan. Implement Task 10, including the Settings screen bullet. Use TracksideCore's public API; do not reimplement logic it already has. Run Task 10's Mac verify steps in the Simulator (custom location 40.7995, -73.9516) and take one Simulator screenshot each of Nearby, Saved, and Settings into docs/screenshots/task10-*.png. Write the last 15 lines of each verify command's output (xcodegen generate, xcodebuild, swift test) to docs/build-logs/task10.txt. Commit "feat(ios): app screens and settings", push origin master. Do not start Task 11.
 ```
 
 ### Task 11 — Widgets

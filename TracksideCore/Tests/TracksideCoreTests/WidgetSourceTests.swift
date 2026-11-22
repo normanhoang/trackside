@@ -1,0 +1,318 @@
+import Foundation
+import Testing
+@testable import TracksideCore
+
+private let catalog = StationCatalog.bundled
+private let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+
+private func makeStore() -> SharedStore {
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    return SharedStore(directory: dir)
+}
+
+// ~0.00180 deg latitude ≈ 200 m
+private let homeLat = 40.7995, homeLon = -73.9516
+private func loc(dLat: Double = 0, dLon: Double = 0) -> CodableLocation {
+    CodableLocation(latitude: homeLat + dLat, longitude: homeLon + dLon, at: t0)
+}
+private func home(radius: Double = 241.4, hidden: Set<String> = []) -> SavedPlace {
+    SavedPlace(name: "Home", latitude: homeLat, longitude: homeLon, radiusMeters: radius,
+               stationID: "complex-441", direction: .south, hiddenRoutes: hidden)
+}
+private func board(_ r: Resolution) -> ResolvedBoard? {
+    if case .board(let b) = r { return b }
+    return nil
+}
+
+@Test func insideRadiusUsesSavedPlaceSouthOnly() throws {
+    let store = makeStore()
+    let h = home(hidden: ["3"])
+    store.savedPlaces = [h]
+    let b = try #require(board(SourceResolver.resolve(.auto(mode: nil), location: loc(dLat: 0.0018),
+                                                      store: store, catalog: catalog)))
+    #expect(b.place?.id == h.id)
+    #expect(b.station.id == "complex-441")
+    #expect(b.direction == .south)
+    let station = try #require(catalog.station(id: "complex-441"))
+    #expect(b.allowedRoutes == Set(station.routes).subtracting(["3"]))
+    #expect(abs(try #require(b.meters) - 200) < 5)
+    #expect(store.lastUsedPlaceID == h.id)
+}
+
+@Test func outsideRadiusUsesNearestStationBothDirections() throws {
+    let store = makeStore()
+    store.savedPlaces = [home()]
+    let l = loc(dLat: 0.0027)  // ~300 m
+    let b = try #require(board(SourceResolver.resolve(.auto(mode: nil), location: l,
+                                                      store: store, catalog: catalog)))
+    let expected = try #require(catalog.nearest(latitude: l.latitude, longitude: l.longitude,
+                                                mode: nil, limit: 1).first)
+    #expect(b.station.id == expected.station.id)
+    #expect(b.direction == nil)
+    #expect(b.allowedRoutes == nil)
+    #expect(b.place == nil)
+    #expect(store.lastUsedPlaceID == nil)
+}
+
+@Test func overlappingPlacesPickEarlierInList() throws {
+    let store = makeStore()
+    let far = SavedPlace(name: "Far", latitude: homeLat + 0.0010, longitude: homeLon, radiusMeters: 500,
+                         stationID: "complex-441", direction: .north)
+    let near = SavedPlace(name: "Near", latitude: homeLat - 0.0005, longitude: homeLon, radiusMeters: 500,
+                          stationID: "complex-441", direction: .south)
+    store.savedPlaces = [far, near]
+    let b = try #require(board(SourceResolver.resolve(.auto(mode: nil), location: loc(),
+                                                      store: store, catalog: catalog)))
+    #expect(b.place?.id == far.id)   // list order wins, not nearest center
+}
+
+@Test func autoPathModeNearSubwayStationReturnsPathStation() throws {
+    let store = makeStore()
+    let b = try #require(board(SourceResolver.resolve(.auto(mode: .path), location: loc(),
+                                                      store: store, catalog: catalog)))
+    let expected = try #require(catalog.nearest(latitude: homeLat, longitude: homeLon,
+                                                mode: .path, limit: 1).first)
+    #expect(b.station.id == expected.station.id)
+}
+
+@Test func modeFilterSkipsContainingPlaceOfOtherMode() throws {
+    let store = makeStore()
+    let h = home()
+    store.savedPlaces = [h]
+    let l = loc(dLat: 0.0018)
+    let path = try #require(board(SourceResolver.resolve(.auto(mode: .path), location: l,
+                                                         store: store, catalog: catalog)))
+    let expected = try #require(catalog.nearest(latitude: l.latitude, longitude: l.longitude,
+                                                mode: .path, limit: 1).first)
+    #expect(path.station.id == expected.station.id)
+    #expect(path.place == nil)
+    for m in [Mode.subway, nil] {
+        let b = try #require(board(SourceResolver.resolve(.auto(mode: m), location: l,
+                                                          store: store, catalog: catalog)))
+        #expect(b.place?.id == h.id)
+    }
+}
+
+@Test func modeFilterSkipsLastUsedPlaceOfOtherMode() {
+    let store = makeStore()
+    let h = home()
+    store.savedPlaces = [h]
+    store.lastUsedPlaceID = h.id
+    #expect(board(SourceResolver.resolve(.auto(mode: .path), location: nil, store: store, catalog: catalog)) == nil)
+    #expect(board(SourceResolver.resolve(.auto(mode: .subway), location: nil, store: store, catalog: catalog))?.place?.id == h.id)
+}
+
+@Test func fixedStationBothDirections() throws {
+    let b = try #require(board(SourceResolver.resolve(.station(id: "path-CHR", direction: nil),
+                                                      location: nil, store: makeStore(), catalog: catalog)))
+    #expect(b.station.id == "path-CHR")
+    #expect(b.direction == nil)
+    #expect(b.allowedRoutes == nil)
+}
+
+@Test func fixedStationKeepsDirection() throws {
+    let b = try #require(board(SourceResolver.resolve(.station(id: "complex-441", direction: .north),
+                                                      location: nil, store: makeStore(), catalog: catalog)))
+    #expect(b.direction == .north)
+}
+
+@Test func unknownStationNeedsSetup() {
+    let r = SourceResolver.resolve(.station(id: "nope", direction: nil), location: nil,
+                                   store: makeStore(), catalog: catalog)
+    #expect(board(r) == nil)
+}
+
+@Test func savedPlaceWithDeletedIDNeedsSetup() {
+    let store = makeStore()
+    store.savedPlaces = [home()]
+    let r = SourceResolver.resolve(.savedPlace(UUID()), location: nil, store: store, catalog: catalog)
+    #expect(board(r) == nil)
+}
+
+@Test func savedPlaceResolvesWithoutLocation() throws {
+    let store = makeStore()
+    let h = home()
+    store.savedPlaces = [h]
+    let b = try #require(board(SourceResolver.resolve(.savedPlace(h.id), location: nil,
+                                                      store: store, catalog: catalog)))
+    #expect(b.place?.id == h.id)
+    #expect(b.direction == .south)
+    #expect(b.meters == nil)
+}
+
+@Test func autoWithNoLocationAndNoHistoryNeedsSetup() {
+    let r = SourceResolver.resolve(.auto(mode: nil), location: nil, store: makeStore(), catalog: catalog)
+    #expect(board(r) == nil)
+}
+
+@Test func autoNoLocationFallsBackToLastKnownLocation() throws {
+    let store = makeStore()
+    store.lastKnownLocation = loc()
+    let b = try #require(board(SourceResolver.resolve(.auto(mode: nil), location: nil,
+                                                      store: store, catalog: catalog)))
+    #expect(b.station.mode == .subway)
+    #expect(b.place == nil)
+}
+
+@Test func autoNoLocationFallsBackToLastUsedPlace() throws {
+    let store = makeStore()
+    let h = home()
+    store.savedPlaces = [h]
+    store.lastUsedPlaceID = h.id
+    let b = try #require(board(SourceResolver.resolve(.auto(mode: nil), location: nil,
+                                                      store: store, catalog: catalog)))
+    #expect(b.place?.id == h.id)
+    #expect(b.direction == .south)
+}
+
+@Test func lastUsedPlaceThatWasDeletedNeedsSetup() {
+    let store = makeStore()
+    store.lastUsedPlaceID = UUID()
+    let r = SourceResolver.resolve(.auto(mode: nil), location: nil, store: store, catalog: catalog)
+    #expect(board(r) == nil)
+}
+
+private func resolve(_ l: CodableLocation?, _ store: SharedStore, _ settings: AppSettings = AppSettings(),
+                     source: WidgetSource = .auto(mode: nil)) -> Resolution {
+    SourceResolver.resolve(source, location: l, store: store, catalog: catalog, settings: settings)
+}
+
+@Test func globalRadiusReplacesPerPlaceRadius() {
+    let store = makeStore()
+    // per-place radius 5 m would exclude a 200 m offset; the global 243.84 m includes it
+    let h = home(radius: 5)
+    store.savedPlaces = [h]
+    #expect(board(resolve(loc(dLat: 0.0018), store))?.place?.id == h.id)
+}
+
+@Test func smallGlobalRadiusExcludesPlace() {
+    let store = makeStore()
+    store.savedPlaces = [home(radius: 5000)]
+    var s = AppSettings()
+    s.favoritesRadiusMeters = 60.96
+    #expect(board(resolve(loc(dLat: 0.0009), store, s))?.place == nil)   // ~100 m
+}
+
+private let farAway = CodableLocation(latitude: 40.0, longitude: -75.5, at: t0)
+
+@Test func farFromEverythingWithVacationModeReturnsVacationWithFirstPlace() throws {
+    let store = makeStore()
+    let first = home()
+    let second = SavedPlace(name: "Work", latitude: 40.75, longitude: -73.99, stationID: "complex-611", direction: .north)
+    store.savedPlaces = [first, second]
+    guard case .vacation(let fallback) = resolve(farAway, store) else { Issue.record("expected vacation"); return }
+    #expect(try #require(fallback).place?.id == first.id)
+}
+
+@Test func vacationWithNoPlacesHasNilFallback() {
+    guard case .vacation(let fallback) = resolve(farAway, makeStore()) else { Issue.record("expected vacation"); return }
+    #expect(fallback == nil)
+}
+
+@Test func vacationModeOffReturnsFarStation() {
+    var s = AppSettings()
+    s.vacationMode = false
+    let b = board(resolve(farAway, makeStore(), s))
+    #expect(b != nil)
+    #expect(b!.meters! > AppSettings.vacationThresholdMeters)
+}
+
+@Test func savedPlaceAndStationSourcesNeverVacation() {
+    let store = makeStore()
+    let h = home()
+    store.savedPlaces = [h]
+    #expect(board(resolve(farAway, store, source: .savedPlace(h.id))) != nil)
+    #expect(board(resolve(farAway, store, source: .station(id: "complex-441", direction: nil))) != nil)
+}
+
+@Test func harlemAutoPathReturnsPathBoardNotVacation() throws {
+    let l = CodableLocation(latitude: 40.8075, longitude: -73.9465, at: t0)
+    let b = try #require(board(resolve(l, makeStore(), source: .auto(mode: .path))))
+    let expected = try #require(catalog.nearest(latitude: l.latitude, longitude: l.longitude,
+                                                mode: .path, limit: 1).first)
+    #expect(b.station.mode == .path)
+    #expect(b.station.id == expected.station.id)
+}
+
+@Test func catskillsAutoPathIsVacation() {
+    let l = CodableLocation(latitude: 42.10, longitude: -74.20, at: t0)
+    guard case .vacation = resolve(l, makeStore(), source: .auto(mode: .path)) else {
+        Issue.record("expected vacation"); return
+    }
+}
+
+// MARK: Systems and Auto include (R2)
+
+private let pennLIRR = CodableLocation(latitude: 40.75058844, longitude: -73.99358408, at: t0)
+private let jamaica = CodableLocation(latitude: 40.699608, longitude: -73.80853, at: t0)
+private let stamford = CodableLocation(latitude: 41.046611, longitude: -73.542846, at: t0)
+private func jamaicaPlace() -> SavedPlace {
+    SavedPlace(name: "Jamaica", latitude: jamaica.latitude, longitude: jamaica.longitude,
+               stationID: "lirr-102", direction: .north)
+}
+
+@Test func autoIgnoresRailByDefault() throws {
+    let b = try #require(board(resolve(pennLIRR, makeStore())))
+    #expect(b.station.mode == .subway)
+}
+
+@Test func autoIncludesRailWhenOn() throws {
+    var s = AppSettings()
+    s.autoModes = [.subway, .path, .lirr]
+    let b = try #require(board(resolve(pennLIRR, makeStore(), s)))
+    #expect(b.station.id == "lirr-237")
+}
+
+@Test func autoSubwayWithSubwayOffIsSystemOff() {
+    var s = AppSettings()
+    s.enabledModes = [.path, .lirr, .mnr]
+    guard case .systemOff(let m) = resolve(pennLIRR, makeStore(), s, source: .auto(mode: .subway)) else {
+        Issue.record("expected systemOff"); return
+    }
+    #expect(m == .subway)
+}
+
+@Test func autoLIRRWorksWithLIRROutOfAutoInclude() throws {
+    // Default settings: LIRR is off in "Auto widgets include"; the per-widget choice still narrows to it.
+    let b = try #require(board(resolve(pennLIRR, makeStore(), AppSettings(), source: .auto(mode: .lirr))))
+    #expect(b.station.mode == .lirr)
+    #expect(b.station.id == "lirr-237")
+}
+
+@Test func autoMetroNorthIsNotVacationNearItsStation() throws {
+    // R17: vacation distance for .auto(mode: m) includes m, so Stamford isn't "far from transit".
+    let b = try #require(board(resolve(stamford, makeStore(), AppSettings(), source: .auto(mode: .mnr))))
+    #expect(b.station.id == "mnr-124")
+}
+
+@Test func savedRailPlaceWinsWithRailOutOfAuto() throws {
+    let store = makeStore()
+    store.savedPlaces = [jamaicaPlace()]
+    let b = try #require(board(resolve(jamaica, store)))
+    #expect(b.station.id == "lirr-102")
+}
+
+@Test func savedPlaceOfDisabledSystemDoesNotWinAuto() throws {
+    let store = makeStore()
+    store.savedPlaces = [jamaicaPlace()]
+    var s = AppSettings()
+    s.enabledModes = [.subway, .path, .mnr]
+    let b = try #require(board(resolve(jamaica, store, s)))
+    #expect(b.station.mode == .subway)
+    #expect(b.place == nil)
+}
+
+@Test func fixedStationIgnoresSystems() {
+    var s = AppSettings()
+    s.enabledModes = [.subway, .path, .mnr]
+    #expect(board(resolve(jamaica, makeStore(), s, source: .station(id: "lirr-102", direction: nil))) != nil)
+}
+
+@Test func vacationUsesAutoSystems() throws {
+    guard case .vacation = resolve(stamford, makeStore()) else { Issue.record("expected vacation"); return }
+    var s = AppSettings()
+    s.autoModes = [.subway, .path, .mnr]
+    let b = try #require(board(resolve(stamford, makeStore(), s)))
+    #expect(b.station.id == "mnr-124")
+}

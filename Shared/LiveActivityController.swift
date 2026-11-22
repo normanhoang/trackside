@@ -1,6 +1,6 @@
 import ActivityKit
 import Foundation
-import TransitCore
+import TracksideCore
 
 /// Starts, updates and ends "Track this" Live Activities. There is no push server, so updates
 /// only happen when the app (or a refresh intent) gets time to run.
