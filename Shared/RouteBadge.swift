@@ -35,8 +35,13 @@ struct RouteBadge: View {
         }
     }
 
+    /// The color this route's badge is drawn in.
+    static func hex(route: String, colorHex: String?) -> String {
+        colorHex ?? colors[route] ?? "#808183"
+    }
+
     private var background: Color {
-        Color(hex: colorHex ?? Self.colors[route] ?? "#808183")
+        Color(hex: Self.hex(route: route, colorHex: colorHex))
     }
 
     var body: some View {

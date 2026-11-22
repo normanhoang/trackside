@@ -94,62 +94,91 @@ private struct StationCard: View {
         }
     }
 
+    // The name has priority for width: the badges wrap under it first, then the distance moves
+    // down, and only a name wider than the whole card wraps.
     private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 2) {
-                if let place {
-                    Label(place.name, systemImage: "heart.fill")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.pink)
-                }
-                Button(action: openMaps) {
-                    if station.mode.isRail {
-                        // Up to 11 branch pills (Penn Station): they wrap under the name.
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(station.name).font(.headline).foregroundStyle(.primary)
-                                .multilineTextAlignment(.leading)
-                            FlowLayout(spacing: 4) { badges }
-                        }
-                    } else {
-                        // Badges sit inline when everything fits on one line; otherwise they
-                        // wrap under the name. (An HStack squeezed long names to one letter
-                        // per line at 14 St / 14 St-Union Sq.)
-                        ViewThatFits(in: .horizontal) {
+        VStack(alignment: .leading, spacing: 2) {
+            if let place {
+                Label(place.name, systemImage: "heart.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.pink)
+            }
+            ViewThatFits(in: .horizontal) {
+                if !station.mode.isRail {   // railroad pills always go under the name
+                    HStack(alignment: .firstTextBaseline) {
+                        mapsButton {
                             HStack(spacing: 4) {
-                                Text(station.name).font(.headline).foregroundStyle(.primary)
-                                    .fixedSize()
+                                nameText.fixedSize()
                                 badges
                             }
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(station.name).font(.headline).foregroundStyle(.primary)
-                                    .multilineTextAlignment(.leading)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                FlowLayout(spacing: 4) { badges }
-                            }
                         }
+                        Spacer(minLength: 0)
+                        distance.fixedSize()
+                        heartButton
                     }
                 }
-                .buttonStyle(.plain)
-                .disabled(!model.settings.openMapsOnTap)
-                if let direction {
-                    Text(direction == .north ? station.northLabel : station.southLabel)
-                        .font(.caption).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .firstTextBaseline) {
+                        mapsButton { nameText.fixedSize() }
+                        Spacer(minLength: 0)
+                        distance.fixedSize()
+                        heartButton
+                    }
+                    wrappedBadges
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .firstTextBaseline) {
+                        mapsButton {
+                            nameText
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                        heartButton
+                    }
+                    wrappedBadges
+                    distance
                 }
             }
-            Spacer()
-            Text(distanceText).font(.caption).foregroundStyle(.secondary)
-            if let onHeart {
-                Button(action: onHeart) { Image(systemName: "heart") }
-                    .buttonStyle(.borderless)
-                    .accessibilityLabel("Save as a place")
+            if let direction {
+                Text(direction == .north ? station.northLabel : station.southLabel)
+                    .font(.caption).foregroundStyle(.secondary)
             }
         }
     }
 
-    private var badges: some View {
-        ForEach(badgeRoutes, id: \.self) {
-            RouteBadge(route: $0, colorHex: RailLines.colorHex(mode: station.mode, code: $0), size: 18)
+    private var nameText: some View {
+        Text(station.name).font(.headline).foregroundStyle(.primary)
+    }
+
+    private var distance: some View {
+        Text(distanceText).font(.caption).foregroundStyle(.secondary)
+    }
+
+    private func mapsButton(@ViewBuilder label: () -> some View) -> some View {
+        Button(action: openMaps, label: label)
+            .buttonStyle(.plain)
+            .disabled(!model.settings.openMapsOnTap)
+    }
+
+    @ViewBuilder private var heartButton: some View {
+        if let onHeart {
+            Button(action: onHeart) { Image(systemName: "heart") }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("Save as a place")
         }
+    }
+
+    @ViewBuilder private var wrappedBadges: some View {
+        if !badgeRoutes.isEmpty {
+            mapsButton { FlowLayout(spacing: 4) { badges } }
+                // Ideal width 0: many badges must not stop ViewThatFits from keeping the name on one line.
+                .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var badges: some View {
+        GroupedBadges(routes: badgeRoutes, mode: station.mode)
     }
 
     /// PATH line keys are targets, not bullets, so PATH gets no header badges.
@@ -244,7 +273,24 @@ struct BoardRowView: View {
     }
 }
 
-/// Left-aligned rows that wrap, for railroad branch pills.
+/// Header and Search badges, one unbreakable HStack per color, so a FlowLayout wraps only between colors.
+struct GroupedBadges: View {
+    let routes: [String]
+    let mode: Mode
+
+    var body: some View {
+        let groups = RouteGroups.byColor(routes) { RouteBadge.hex(route: $0, colorHex: hex($0)) }
+        ForEach(groups, id: \.self) { group in
+            HStack(spacing: 4) {
+                ForEach(group, id: \.self) { RouteBadge(route: $0, colorHex: hex($0), size: 18) }
+            }
+        }
+    }
+
+    private func hex(_ route: String) -> String? { RailLines.colorHex(mode: mode, code: route) }
+}
+
+/// Left-aligned rows that wrap, for route badges.
 struct FlowLayout: Layout {
     var spacing: CGFloat = 4
 

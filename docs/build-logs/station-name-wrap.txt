@@ -1,0 +1,74 @@
+# Station name wrapping — verify logs (2026-11-22T18:59Z)
+# RESULT: all pass; installed on the iPhone.
+# Layout sweep (throwaway Simulator, iOS 26.5): all 697 stations, card + Search, 393 and 375 pt wide.
+#   Default text: every name on one line. Up to xxxL: no mid-word breaks, every hub name on one line.
+#   Accessibility XL: one mid-word break (Bridgehampton, card, 375 pt).
+
+## xcodegen generate
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/normanhoang/repos/trackside/Trackside.xcodeproj
+
+## swift test
+✔ Suite WidgetLogTests passed after 0.143 seconds.
+✔ Test railFeedFiveMinutesOldIsEstimated() passed after 0.124 seconds.
+✔ Suite FeedFreshnessTests passed after 0.143 seconds.
+✔ Test timesSquareSevenTrainLabels() passed after 0.139 seconds.
+✔ Suite BoardBuilderTests passed after 0.149 seconds.
+✔ Test alertsFailureStillSavesArrivals() passed after 0.161 seconds.
+✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.168 seconds.
+✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.173 seconds.
+✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.173 seconds.
+✔ Test railRefreshSharesOneDownload() passed after 0.180 seconds.
+✔ Test outcomeTellsUnchangedFeedFromFailedFetch() passed after 0.190 seconds.
+✔ Suite TransitClientTests passed after 0.190 seconds.
+✔ Test railRefreshFailureKeepsSnapshot() passed after 0.203 seconds.
+✔ Suite RailTests passed after 0.204 seconds.
+✔ Test run with 170 tests in 15 suites passed after 0.204 seconds.
+
+## xcodebuild Simulator (iPhone 17, iOS 26.5)
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Intermediates.noindex/Trackside.build/Debug-iphonesimulator/Trackside.build/Trackside.app.xcent --timestamp\=none --generate-entitlement-der /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/PlugIns/TracksideWidgets.appex (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/PlugIns/TracksideWidgets.appex -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Info.plist
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app -shallow-bundle -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+
+
+## xcodebuild device (iPhone 15, 00008120-001275500178A01E)
+    Provisioning Profile: "iOS Team Provisioning Profile: com.normanhoang.trackside"
+                          (d12aacb9-f2c9-4035-8d51-a44005387e39)
+    
+    /usr/bin/codesign --force --sign A5B4AE2560D0F7AD1EF9ED70ABFB61407BD24C50 --entitlements /tmp/claude-501/-Users-normanhoang-repos-trackside/203affd7-284c-4822-bda7-02168eafe2af/scratchpad/ddd/Build/Intermediates.noindex/Trackside.build/Debug-iphoneos/Trackside.build/Trackside.app.xcent --timestamp\=none --generate-entitlement-der /tmp/claude-501/-Users-normanhoang-repos-trackside/203affd7-284c-4822-bda7-02168eafe2af/scratchpad/ddd/Build/Products/Debug-iphoneos/Trackside.app
+
+ValidateEmbeddedBinary /tmp/claude-501/-Users-normanhoang-repos-trackside/203affd7-284c-4822-bda7-02168eafe2af/scratchpad/ddd/Build/Products/Debug-iphoneos/Trackside.app/PlugIns/TracksideWidgets.appex (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /tmp/claude-501/-Users-normanhoang-repos-trackside/203affd7-284c-4822-bda7-02168eafe2af/scratchpad/ddd/Build/Products/Debug-iphoneos/Trackside.app/PlugIns/TracksideWidgets.appex -signing-cert A5B4AE2560D0F7AD1EF9ED70ABFB61407BD24C50 -info-plist-path /tmp/claude-501/-Users-normanhoang-repos-trackside/203affd7-284c-4822-bda7-02168eafe2af/scratchpad/ddd/Build/Products/Debug-iphoneos/Trackside.app/Info.plist
+
+Validate /tmp/claude-501/-Users-normanhoang-repos-trackside/203affd7-284c-4822-bda7-02168eafe2af/scratchpad/ddd/Build/Products/Debug-iphoneos/Trackside.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    builtin-validationUtility /tmp/claude-501/-Users-normanhoang-repos-trackside/203affd7-284c-4822-bda7-02168eafe2af/scratchpad/ddd/Build/Products/Debug-iphoneos/Trackside.app -shallow-bundle -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+
+
+## devicectl device install app
+13:59:07  Acquired tunnel connection to device.
+13:59:07  Enabling developer disk image services.
+13:59:07  Acquired usage assertion.
+App installed:
+• bundleID: com.normanhoang.trackside
+• installationURL: file:///private/var/containers/Bundle/Application/26528B2D-E716-45B4-8003-3BE941E967CB/Trackside.app/
+• launchServicesIdentifier: unknown
+• databaseUUID: C2A7F722-DF26-409C-8B9E-82FC41C9C876
+• databaseSequenceNumber: 5384
+• options: 
