@@ -111,10 +111,21 @@ private struct StationCard: View {
                             FlowLayout(spacing: 4) { badges }
                         }
                     } else {
-                        HStack(spacing: 4) {
-                            Text(station.name).font(.headline).foregroundStyle(.primary)
-                                .multilineTextAlignment(.leading)
-                            badges
+                        // Badges sit inline when everything fits on one line; otherwise they
+                        // wrap under the name. (An HStack squeezed long names to one letter
+                        // per line at 14 St / 14 St-Union Sq.)
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 4) {
+                                Text(station.name).font(.headline).foregroundStyle(.primary)
+                                    .fixedSize()
+                                badges
+                            }
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(station.name).font(.headline).foregroundStyle(.primary)
+                                    .multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                FlowLayout(spacing: 4) { badges }
+                            }
                         }
                     }
                 }

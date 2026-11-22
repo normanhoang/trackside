@@ -46,3 +46,14 @@ Leave the widgets on the home and lock screen and use the phone normally,
 without tapping ↻ and without opening Trackside. Then open Settings → Widget
 activity and send a screenshot. The gaps between entries show how often iOS
 really reloads, and any `fetchFailed` lines show broken background fetches.
+
+## Also check: station name wrapping (fix already on master)
+
+`Trackside/StationCardView.swift` header: subway names no longer get
+squeezed to one letter per line next to many route badges. The badges now
+wrap under the name when they don't fit. After the build, run the Simulator
+in the background with `xcrun simctl location set <UDID> 40.7359,-73.9906`
+(Union Sq) and launch the app. Save a screenshot, downscaled
+(`sips -Z 1000`), to `docs/screenshots/header-wrap.png`. "14 St-Union Sq" must
+read on one or two normal lines with the 4 5 6 L N Q R W badges below it.
+Include the screenshot in the same commit.
