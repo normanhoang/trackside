@@ -38,3 +38,9 @@ Ran 7 tests in 0.001s
 OK
 
 ## Simulator: Saved tab with a Flatbush Av place saved as South ('Last Stop') shows Manhattan-bound 2/5; Christopher St To NY shows only 33S.
+
+## Review fix: PATH saved places keep feed-labelled trains
+✔ Test railRefreshFailureKeepsSnapshot() passed after 0.200 seconds.
+✔ Suite RailTests passed after 0.212 seconds.
+✔ Test run with 175 tests in 16 suites passed after 0.212 seconds.
+** BUILD SUCCEEDED **

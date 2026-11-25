@@ -303,14 +303,24 @@ private func jamaicaPlace() -> SavedPlace {
     #expect(b.allowedRoutes == ["2", "5"])
 }
 
-@Test func savedPlaceRoutesFollowItsDirection() throws {
-    // Christopher St To NY: only 33S trains go that way; a hidden HOB doesn't matter.
+@Test func pathSavedPlaceHidesOnlyHiddenRoutes() throws {
+    // PATH directions come from the feed's ToNY/ToNJ label, so routes aren't narrowed by direction.
     let store = makeStore()
     let p = SavedPlace(name: "Work", latitude: 40.7334, longitude: -74.0071,
                        stationID: "path-CHR", direction: .north, hiddenRoutes: ["HOB"])
     store.savedPlaces = [p]
     let b = try #require(board(SourceResolver.resolve(.savedPlace(p.id), location: nil, store: store, catalog: catalog)))
-    #expect(b.allowedRoutes == ["33S"])
+    #expect(b.allowedRoutes == ["33S", "JSQ"])
+}
+
+@Test func pathSavedPlaceKeepsTrainsTheFeedLabelsItsWay() throws {
+    // Unverified: a night/weekend Hoboken train at Grove St may arrive labelled ToNY. Don't filter it out.
+    let store = makeStore()
+    let p = SavedPlace(name: "Grove", latitude: 40.7196, longitude: -74.0431,
+                       stationID: "path-GRV", direction: .north)
+    store.savedPlaces = [p]
+    let b = try #require(board(SourceResolver.resolve(.savedPlace(p.id), location: nil, store: store, catalog: catalog)))
+    #expect(b.allowedRoutes?.contains("HOB") == true)
 }
 
 @Test func savedPlaceNeverHidesEveryRouteOfItsDirection() throws {
@@ -320,5 +330,5 @@ private func jamaicaPlace() -> SavedPlace {
                        stationID: "path-CHR", direction: .north, hiddenRoutes: ["33S"])
     store.savedPlaces = [p]
     let b = try #require(board(SourceResolver.resolve(.savedPlace(p.id), location: nil, store: store, catalog: catalog)))
-    #expect(b.allowedRoutes == ["33S"])
+    #expect(b.allowedRoutes?.contains("33S") == true)
 }
