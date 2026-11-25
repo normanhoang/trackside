@@ -65,15 +65,13 @@ struct SettingsView: View {
                     Text("Widgets")
                 } footer: {
                     Text("""
-                        Each widget picks its own station: long-press it, then Edit Widget. \
-                        ➤ Auto (a saved place you're near, else the nearest station), \
-                        ♥ always one saved place.
+                        ➤ Auto: a saved place when you're within the distance above, \
+                        otherwise the nearest station.
+                        ♥ Always one saved place.
+                        Long-press a widget, then Edit Widget to choose.
 
-                        Favorites first within: a saved place wins over the nearest station when \
-                        you're this close to it.
-
-                        Vacation mode: when the nearest station in "Auto widgets include" is over \
-                        2 mi away, Auto widgets show "No transit nearby" and your first saved place.
+                        Vacation mode: when no Auto station is within 2 mi, Auto widgets \
+                        say "No transit nearby" and show your first saved place.
                         """)
                 }
                 Section {
