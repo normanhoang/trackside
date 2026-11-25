@@ -11,14 +11,17 @@ public struct ResolvedBoard: Sendable {
     public let allowedRoutes: Set<String>?
     public let place: SavedPlace?
     public let meters: Double?
+    /// A saved place's checked routes per direction it shows; nil = no per-direction filter (Auto boards).
+    public let routesByDirection: [Direction: Set<String>]?
 
     public init(station: Station, direction: Direction?, allowedRoutes: Set<String>?,
-                place: SavedPlace?, meters: Double?) {
+                place: SavedPlace?, meters: Double?, routesByDirection: [Direction: Set<String>]? = nil) {
         self.station = station
         self.direction = direction
         self.allowedRoutes = allowedRoutes
         self.place = place
         self.meters = meters
+        self.routesByDirection = routesByDirection
     }
 }
 
@@ -97,15 +100,26 @@ public enum SourceResolver {
         let meters = location.map {
             StationCatalog.haversine($0.latitude, $0.longitude, place.latitude, place.longitude)
         }
-        // A direction with no departures (a terminal's "Last Stop") falls back to the one that has them.
-        let wanted = [Direction.north, .south].first(where: place.directions.contains) ?? .north   // Task 2 replaces
-        let direction = station.directions.contains(wanted) ? wanted : station.directions[0]
-        let departing = Set(station.routes(toward: direction))
+        // Only directions with departures count (a terminal's "Last Stop" doesn't); none left = all of them.
+        let wanted = place.directions.intersection(station.directions)
+        let on = station.directions.filter { wanted.isEmpty || wanted.contains($0) }
+        let hidden: (Direction) -> Set<String> = { wanted.isEmpty ? [] : place.hidden($0) }
         // PATH arrivals carry the feed's own ToNY/ToNJ label, so its routes aren't narrowed by direction:
         // a train the feed lists this way still shows even if the 33S/WTC rule doesn't expect it.
-        var shown = Set(station.mode == .path ? station.routes : Array(departing)).subtracting(place.hidden(direction))
-        if shown.isDisjoint(with: departing) { shown.formUnion(departing) }   // never hide every route
-        return ResolvedBoard(station: station, direction: direction, allowedRoutes: shown,
-                             place: place, meters: meters)
+        func base(_ d: Direction) -> Set<String> {
+            Set(station.mode == .path ? station.routes : station.routes(toward: d))
+        }
+        var shown: [Direction: Set<String>] = [:]
+        for d in on {
+            let routes = base(d).subtracting(hidden(d))
+            // A direction is on while one of the routes the editor lists for it is checked.
+            if !routes.isDisjoint(with: station.routes(toward: d)) { shown[d] = routes }
+        }
+        if shown.isEmpty {   // never hide every route
+            for d in on { shown[d] = base(d).subtracting(hidden(d)).union(station.routes(toward: d)) }
+        }
+        return ResolvedBoard(station: station, direction: shown.count == 1 ? shown.keys.first : nil,
+                             allowedRoutes: shown.values.reduce(into: Set<String>()) { $0.formUnion($1) },
+                             place: place, meters: meters, routesByDirection: shown)
     }
 }

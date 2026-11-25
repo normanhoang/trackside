@@ -115,6 +115,14 @@ private func build(_ s: StationSnapshot, st: Station = station, dir: Direction? 
         #expect(rows.map(\.colorHex) == ["D93A30", "4D92FB"])
     }
 
+    @Test func routesByDirectionFiltersPerDirection() {
+        let s = snap([arr("2", .north, 1), arr("3", .north, 2), arr("3", .south, 3)])
+        let rows = BoardBuilder.rows(snapshot: s, station: station, direction: nil, allowedRoutes: nil,
+                                     size: .large, now: now, routesByDirection: [.north: ["2"], .south: ["3"]])
+        #expect(rows.map(\.route) == ["2", "3"])
+        #expect(rows.map(\.direction) == [.north, .south])
+    }
+
     @Test func timesSquareSevenTrainLabels() throws {
         let cat = StationCatalog.bundled
         let st = try #require(cat.station(id: "complex-611"))

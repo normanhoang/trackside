@@ -41,9 +41,11 @@ public enum BoardBuilder {
     /// Never returns an empty array: if nothing is upcoming, a single "No trains" row.
     public static func rows(snapshot: StationSnapshot, station: Station, direction: Direction?,
                             allowedRoutes: Set<String>?, size: WidgetSize, now: Date,
+                            routesByDirection: [Direction: Set<String>]? = nil,
                             catalog: StationCatalog = .bundled) -> [BoardRow] {
         let rows = allRows(snapshot: snapshot, station: station, direction: direction,
-                           allowedRoutes: allowedRoutes, now: now, catalog: catalog)
+                           allowedRoutes: allowedRoutes, now: now, routesByDirection: routesByDirection,
+                           catalog: catalog)
         guard !rows.isEmpty else {
             return [BoardRow(route: "", direction: direction ?? .north, label: "No trains",
                              times: [], hasAlert: false, colorHex: nil)]
@@ -72,21 +74,25 @@ public enum BoardBuilder {
     }
 
     private static func upcoming(snapshot: StationSnapshot, direction: Direction?,
-                                 allowedRoutes: Set<String>?, now: Date) -> [Arrival] {
+                                 allowedRoutes: Set<String>?, now: Date,
+                                 routesByDirection: [Direction: Set<String>]? = nil) -> [Arrival] {
         snapshot.arrivals
             .filter { $0.time >= now }
             .filter { direction == nil || $0.direction == direction }
             .filter { allowedRoutes == nil || allowedRoutes!.contains($0.route) }
+            .filter { a in routesByDirection.map { $0[a.direction]?.contains(a.route) == true } ?? true }
             .sorted { $0.time < $1.time }
     }
 
     /// Uncapped rows, soonest first; empty when nothing is upcoming.
     private static func allRows(snapshot: StationSnapshot, station: Station, direction: Direction?,
                                 allowedRoutes: Set<String>?, now: Date,
+                                routesByDirection: [Direction: Set<String>]? = nil,
                                 catalog: StationCatalog) -> [BoardRow] {
         struct Key: Hashable { let route: String; let direction: Direction }
 
-        let upcoming = upcoming(snapshot: snapshot, direction: direction, allowedRoutes: allowedRoutes, now: now)
+        let upcoming = upcoming(snapshot: snapshot, direction: direction, allowedRoutes: allowedRoutes, now: now,
+                                routesByDirection: routesByDirection)
 
         if station.mode.isRail {
             return upcoming.map { a in

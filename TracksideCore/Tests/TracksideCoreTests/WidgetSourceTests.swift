@@ -301,6 +301,7 @@ private func jamaicaPlace() -> SavedPlace {
     let b = try #require(board(SourceResolver.resolve(.savedPlace(p.id), location: nil, store: store, catalog: catalog)))
     #expect(b.direction == .north)
     #expect(b.allowedRoutes == ["2", "5"])
+    #expect(b.routesByDirection == [.north: ["2", "5"]])
 }
 
 @Test func pathSavedPlaceHidesOnlyHiddenRoutes() throws {
@@ -311,6 +312,7 @@ private func jamaicaPlace() -> SavedPlace {
     store.savedPlaces = [p]
     let b = try #require(board(SourceResolver.resolve(.savedPlace(p.id), location: nil, store: store, catalog: catalog)))
     #expect(b.allowedRoutes == ["33S", "JSQ"])
+    #expect(b.routesByDirection == [.north: ["33S", "JSQ"]])
 }
 
 @Test func pathSavedPlaceKeepsTrainsTheFeedLabelsItsWay() throws {
@@ -321,6 +323,7 @@ private func jamaicaPlace() -> SavedPlace {
     store.savedPlaces = [p]
     let b = try #require(board(SourceResolver.resolve(.savedPlace(p.id), location: nil, store: store, catalog: catalog)))
     #expect(b.allowedRoutes?.contains("HOB") == true)
+    #expect(b.routesByDirection?[.north]?.contains("HOB") == true)
 }
 
 @Test func savedPlaceNeverHidesEveryRouteOfItsDirection() throws {
@@ -331,4 +334,64 @@ private func jamaicaPlace() -> SavedPlace {
     store.savedPlaces = [p]
     let b = try #require(board(SourceResolver.resolve(.savedPlace(p.id), location: nil, store: store, catalog: catalog)))
     #expect(b.allowedRoutes?.contains("33S") == true)
+    #expect(b.routesByDirection?[.north]?.contains("33S") == true)
+}
+
+// MARK: Both directions
+
+@Test func bothDirectionPlaceShowsBothWithNoLabel() throws {
+    let store = makeStore()
+    let p = SavedPlace(name: "Work", latitude: 40.8, longitude: -73.95, stationID: "complex-441")
+    store.savedPlaces = [p]
+    let b = try #require(board(SourceResolver.resolve(.savedPlace(p.id), location: nil, store: store, catalog: catalog)))
+    #expect(b.direction == nil)
+    #expect(b.routesByDirection == [.north: ["2", "3"], .south: ["2", "3"]])
+    #expect(b.allowedRoutes == ["2", "3"])
+}
+
+@Test func perDirectionHiddenRoutesApplyOnlyToTheirDirection() throws {
+    let store = makeStore()
+    let p = SavedPlace(name: "Work", latitude: 40.8, longitude: -73.95, stationID: "complex-441",
+                       hiddenNorth: ["3"], hiddenSouth: [])
+    store.savedPlaces = [p]
+    let b = try #require(board(SourceResolver.resolve(.savedPlace(p.id), location: nil, store: store, catalog: catalog)))
+    #expect(b.routesByDirection == [.north: ["2"], .south: ["2", "3"]])
+}
+
+@Test func bothDirectionPlaceAtTerminalKeepsTheDepartingOne() throws {
+    let store = makeStore()
+    let p = SavedPlace(name: "Flatbush", latitude: 40.6328, longitude: -73.9475, stationID: "complex-359")
+    store.savedPlaces = [p]
+    let b = try #require(board(SourceResolver.resolve(.savedPlace(p.id), location: nil, store: store, catalog: catalog)))
+    #expect(b.direction == .north)
+    #expect(b.routesByDirection == [.north: ["2", "5"]])
+}
+
+@Test func onDirectionWithEveryRouteHiddenIsDropped() throws {
+    let store = makeStore()
+    let p = SavedPlace(name: "X", latitude: 40.8, longitude: -73.95, stationID: "complex-441",
+                       hiddenNorth: ["2", "3"], hiddenSouth: ["3"])
+    store.savedPlaces = [p]
+    let b = try #require(board(SourceResolver.resolve(.savedPlace(p.id), location: nil, store: store, catalog: catalog)))
+    #expect(b.direction == .south)
+    #expect(b.routesByDirection == [.south: ["2"]])
+}
+
+@Test func everyRouteHiddenFallsBackToAllDeparting() throws {
+    let store = makeStore()
+    let p = SavedPlace(name: "X", latitude: 40.8, longitude: -73.95, stationID: "complex-441",
+                       hiddenNorth: ["2", "3"], hiddenSouth: ["2", "3"])
+    store.savedPlaces = [p]
+    let b = try #require(board(SourceResolver.resolve(.savedPlace(p.id), location: nil, store: store, catalog: catalog)))
+    #expect(b.routesByDirection == [.north: ["2", "3"], .south: ["2", "3"]])
+}
+
+@Test func pathBothDirectionsHidesOnlyPerDirection() throws {
+    let store = makeStore()
+    let p = SavedPlace(name: "Grove", latitude: 40.7196, longitude: -74.0431, stationID: "path-GRV",
+                       hiddenSouth: ["HOB"])
+    store.savedPlaces = [p]
+    let b = try #require(board(SourceResolver.resolve(.savedPlace(p.id), location: nil, store: store, catalog: catalog)))
+    #expect(b.routesByDirection?[.north]?.contains("HOB") == true)
+    #expect(b.routesByDirection?[.south]?.contains("HOB") == false)
 }
