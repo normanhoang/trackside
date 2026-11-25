@@ -12,8 +12,8 @@ feeds directly. Distances are in ft/mi and times use a 12-hour clock.
 
 | System | Feed | Rows show |
 | --- | --- | --- |
-| MTA Subway | MTA GTFS-realtime (8 feeds by line group) + subway alerts | minutes, or clock time per the Time format setting |
-| PATH | PANYNJ `ridepath.json` | minutes, or clock time |
+| MTA Subway | MTA GTFS-realtime (8 feeds by line group) + subway alerts | minutes |
+| PATH | PANYNJ `ridepath.json` | minutes |
 | LIRR | MTA `lirr/gtfs-lirr` + LIRR alerts | clock time + track ("8:51 PM · Trk 4") |
 | Metro-North | MTA `mnr/gtfs-mnr` + Metro-North alerts | clock time + track |
 

@@ -109,7 +109,7 @@ It covers the NYC Subway, PATH, LIRR and Metro-North, using the agencies' own re
 
 WIDGETS THAT KNOW WHERE YOU ARE
 • Auto mode shows your saved place when you're there, or the nearest station
-• Or pin a widget to one station, like your morning stop
+• Or set a widget to one saved place, like your morning stop
 • Small and medium Home Screen widgets, plus Lock Screen widgets
 • Tap ↻ on the widget to refresh
 
