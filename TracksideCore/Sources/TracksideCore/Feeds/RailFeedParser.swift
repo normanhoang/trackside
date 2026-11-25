@@ -6,6 +6,24 @@ public enum RailFeedParser {
     /// Grand Central's Metro-North stop_id: trips ending there run toward the city.
     static let mnrGrandCentral = "1"
 
+    /// Metro-North stop coordinates, for trips that don't reach Grand Central.
+    private static let mnrStops: [String: (lat: Double, lon: Double)] = Dictionary(
+        StationCatalog.bundled.stations.filter { $0.mode == .mnr }
+            .flatMap { s in s.stopIDs.map { ($0, (lat: s.latitude, lon: s.longitude)) } },
+        uniquingKeysWith: { a, _ in a })
+
+    /// Toward the city: the trip ends at Grand Central, or ends closer to it than it starts
+    /// (branch shuttles to Bridgeport, South Norwalk or Stamford). Unknown stops: Grand Central only.
+    static func mnrTowardCity(firstStop: String, lastStop: String) -> Bool {
+        if lastStop == mnrGrandCentral { return true }
+        guard let gct = mnrStops[mnrGrandCentral], let first = mnrStops[firstStop],
+              let last = mnrStops[lastStop] else { return false }
+        func toGCT(_ p: (lat: Double, lon: Double)) -> Double {
+            StationCatalog.haversine(p.lat, p.lon, gct.lat, gct.lon)
+        }
+        return toGCT(last) < toGCT(first)
+    }
+
     /// Departures at `stopIDs` strictly after `now`, sorted by time. Drops stops marked
     /// "Departed", canceled trips, skipped stops, trips that end at the stop, and trips whose
     /// route isn't in `RailLines`.
@@ -24,7 +42,7 @@ public enum RailFeedParser {
                   let line = RailLines.line(mode: mode, routeID: update.trip.routeID),
                   let lastStop = update.stopTimeUpdate.last?.stopID else { continue }
             let direction: Direction = switch mode {
-            case .mnr: lastStop == mnrGrandCentral ? .north : .south
+            case .mnr: mnrTowardCity(firstStop: update.stopTimeUpdate[0].stopID, lastStop: lastStop) ? .north : .south
             default: update.trip.hasDirectionID && update.trip.directionID == 1 ? .north : .south
             }
             for stu in update.stopTimeUpdate where stopIDs.contains(stu.stopID) && stu.stopID != lastStop

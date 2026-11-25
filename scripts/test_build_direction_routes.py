@@ -8,9 +8,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_direction_routes as b  # noqa: E402
 
 
-def gtfs(trips, stop_times):
+def gtfs(trips, stop_times, stops=()):
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("stops.txt", "stop_id,stop_lat,stop_lon\n" + "".join(f"{i},{a},{o}\n" for i, a, o in stops))
         zf.writestr("trips.txt", "route_id,trip_id,direction_id\n" + "".join(f"{r},{t},{d}\n" for r, t, d in trips))
         zf.writestr("stop_times.txt", "trip_id,stop_id,stop_sequence\n"
                     + "".join(f"{t},{s},{n}\n" for t, s, n in stop_times))
@@ -40,6 +41,15 @@ class DirectionRoutesTests(unittest.TestCase):
         out = b.rail_departures("mnr", data)
         self.assertEqual(out["1"], {"N": set(), "S": {"HUD"}, "end": {"HUD"}})
         self.assertEqual(out["9"], {"N": {"HUD"}, "S": set(), "end": {"HUD"}})
+
+    def test_mnr_shuttle_ending_nearer_grand_central_is_north(self):
+        # Waterbury (172) -> Bridgeport (140) heads to the city though it never reaches Grand Central.
+        data = gtfs([("6", "in", "0"), ("6", "out", "1")],
+                    [("in", "172", 1), ("in", "140", 2), ("out", "140", 1), ("out", "172", 2)],
+                    [("1", 40.752998, -73.977056), ("140", 41.178677, -73.187076), ("172", 41.552728, -73.046126)])
+        out = b.rail_departures("mnr", data)
+        self.assertEqual(out["172"]["N"], {"WAT"})
+        self.assertEqual(out["140"]["S"], {"WAT"})
 
     def test_lirr_north_is_direction_id_1(self):
         data = gtfs([("1", "w", "1"), ("1", "e", "0")],

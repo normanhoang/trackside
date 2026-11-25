@@ -338,7 +338,8 @@
   "longitude": -73.44879,
   "northLabel": "To the city",
   "southLabel": "From the city",
-  "stopLabels": {}
+  "stopLabels": {},
+  "southRoutes": []
  },
  {
   "id": "mnr-128",
@@ -1012,7 +1013,8 @@
   "longitude": -73.495626,
   "northLabel": "To the city",
   "southLabel": "From the city",
-  "stopLabels": {}
+  "stopLabels": {},
+  "southRoutes": []
  },
  {
   "id": "mnr-49",
@@ -1060,7 +1062,8 @@
   "longitude": -72.921747,
   "northLabel": "To the city",
   "southLabel": "From the city",
-  "stopLabels": {}
+  "stopLabels": {},
+  "southRoutes": []
  },
  {
   "id": "mnr-108",
@@ -1273,7 +1276,8 @@
   "longitude": -73.937946,
   "northLabel": "To the city",
   "southLabel": "From the city",
-  "stopLabels": {}
+  "stopLabels": {},
+  "southRoutes": []
  },
  {
   "id": "mnr-89",
@@ -1696,7 +1700,8 @@
   "longitude": -73.562197,
   "northLabel": "To the city",
   "southLabel": "From the city",
-  "stopLabels": {}
+  "stopLabels": {},
+  "southRoutes": []
  },
  {
   "id": "mnr-172",
@@ -1713,7 +1718,7 @@
   "northLabel": "To the city",
   "southLabel": "From the city",
   "stopLabels": {},
-  "northRoutes": []
+  "southRoutes": []
  },
  {
   "id": "mnr-190",

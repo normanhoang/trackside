@@ -15,6 +15,7 @@ import argparse
 import csv
 import io
 import json
+import math
 import urllib.request
 import zipfile
 from collections import defaultdict
@@ -65,12 +66,30 @@ def subway_departures(zip_bytes):
         lambda stop, t, ids: (stop[:-1], stop[-1]) if stop[-1:] in ("N", "S") else None)
 
 
+def _km(a, b):
+    """Great-circle distance between (lat, lon) pairs, as StationCatalog.haversine."""
+    p1, p2 = math.radians(a[0]), math.radians(b[0])
+    dp, dl = p2 - p1, math.radians(b[1] - a[1])
+    h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * 6371 * math.asin(math.sqrt(h))
+
+
 def rail_departures(mode, zip_bytes):
-    """Directions as RailFeedParser: Metro-North north = ends at Grand Central; LIRR north = direction_id 1."""
+    """Directions as RailFeedParser. LIRR north = direction_id 1. Metro-North north = ends at Grand Central,
+    or ends closer to it than it starts (branch shuttles to Bridgeport, South Norwalk, Stamford)."""
     codes = RAILROADS[mode]["codes"]
     if mode == "mnr":
+        zf = zipfile.ZipFile(io.BytesIO(zip_bytes))
+        at = {s["stop_id"]: (float(s["stop_lat"]), float(s["stop_lon"])) for s in _table(zf, "stops.txt")}
+
+        def toward_city(ids):
+            if ids[-1] == MNR_GRAND_CENTRAL:
+                return True
+            gct, first, last = at.get(MNR_GRAND_CENTRAL), at.get(ids[0]), at.get(ids[-1])
+            return bool(gct and first and last) and _km(last, gct) < _km(first, gct)
+
         def place(stop, t, ids):
-            return stop, "N" if ids[-1] == MNR_GRAND_CENTRAL else "S"
+            return stop, "N" if toward_city(ids) else "S"
     else:
         def place(stop, t, ids):
             return stop, "N" if t.get("direction_id") == "1" else "S"

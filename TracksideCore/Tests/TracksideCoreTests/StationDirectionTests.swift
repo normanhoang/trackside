@@ -63,6 +63,8 @@ import Testing
     @Test func cityTerminalsOnlyLeaveTheCity() throws {
         #expect(try station("lirr-237").directions == [.south])   // Penn Station
         #expect(try station("mnr-1").directions == [.south])      // Grand Central
+        #expect(try station("mnr-172").directions == [.north])    // Waterbury: its shuttle ends at Bridgeport
+        #expect(try station("mnr-51").directions == [.north])     // Poughkeepsie
         let jamaica = try station("lirr-102")
         #expect(jamaica.directions == [.north, .south])
     }
