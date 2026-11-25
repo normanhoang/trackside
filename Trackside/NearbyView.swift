@@ -25,7 +25,8 @@ struct NearbyView: View {
 
                 if let favorite {
                     StationCardView(station: favorite.station, direction: favorite.direction,
-                                    allowedRoutes: favorite.allowedRoutes, place: favorite.place)
+                                    allowedRoutes: favorite.allowedRoutes,
+                                    routesByDirection: favorite.routesByDirection, place: favorite.place)
                 }
                 ForEach(nearby, id: \.station.id) { item in
                     StationCardView(station: item.station, meters: item.meters) {

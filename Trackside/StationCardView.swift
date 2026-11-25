@@ -6,6 +6,8 @@ struct StationCardView: View {
     let station: Station
     var direction: Direction? = nil
     var allowedRoutes: Set<String>? = nil
+    /// A saved place's checked routes per direction; nil = every route both ways.
+    var routesByDirection: [Direction: Set<String>]? = nil
     var place: SavedPlace? = nil
     var meters: Double? = nil
     var onHeart: (() -> Void)? = nil
@@ -14,7 +16,7 @@ struct StationCardView: View {
 
     var body: some View {
         StationCard(station: station, direction: direction, allowedRoutes: allowedRoutes,
-                    place: place, meters: meters, onHeart: onHeart)
+                    routesByDirection: routesByDirection, place: place, meters: meters, onHeart: onHeart)
     }
 }
 
@@ -22,6 +24,7 @@ private struct StationCard: View {
     let station: Station
     let direction: Direction?
     let allowedRoutes: Set<String>?
+    let routesByDirection: [Direction: Set<String>]?
     let place: SavedPlace?
     let meters: Double?
     let onHeart: (() -> Void)?
@@ -183,7 +186,8 @@ private struct StationCard: View {
     private func rows(_ snapshot: StationSnapshot, now: Date) -> [BoardRow] {
         func build(_ d: Direction?) -> [BoardRow] {
             BoardBuilder.rows(snapshot: snapshot, station: station, direction: d,
-                              allowedRoutes: allowedRoutes, size: .large, now: now)
+                              allowedRoutes: allowedRoutes, size: .large, now: now,
+                              routesByDirection: routesByDirection)
         }
         if direction != nil { return build(direction) }
         // Both directions: BoardBuilder caps .large at 4, so ask per direction and keep the soonest 6.

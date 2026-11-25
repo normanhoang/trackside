@@ -1,0 +1,41 @@
+## xcodegen generate
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/normanhoang/repos/trackside/Trackside.xcodeproj
+
+## xcodebuild (iPhone 17 Simulator, iOS 26.5)
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Intermediates.noindex/Trackside.build/Debug-iphonesimulator/Trackside.build/Trackside.app.xcent --timestamp\=none --generate-entitlement-der /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/PlugIns/TracksideWidgets.appex (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/PlugIns/TracksideWidgets.appex -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Info.plist
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app -shallow-bundle -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+
+
+## swift test (TracksideCore)
+✔ Test mergedSubwayFeedsUseOldestHeader() passed after 0.124 seconds.
+✔ Test railFeedFiveMinutesOldIsEstimated() passed after 0.124 seconds.
+✔ Test threeStationsOnOneLineFetchEachFeedOnce() passed after 0.124 seconds.
+✔ Suite FeedFreshnessTests passed after 0.143 seconds.
+✔ Test mnrDirectionFromGrandCentral() passed after 0.126 seconds.
+✔ Test alertsFailureStillSavesArrivals() passed after 0.148 seconds.
+✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.154 seconds.
+✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.160 seconds.
+✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.160 seconds.
+✔ Test railRefreshSharesOneDownload() passed after 0.166 seconds.
+✔ Test outcomeTellsUnchangedFeedFromFailedFetch() passed after 0.171 seconds.
+✔ Suite TransitClientTests passed after 0.188 seconds.
+✔ Test railRefreshFailureKeepsSnapshot() passed after 0.191 seconds.
+✔ Suite RailTests passed after 0.211 seconds.
+✔ Test run with 190 tests in 18 suites passed after 0.212 seconds.
+
+## Simulator: Saved tab — both-direction place at 110 St shows mixed Uptown/Downtown rows with no direction label; old-format Flatbush place (direction S) shows Manhattan-bound 2/5.

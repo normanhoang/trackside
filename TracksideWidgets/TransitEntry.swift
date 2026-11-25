@@ -40,7 +40,8 @@ struct TransitEntry: TimelineEntry {
     func rows(size: WidgetSize) -> [BoardRow]? {
         guard let board, let snapshot else { return nil }
         let rows = BoardBuilder.rows(snapshot: snapshot, station: board.station, direction: board.direction,
-                                     allowedRoutes: board.allowedRoutes, size: size, now: date)
+                                     allowedRoutes: board.allowedRoutes, size: size, now: date,
+                                     routesByDirection: board.routesByDirection)
         if !freshness.canClaimNoTrains, rows.allSatisfy({ $0.times.isEmpty }) { return nil }
         return rows
     }

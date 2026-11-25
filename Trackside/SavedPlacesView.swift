@@ -12,7 +12,8 @@ struct SavedPlacesView: View {
                 Group {
                     if let board = model.board(for: place) {
                         StationCardView(station: board.station, direction: board.direction,
-                                        allowedRoutes: board.allowedRoutes, place: place)
+                                        allowedRoutes: board.allowedRoutes,
+                                        routesByDirection: board.routesByDirection, place: place)
                     } else {
                         Text("\(place.name): station not found").foregroundStyle(.secondary)
                     }

@@ -9,16 +9,21 @@ struct PlaceDraft: Identifiable {
     /// nil until there is a real spot: a location fix, a chosen station or the user's pin.
     var coordinate: CLLocationCoordinate2D?
     var stationID: String?
-    var direction: Direction
-    var hiddenRoutes: Set<String>
+    /// Directions shown on the board, and the routes hidden in each.
+    var directions: Set<Direction>
+    var hiddenNorth: Set<String>
+    var hiddenSouth: Set<String>
+    /// The route list being edited (UI only, not saved).
+    var viewing: Direction = .north
 
     init(_ place: SavedPlace) {
         id = place.id
         name = place.name
         coordinate = CLLocationCoordinate2D(latitude: place.latitude, longitude: place.longitude)
         stationID = place.stationID
-        direction = place.direction
-        hiddenRoutes = place.hiddenRoutes
+        directions = place.directions
+        hiddenNorth = place.hiddenNorth
+        hiddenSouth = place.hiddenSouth
     }
 
     private init(name: String, coordinate: CLLocationCoordinate2D?, stationID: String?) {
@@ -26,8 +31,19 @@ struct PlaceDraft: Identifiable {
         self.name = name
         self.coordinate = coordinate
         self.stationID = stationID
-        direction = .south
-        hiddenRoutes = []
+        directions = [.north, .south]
+        hiddenNorth = []
+        hiddenSouth = []
+    }
+
+    func hidden(_ d: Direction) -> Set<String> { d == .north ? hiddenNorth : hiddenSouth }
+
+    mutating func setHidden(_ routes: Set<String>, for d: Direction) {
+        if d == .north { hiddenNorth = routes } else { hiddenSouth = routes }
+    }
+
+    func isChecked(_ route: String, _ d: Direction) -> Bool {
+        directions.contains(d) && !hidden(d).contains(route)
     }
 
     /// A new place at `coordinate` (else the station, else no pin yet). Station defaults to the nearest one.
@@ -98,13 +114,13 @@ struct PlaceEditorView: View {
                 if let station {
                     Section {
                         if station.directions.count > 1 {
-                            Picker("Direction", selection: $draft.direction) {
+                            Picker("Direction", selection: $draft.viewing) {
                                 Text(station.northLabel).tag(Direction.north)
                                 Text(station.southLabel).tag(Direction.south)
                             }
                             .pickerStyle(.segmented)
                         } else {
-                            Text(label(station, draft.direction))
+                            Text(label(station, draft.viewing))
                         }
                     } header: {
                         Text("Direction")
@@ -114,7 +130,7 @@ struct PlaceEditorView: View {
                         }
                     }
                     Section {
-                        ForEach(station.routes(toward: draft.direction), id: \.self) { route in
+                        ForEach(station.routes(toward: draft.viewing), id: \.self) { route in
                             Toggle(isOn: routeBinding(route, in: station)) {
                                 HStack {
                                     if station.mode != .path {
@@ -130,13 +146,12 @@ struct PlaceEditorView: View {
                     } header: {
                         Text("Routes")
                     } footer: {
-                        Text("At least one route stays on.")
+                        Text(routesFooter(station))
                     }
                 }
             }
             .onAppear(perform: keepDirectionValid)
             .onChange(of: draft.stationID) { keepDirectionValid() }
-            .onChange(of: draft.direction) { keepDirectionValid() }
             .navigationTitle(isNew ? "New Place" : "Edit Place")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -163,7 +178,9 @@ struct PlaceEditorView: View {
             ForEach(stationChoices) { choice in
                 Button {
                     draft.stationID = choice.id
-                    draft.hiddenRoutes = []
+                    draft.directions = [.north, .south]   // a new station starts with everything on
+                    draft.hiddenNorth = []
+                    draft.hiddenSouth = []
                     if draft.coordinate == nil {
                         draft.coordinate = choice.coordinate
                         camera = .region(Self.region(choice.coordinate))
@@ -190,32 +207,62 @@ struct PlaceEditorView: View {
         return model.catalog.search(stationQuery, limit: 8, modes: model.settings.enabledModes)
     }
 
-    private func checkedRoutes(_ station: Station) -> [String] {
-        station.routes(toward: draft.direction).filter { !draft.hiddenRoutes.contains($0) }
+    /// Checked routes across both directions, as (direction, route).
+    private func checkedRoutes(_ station: Station) -> [(Direction, String)] {
+        station.directions.flatMap { d in
+            station.routes(toward: d).filter { draft.isChecked($0, d) }.map { (d, $0) }
+        }
+    }
+
+    private func isLastChecked(_ route: String, in station: Station) -> Bool {
+        let checked = checkedRoutes(station)
+        return checked.count == 1 && checked[0] == (draft.viewing, route)
     }
 
     private func label(_ station: Station, _ direction: Direction) -> String {
         direction == .north ? station.northLabel : station.southLabel
     }
 
-    /// Only directions with departures can be picked, and one of their routes stays on.
+    /// "Showing Uptown and Downtown." plus the last-route note when only one is checked.
+    private func routesFooter(_ station: Station) -> String {
+        let on = station.directions.filter { draft.directions.contains($0) }.map { label(station, $0) }
+        let note = checkedRoutes(station).count == 1 ? " At least one route stays on." : ""
+        return "Showing \(on.joined(separator: " and "))." + note
+    }
+
+    /// Only directions with departures count; the editor opens on the first direction that is on.
     private func keepDirectionValid() {
         guard let station else { return }
-        if !station.directions.contains(draft.direction) { draft.direction = station.directions[0] }
-        let departing = station.routes(toward: draft.direction)
-        if departing.allSatisfy(draft.hiddenRoutes.contains) { draft.hiddenRoutes.subtract(departing) }
+        if draft.directions.isDisjoint(with: station.directions) {
+            draft.directions = Set(station.directions)
+            draft.hiddenNorth = []
+            draft.hiddenSouth = []
+        }
+        if !station.directions.contains(draft.viewing) || !draft.directions.contains(draft.viewing) {
+            draft.viewing = station.directions.first(where: draft.directions.contains) ?? station.directions[0]
+        }
     }
 
-    private func isLastChecked(_ route: String, in station: Station) -> Bool {
-        checkedRoutes(station) == [route]
-    }
-
+    /// Checking a route in a direction that is off turns it on with only that route; unchecking a
+    /// direction's last route turns it off. The place's last checked route can't be unchecked.
     private func routeBinding(_ route: String, in station: Station) -> Binding<Bool> {
         Binding(
-            get: { !draft.hiddenRoutes.contains(route) },
+            get: { draft.isChecked(route, draft.viewing) },
             set: { on in
-                if on { draft.hiddenRoutes.remove(route) }
-                else if !isLastChecked(route, in: station) { draft.hiddenRoutes.insert(route) }
+                let d = draft.viewing
+                if on {
+                    if draft.directions.contains(d) {
+                        draft.setHidden(draft.hidden(d).subtracting([route]), for: d)
+                    } else {
+                        draft.directions.insert(d)
+                        draft.setHidden(Set(station.routes(toward: d)).subtracting([route]), for: d)
+                    }
+                } else if !isLastChecked(route, in: station) {
+                    draft.setHidden(draft.hidden(d).union([route]), for: d)
+                    if station.routes(toward: d).allSatisfy({ !draft.isChecked($0, d) }) {
+                        draft.directions.remove(d)
+                    }
+                }
             })
     }
 
@@ -227,8 +274,9 @@ struct PlaceEditorView: View {
             latitude: coordinate.latitude,
             longitude: coordinate.longitude,
             stationID: station.id,
-            direction: draft.direction,
-            hiddenRoutes: draft.hiddenRoutes.intersection(station.routes)))
+            directions: draft.directions.intersection(station.directions),
+            hiddenNorth: draft.hiddenNorth.intersection(station.routes),
+            hiddenSouth: draft.hiddenSouth.intersection(station.routes)))
         dismiss()
     }
 }
