@@ -98,11 +98,12 @@ public enum SourceResolver {
             StationCatalog.haversine($0.latitude, $0.longitude, place.latitude, place.longitude)
         }
         // A direction with no departures (a terminal's "Last Stop") falls back to the one that has them.
-        let direction = station.directions.contains(place.direction) ? place.direction : station.directions[0]
+        let wanted = [Direction.north, .south].first(where: place.directions.contains) ?? .north   // Task 2 replaces
+        let direction = station.directions.contains(wanted) ? wanted : station.directions[0]
         let departing = Set(station.routes(toward: direction))
         // PATH arrivals carry the feed's own ToNY/ToNJ label, so its routes aren't narrowed by direction:
         // a train the feed lists this way still shows even if the 33S/WTC rule doesn't expect it.
-        var shown = Set(station.mode == .path ? station.routes : Array(departing)).subtracting(place.hiddenRoutes)
+        var shown = Set(station.mode == .path ? station.routes : Array(departing)).subtracting(place.hidden(direction))
         if shown.isDisjoint(with: departing) { shown.formUnion(departing) }   // never hide every route
         return ResolvedBoard(station: station, direction: direction, allowedRoutes: shown,
                              place: place, meters: meters)
