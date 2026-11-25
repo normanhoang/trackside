@@ -59,10 +59,6 @@ struct SettingsView: View {
                         }
                         Slider(value: $model.settings.favoritesRadiusMeters, in: Self.radiusRange)
                     }
-                } footer: {
-                    Text("A saved place wins over the nearest station when you're this close to it.")
-                }
-                Section {
                     Toggle("Show ➤ / ♥ in widgets", isOn: $model.settings.showPlaceIcons)
                     Toggle("Vacation mode", isOn: $model.settings.vacationMode)
                 } header: {
@@ -72,6 +68,9 @@ struct SettingsView: View {
                         Each widget picks its own station: long-press it, then Edit Widget. \
                         ➤ Auto (a saved place you're near, else the nearest station), \
                         ♥ always one saved place.
+
+                        Favorites first within: a saved place wins over the nearest station when \
+                        you're this close to it.
 
                         Vacation mode: when the nearest station in "Auto widgets include" is over \
                         2 mi away, Auto widgets show "No transit nearby" and your first saved place.
