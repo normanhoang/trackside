@@ -6,6 +6,7 @@
   "mode": "subway",
   "name": "Astoria-Ditmars Blvd",
   "northLabel": "Last Stop",
+  "northRoutes": [],
   "routes": [
    "N",
    "W"
@@ -580,6 +581,7 @@
    "R"
   ],
   "southLabel": "Last Stop",
+  "southRoutes": [],
   "stopIDs": [
    "R45"
   ],
@@ -625,6 +627,10 @@
    "Q"
   ],
   "southLabel": "Southbound",
+  "southRoutes": [
+   "B",
+   "Q"
+  ],
   "stopIDs": [
    "D26"
   ],
@@ -903,6 +909,9 @@
    "Q"
   ],
   "southLabel": "Southbound",
+  "southRoutes": [
+   "Q"
+  ],
   "stopIDs": [
    "D40"
   ],
@@ -970,6 +979,7 @@
    "Q"
   ],
   "southLabel": "Last Stop",
+  "southRoutes": [],
   "stopIDs": [
    "D43"
   ],
@@ -1871,6 +1881,7 @@
    "Z"
   ],
   "southLabel": "Last Stop",
+  "southRoutes": [],
   "stopIDs": [
    "M23"
   ],
@@ -1892,6 +1903,7 @@
    "M"
   ],
   "southLabel": "Last Stop",
+  "southRoutes": [],
   "stopIDs": [
    "M01"
   ],
@@ -2375,6 +2387,7 @@
    "L"
   ],
   "southLabel": "Last Stop",
+  "southRoutes": [],
   "stopIDs": [
    "L29"
   ],
@@ -2413,6 +2426,7 @@
   "mode": "subway",
   "name": "Inwood-207 St",
   "northLabel": "Last Stop",
+  "northRoutes": [],
   "routes": [
    "A"
   ],
@@ -3195,6 +3209,9 @@
    "C"
   ],
   "southLabel": "Queens",
+  "southRoutes": [
+   "A"
+  ],
   "stopIDs": [
    "A55"
   ],
@@ -3342,6 +3359,7 @@
    "A"
   ],
   "southLabel": "Last Stop",
+  "southRoutes": [],
   "stopIDs": [
    "A65"
   ],
@@ -3422,6 +3440,9 @@
   "mode": "subway",
   "name": "Broad Channel",
   "northLabel": "Inbound",
+  "northRoutes": [
+   "A"
+  ],
   "routes": [
    "A",
    "H"
@@ -3515,6 +3536,7 @@
    "H"
   ],
   "southLabel": "Last Stop",
+  "southRoutes": [],
   "stopIDs": [
    "H15"
   ],
@@ -3641,6 +3663,7 @@
    "A"
   ],
   "southLabel": "Last Stop",
+  "southRoutes": [],
   "stopIDs": [
    "H11"
   ],
@@ -3658,6 +3681,7 @@
   "mode": "subway",
   "name": "Norwood-205 St",
   "northLabel": "Last Stop",
+  "northRoutes": [],
   "routes": [
    "D"
   ],
@@ -3679,6 +3703,9 @@
   "mode": "subway",
   "name": "Bedford Park Blvd",
   "northLabel": "Northbound",
+  "northRoutes": [
+   "D"
+  ],
   "routes": [
    "B",
    "D"
@@ -4230,6 +4257,9 @@
    "G"
   ],
   "southLabel": "Southbound",
+  "southRoutes": [
+   "F"
+  ],
   "stopIDs": [
    "F27"
   ],
@@ -4457,6 +4487,7 @@
   "mode": "subway",
   "name": "Jamaica-179 St",
   "northLabel": "Last Stop",
+  "northRoutes": [],
   "routes": [
    "F"
   ],
@@ -4607,6 +4638,10 @@
   "mode": "subway",
   "name": "Forest Hills-71 Av",
   "northLabel": "Outbound",
+  "northRoutes": [
+   "E",
+   "F"
+  ],
   "routes": [
    "E",
    "F",
@@ -4919,6 +4954,7 @@
   "mode": "subway",
   "name": "Jamaica Center-Parsons/Archer",
   "northLabel": "Last Stop",
+  "northRoutes": [],
   "routes": [
    "E",
    "J",
@@ -5196,6 +5232,7 @@
   "mode": "subway",
   "name": "Van Cortlandt Park-242 St",
   "northLabel": "Last Stop",
+  "northRoutes": [],
   "routes": [
    "1"
   ],
@@ -6247,6 +6284,7 @@
    "3"
   ],
   "southLabel": "Last Stop",
+  "southRoutes": [],
   "stopIDs": [
    "257"
   ],
@@ -6401,6 +6439,7 @@
    "5"
   ],
   "southLabel": "Last Stop",
+  "southRoutes": [],
   "stopIDs": [
    "247"
   ],
@@ -6418,6 +6457,7 @@
   "mode": "subway",
   "name": "Pelham Bay Park",
   "northLabel": "Last Stop",
+  "northRoutes": [],
   "routes": [
    "6"
   ],
@@ -6796,6 +6836,7 @@
   "mode": "subway",
   "name": "Woodlawn",
   "northLabel": "Last Stop",
+  "northRoutes": [],
   "routes": [
    "4"
   ],
@@ -7370,6 +7411,7 @@
   "mode": "subway",
   "name": "Wakefield-241 St",
   "northLabel": "Last Stop",
+  "northRoutes": [],
   "routes": [
    "2"
   ],
@@ -7391,6 +7433,9 @@
   "mode": "subway",
   "name": "Nereid Av",
   "northLabel": "Northbound",
+  "northRoutes": [
+   "2"
+  ],
   "routes": [
    "2",
    "5"
@@ -7787,6 +7832,7 @@
   "mode": "subway",
   "name": "Harlem-148 St",
   "northLabel": "Last Stop",
+  "northRoutes": [],
   "routes": [
    "3"
   ],
@@ -7917,6 +7963,7 @@
   "mode": "subway",
   "name": "Eastchester-Dyre Av",
   "northLabel": "Last Stop",
+  "northRoutes": [],
   "routes": [
    "5"
   ],
@@ -8022,6 +8069,7 @@
   "mode": "subway",
   "name": "Flushing-Main St",
   "northLabel": "Last Stop",
+  "northRoutes": [],
   "routes": [
    "7"
   ],
@@ -8369,6 +8417,7 @@
    "7"
   ],
   "southLabel": "Queens",
+  "southRoutes": [],
   "stopIDs": [
    "726"
   ],
@@ -8386,6 +8435,7 @@
   "mode": "subway",
   "name": "96 St",
   "northLabel": "Last Stop",
+  "northRoutes": [],
   "routes": [
    "Q"
   ],
@@ -8449,6 +8499,7 @@
   "mode": "subway",
   "name": "St George",
   "northLabel": "Last Stop",
+  "northRoutes": [],
   "routes": [
    "SI"
   ],
@@ -8852,6 +8903,7 @@
    "SI"
   ],
   "southLabel": "Last Stop",
+  "southRoutes": [],
   "stopIDs": [
    "S09"
   ],
@@ -9020,6 +9072,10 @@
   "mode": "subway",
   "name": "168 St-Washington Hts",
   "northLabel": "Uptown",
+  "northRoutes": [
+   "1",
+   "A"
+  ],
   "routes": [
    "1",
    "A",
@@ -9048,6 +9104,11 @@
   "mode": "subway",
   "name": "Court Sq",
   "northLabel": "Outbound",
+  "northRoutes": [
+   "7",
+   "E",
+   "F"
+  ],
   "routes": [
    "7",
    "E",
@@ -9181,6 +9242,12 @@
    "GS"
   ],
   "southLabel": "Downtown",
+  "southRoutes": [
+   "4",
+   "5",
+   "6",
+   "7"
+  ],
   "stopIDs": [
    "631",
    "723",
@@ -9208,6 +9275,19 @@
   "mode": "subway",
   "name": "Times Sq-42 St",
   "northLabel": "Uptown",
+  "northRoutes": [
+   "1",
+   "2",
+   "3",
+   "7",
+   "A",
+   "C",
+   "E",
+   "N",
+   "Q",
+   "R",
+   "W"
+  ],
   "routes": [
    "1",
    "2",
@@ -9445,6 +9525,11 @@
   "mode": "subway",
   "name": "14 St",
   "northLabel": "Uptown",
+  "northRoutes": [
+   "A",
+   "C",
+   "E"
+  ],
   "routes": [
    "A",
    "C",
@@ -9582,6 +9667,12 @@
    "Z"
   ],
   "southLabel": "Downtown",
+  "southRoutes": [
+   "4",
+   "5",
+   "J",
+   "Z"
+  ],
   "stopIDs": [
    "640",
    "M21"
@@ -9656,6 +9747,14 @@
    "W"
   ],
   "southLabel": "Brooklyn",
+  "southRoutes": [
+   "2",
+   "3",
+   "A",
+   "C",
+   "R",
+   "W"
+  ],
   "stopIDs": [
    "228",
    "A36",
@@ -9747,6 +9846,9 @@
   "mode": "subway",
   "name": "Franklin Av",
   "northLabel": "Last Stop",
+  "northRoutes": [
+   "C"
+  ],
   "routes": [
    "C",
    "FS"
@@ -9877,6 +9979,10 @@
    "W"
   ],
   "southLabel": "Downtown",
+  "southRoutes": [
+   "R",
+   "W"
+  ],
   "stopIDs": [
    "142",
    "R27"

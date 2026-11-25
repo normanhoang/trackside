@@ -289,3 +289,36 @@ private func jamaicaPlace() -> SavedPlace {
     let b = try #require(board(resolve(stamford, makeStore(), s)))
     #expect(b.station.id == "mnr-124")
 }
+
+// MARK: One-way stations
+
+@Test func savedPlaceAtTerminalUsesTheDepartingDirection() throws {
+    // Saved before the editor knew Flatbush Av only departs north ("Last Stop" was pickable).
+    let store = makeStore()
+    let p = SavedPlace(name: "Flatbush", latitude: 40.6328, longitude: -73.9475,
+                       stationID: "complex-359", direction: .south)
+    store.savedPlaces = [p]
+    let b = try #require(board(SourceResolver.resolve(.savedPlace(p.id), location: nil, store: store, catalog: catalog)))
+    #expect(b.direction == .north)
+    #expect(b.allowedRoutes == ["2", "5"])
+}
+
+@Test func savedPlaceRoutesFollowItsDirection() throws {
+    // Christopher St To NY: only 33S trains go that way; a hidden HOB doesn't matter.
+    let store = makeStore()
+    let p = SavedPlace(name: "Work", latitude: 40.7334, longitude: -74.0071,
+                       stationID: "path-CHR", direction: .north, hiddenRoutes: ["HOB"])
+    store.savedPlaces = [p]
+    let b = try #require(board(SourceResolver.resolve(.savedPlace(p.id), location: nil, store: store, catalog: catalog)))
+    #expect(b.allowedRoutes == ["33S"])
+}
+
+@Test func savedPlaceNeverHidesEveryRouteOfItsDirection() throws {
+    // Hidden while the place pointed To NJ, then switched To NY: the board still shows To NY trains.
+    let store = makeStore()
+    let p = SavedPlace(name: "Work", latitude: 40.7334, longitude: -74.0071,
+                       stationID: "path-CHR", direction: .north, hiddenRoutes: ["33S"])
+    store.savedPlaces = [p]
+    let b = try #require(board(SourceResolver.resolve(.savedPlace(p.id), location: nil, store: store, catalog: catalog)))
+    #expect(b.allowedRoutes == ["33S"])
+}

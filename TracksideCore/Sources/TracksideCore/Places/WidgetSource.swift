@@ -97,8 +97,12 @@ public enum SourceResolver {
         let meters = location.map {
             StationCatalog.haversine($0.latitude, $0.longitude, place.latitude, place.longitude)
         }
-        return ResolvedBoard(station: station, direction: place.direction,
-                             allowedRoutes: Set(station.routes).subtracting(place.hiddenRoutes),
+        // A direction with no departures (a terminal's "Last Stop") falls back to the one that has them.
+        let direction = station.directions.contains(place.direction) ? place.direction : station.directions[0]
+        let departing = Set(station.routes(toward: direction))
+        let shown = departing.subtracting(place.hiddenRoutes)
+        return ResolvedBoard(station: station, direction: direction,
+                             allowedRoutes: shown.isEmpty ? departing : shown,   // never hide every route
                              place: place, meters: meters)
     }
 }

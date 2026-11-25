@@ -30,10 +30,14 @@ public struct Station: Codable, Hashable, Sendable, Identifiable {
     public let northLabel: String    // "Uptown" / "To NY"
     public let southLabel: String    // "Downtown" / "To NJ"
     public let stopLabels: [String: [String]]   // PATH stations use [:]
+    /// Routes with trains leaving toward north / south (from MTA GTFS, scripts/build_direction_routes.py).
+    /// Absent means every route. A line's terminal leaves it out of the direction it ends in.
+    public let northRoutes: [String]?
+    public let southRoutes: [String]?
 
     public init(id: String, name: String, mode: Mode, stopIDs: [String], routes: [String],
                 latitude: Double, longitude: Double, northLabel: String, southLabel: String,
-                stopLabels: [String: [String]] = [:]) {
+                stopLabels: [String: [String]] = [:], northRoutes: [String]? = nil, southRoutes: [String]? = nil) {
         self.id = id
         self.name = name
         self.mode = mode
@@ -44,6 +48,26 @@ public struct Station: Codable, Hashable, Sendable, Identifiable {
         self.northLabel = northLabel
         self.southLabel = southLabel
         self.stopLabels = stopLabels
+        self.northRoutes = northRoutes
+        self.southRoutes = southRoutes
+    }
+
+    /// PATH line keys name the destination: 33S and WTC trains go to NY, the rest to NJ.
+    private static let pathToNY: Set<String> = ["33S", "WTC"]
+
+    /// Routes with trains leaving this station toward `direction`, in `routes` order.
+    public func routes(toward direction: Direction) -> [String] {
+        if mode == .path {
+            return routes.filter { Self.pathToNY.contains($0) == (direction == .north) }
+        }
+        guard let list = direction == .north ? northRoutes : southRoutes else { return routes }
+        return routes.filter(list.contains)
+    }
+
+    /// Directions with departures; both when the data has none (never empty).
+    public var directions: [Direction] {
+        let some = [Direction.north, .south].filter { !routes(toward: $0).isEmpty }
+        return some.isEmpty ? [.north, .south] : some
     }
 }
 

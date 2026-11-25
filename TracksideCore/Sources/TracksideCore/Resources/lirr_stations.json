@@ -68,7 +68,15 @@
   "longitude": -73.975671,
   "northLabel": "To the city",
   "southLabel": "From the city",
-  "stopLabels": {}
+  "stopLabels": {},
+  "northRoutes": [],
+  "southRoutes": [
+   "BAB",
+   "CTZ",
+   "FR",
+   "HEM",
+   "WH"
+  ]
  },
  {
   "id": "lirr-2",
@@ -101,7 +109,10 @@
   "longitude": -73.324056,
   "northLabel": "To the city",
   "southLabel": "From the city",
-  "stopLabels": {}
+  "stopLabels": {},
+  "southRoutes": [
+   "MTK"
+  ]
  },
  {
   "id": "lirr-225",
@@ -510,7 +521,8 @@
   "longitude": -73.750541,
   "northLabel": "To the city",
   "southLabel": "From the city",
-  "stopLabels": {}
+  "stopLabels": {},
+  "southRoutes": []
  },
  {
   "id": "lirr-59",
@@ -703,7 +715,8 @@
   "longitude": -73.975455,
   "northLabel": "To the city",
   "southLabel": "From the city",
-  "stopLabels": {}
+  "stopLabels": {},
+  "northRoutes": []
  },
  {
   "id": "lirr-72",
@@ -767,7 +780,8 @@
   "longitude": -72.363104,
   "northLabel": "To the city",
   "southLabel": "From the city",
-  "stopLabels": {}
+  "stopLabels": {},
+  "southRoutes": []
  },
  {
   "id": "lirr-77",
@@ -815,7 +829,8 @@
   "longitude": -73.625032,
   "northLabel": "To the city",
   "southLabel": "From the city",
-  "stopLabels": {}
+  "stopLabels": {},
+  "southRoutes": []
  },
  {
   "id": "lirr-85",
@@ -1009,7 +1024,18 @@
   "longitude": -73.80853,
   "northLabel": "To the city",
   "southLabel": "From the city",
-  "stopLabels": {}
+  "stopLabels": {},
+  "southRoutes": [
+   "BAB",
+   "FR",
+   "HEM",
+   "LB",
+   "MTK",
+   "OB",
+   "PJ",
+   "RON",
+   "WH"
+  ]
  },
  {
   "id": "lirr-107",
@@ -1179,7 +1205,8 @@
   "longitude": -73.664818,
   "northLabel": "To the city",
   "southLabel": "From the city",
-  "stopLabels": {}
+  "stopLabels": {},
+  "southRoutes": []
  },
  {
   "id": "lirr-118",
@@ -1197,7 +1224,8 @@
   "longitude": -73.957639,
   "northLabel": "To the city",
   "southLabel": "From the city",
-  "stopLabels": {}
+  "stopLabels": {},
+  "northRoutes": []
  },
  {
   "id": "lirr-125",
@@ -1410,7 +1438,8 @@
   "longitude": -71.953881,
   "northLabel": "To the city",
   "southLabel": "From the city",
-  "stopLabels": {}
+  "stopLabels": {},
+  "southRoutes": []
  },
  {
   "id": "lirr-130",
@@ -1545,7 +1574,8 @@
   "longitude": -73.534034,
   "northLabel": "To the city",
   "southLabel": "From the city",
-  "stopLabels": {}
+  "stopLabels": {},
+  "southRoutes": []
  },
  {
   "id": "lirr-163",
@@ -1587,7 +1617,8 @@
   "longitude": -73.993584,
   "northLabel": "To the city",
   "southLabel": "From the city",
-  "stopLabels": {}
+  "stopLabels": {},
+  "northRoutes": []
  },
  {
   "id": "lirr-165",
@@ -1635,7 +1666,8 @@
   "longitude": -73.052502,
   "northLabel": "To the city",
   "southLabel": "From the city",
-  "stopLabels": {}
+  "stopLabels": {},
+  "southRoutes": []
  },
  {
   "id": "lirr-171",
@@ -1651,7 +1683,8 @@
   "longitude": -73.687401,
   "northLabel": "To the city",
   "southLabel": "From the city",
-  "stopLabels": {}
+  "stopLabels": {},
+  "southRoutes": []
  },
  {
   "id": "lirr-175",
@@ -1718,7 +1751,13 @@
   "longitude": -73.10594,
   "northLabel": "To the city",
   "southLabel": "From the city",
-  "stopLabels": {}
+  "stopLabels": {},
+  "northRoutes": [
+   "RON"
+  ],
+  "southRoutes": [
+   "GP"
+  ]
  },
  {
   "id": "lirr-180",
@@ -1994,7 +2033,8 @@
   "longitude": -73.641644,
   "northLabel": "To the city",
   "southLabel": "From the city",
-  "stopLabels": {}
+  "stopLabels": {},
+  "southRoutes": []
  },
  {
   "id": "lirr-213",

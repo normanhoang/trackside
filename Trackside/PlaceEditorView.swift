@@ -96,15 +96,25 @@ struct PlaceEditorView: View {
                 }
                 stationSection
                 if let station {
-                    Section("Direction") {
-                        Picker("Direction", selection: $draft.direction) {
-                            Text(station.northLabel).tag(Direction.north)
-                            Text(station.southLabel).tag(Direction.south)
+                    Section {
+                        if station.directions.count > 1 {
+                            Picker("Direction", selection: $draft.direction) {
+                                Text(station.northLabel).tag(Direction.north)
+                                Text(station.southLabel).tag(Direction.south)
+                            }
+                            .pickerStyle(.segmented)
+                        } else {
+                            Text(label(station, draft.direction))
                         }
-                        .pickerStyle(.segmented)
+                    } header: {
+                        Text("Direction")
+                    } footer: {
+                        if station.directions.count == 1 {
+                            Text("Trains only leave this station in one direction.")
+                        }
                     }
                     Section {
-                        ForEach(station.routes, id: \.self) { route in
+                        ForEach(station.routes(toward: draft.direction), id: \.self) { route in
                             Toggle(isOn: routeBinding(route, in: station)) {
                                 HStack {
                                     if station.mode != .path {
@@ -124,6 +134,9 @@ struct PlaceEditorView: View {
                     }
                 }
             }
+            .onAppear(perform: keepDirectionValid)
+            .onChange(of: draft.stationID) { keepDirectionValid() }
+            .onChange(of: draft.direction) { keepDirectionValid() }
             .navigationTitle(isNew ? "New Place" : "Edit Place")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -178,7 +191,19 @@ struct PlaceEditorView: View {
     }
 
     private func checkedRoutes(_ station: Station) -> [String] {
-        station.routes.filter { !draft.hiddenRoutes.contains($0) }
+        station.routes(toward: draft.direction).filter { !draft.hiddenRoutes.contains($0) }
+    }
+
+    private func label(_ station: Station, _ direction: Direction) -> String {
+        direction == .north ? station.northLabel : station.southLabel
+    }
+
+    /// Only directions with departures can be picked, and one of their routes stays on.
+    private func keepDirectionValid() {
+        guard let station else { return }
+        if !station.directions.contains(draft.direction) { draft.direction = station.directions[0] }
+        let departing = station.routes(toward: draft.direction)
+        if departing.allSatisfy(draft.hiddenRoutes.contains) { draft.hiddenRoutes.subtract(departing) }
     }
 
     private func isLastChecked(_ route: String, in station: Station) -> Bool {

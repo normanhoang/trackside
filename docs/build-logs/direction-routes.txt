@@ -1,0 +1,40 @@
+## xcodebuild (iPhone 17 Simulator, iOS 26.5)
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Intermediates.noindex/Trackside.build/Debug-iphonesimulator/Trackside.build/Trackside.app.xcent --timestamp\=none --generate-entitlement-der /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/PlugIns/TracksideWidgets.appex (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/PlugIns/TracksideWidgets.appex -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Info.plist
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app -shallow-bundle -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+
+
+## swift test (TracksideCore)
+✔ Test threeStationsOnOneLineFetchEachFeedOnce() passed after 0.136 seconds.
+✔ Test timesSquareSevenTrainLabels() passed after 0.144 seconds.
+✔ Suite BoardBuilderTests passed after 0.164 seconds.
+✔ Test alertsFailureStillSavesArrivals() passed after 0.148 seconds.
+✔ Test railFeedFiveMinutesOldIsEstimated() passed after 0.146 seconds.
+✔ Suite FeedFreshnessTests passed after 0.165 seconds.
+✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.153 seconds.
+✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.160 seconds.
+✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.161 seconds.
+✔ Test railRefreshSharesOneDownload() passed after 0.164 seconds.
+✔ Test outcomeTellsUnchangedFeedFromFailedFetch() passed after 0.178 seconds.
+✔ Suite TransitClientTests passed after 0.195 seconds.
+✔ Test railRefreshFailureKeepsSnapshot() passed after 0.188 seconds.
+✔ Suite RailTests passed after 0.207 seconds.
+✔ Test run with 174 tests in 16 suites passed after 0.207 seconds.
+
+## python3 scripts/test_build_direction_routes.py
+Ran 7 tests in 0.001s
+
+OK
+
+## Simulator: Saved tab with a Flatbush Av place saved as South ('Last Stop') shows Manhattan-bound 2/5; Christopher St To NY shows only 33S.

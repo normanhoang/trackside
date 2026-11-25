@@ -174,7 +174,10 @@
   "longitude": -73.187076,
   "northLabel": "To the city",
   "southLabel": "From the city",
-  "stopLabels": {}
+  "stopLabels": {},
+  "northRoutes": [
+   "NH"
+  ]
  },
  {
   "id": "mnr-65",
@@ -566,7 +569,8 @@
   "longitude": -73.977056,
   "northLabel": "To the city",
   "southLabel": "From the city",
-  "stopLabels": {}
+  "stopLabels": {},
+  "northRoutes": []
  },
  {
   "id": "mnr-136",
@@ -1708,7 +1712,8 @@
   "longitude": -73.046126,
   "northLabel": "To the city",
   "southLabel": "From the city",
-  "stopLabels": {}
+  "stopLabels": {},
+  "northRoutes": []
  },
  {
   "id": "mnr-190",
