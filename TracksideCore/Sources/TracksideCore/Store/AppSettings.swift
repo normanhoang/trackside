@@ -18,6 +18,13 @@ public struct AppSettings: Codable, Hashable, Sendable {
         return both.isEmpty ? enabledModes : both
     }
 
+    /// The Nearby/Search filter's systems: the one picked, or for All (nil) every system on in Systems.
+    /// A picked system that has since been turned off falls back to All.
+    public func filterModes(_ filter: Mode?) -> Set<Mode> {
+        if let filter, enabledModes.contains(filter) { return [filter] }
+        return enabledModes
+    }
+
     public static let vacationThresholdMeters: Double = 3218.688   // 2 mi
     static let minRadiusMeters: Double = 60.96
     static let maxRadiusMeters: Double = 1609.344

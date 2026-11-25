@@ -99,13 +99,6 @@ struct NearbyView: View {
     }
 }
 
-extension AppSettings {
-    /// The Nearby/Search filter's stations: one system, or for All (nil) the effective Auto set.
-    func filterModes(_ filter: Mode?) -> Set<Mode> {
-        if let filter, enabledModes.contains(filter) { return [filter] }
-        return effectiveAutoModes
-    }
-}
 
 /// Nearby/Search system filter: "All" plus each system that's on. Two choices or fewer
 /// besides All → segmented; more → a menu ("All ▾").

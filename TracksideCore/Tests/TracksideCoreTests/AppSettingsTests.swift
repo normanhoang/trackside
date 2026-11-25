@@ -85,6 +85,23 @@ private func decode(_ json: String) throws -> AppSettings {
         #expect(s.effectiveAutoModes == [.lirr])
     }
 
+    // MARK: Nearby/Search filter
+
+    @Test func allFilterShowsEverySystemThatIsOn() {
+        var s = AppSettings()
+        s.autoModes = [.subway, .path]          // Auto widgets include doesn't narrow "All"
+        #expect(s.filterModes(nil) == Set(Mode.allCases))
+        s.enabledModes = [.subway, .path]
+        #expect(s.filterModes(nil) == [.subway, .path])
+    }
+
+    @Test func pickedFilterShowsOneSystemThatIsOn() {
+        var s = AppSettings()
+        #expect(s.filterModes(.mnr) == [.mnr])
+        s.enabledModes = [.subway]
+        #expect(s.filterModes(.mnr) == [.subway])   // a system that was turned off falls back to All
+    }
+
     @Test func greyedAutoModeKeepsValue() throws {
         var s = AppSettings()
         s.enabledModes = [.subway]

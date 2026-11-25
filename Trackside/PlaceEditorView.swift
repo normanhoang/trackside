@@ -51,9 +51,9 @@ struct PlaceDraft: Identifiable {
                     model: AppModel) -> PlaceDraft {
         let coord = coordinate ?? station.map(\.coordinate)
         let pick = station ?? coord.flatMap {
-            // Default pick follows "All" (the effective Auto set), so railroads appear only when asked.
+            // Default pick follows "All": every system on in Settings → Systems.
             model.catalog.nearest(latitude: $0.latitude, longitude: $0.longitude,
-                                  modes: model.settings.effectiveAutoModes, limit: 1).first?.station
+                                  modes: model.settings.filterModes(nil), limit: 1).first?.station
         }
         return PlaceDraft(name: name, coordinate: coord, stationID: pick?.id)
     }
