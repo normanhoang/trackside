@@ -143,7 +143,7 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $selection) {
-            ForEach(model.settings.tabs, id: \.self) { tab in
+            ForEach(AppTab.allCases, id: \.self) { tab in
                 NavigationStack { content(for: tab) }
                     .tabItem { Label(tab.title, systemImage: tab.icon) }
                     .tag(tab)
@@ -183,9 +183,6 @@ struct RootView: View {
                 model.activations += 1
             }
         }
-        .onChange(of: model.settings.tabs) { _, tabs in
-            if !tabs.contains(selection), let first = tabs.first { selection = first }
-        }
     }
 
     @ViewBuilder private func content(for tab: AppTab) -> some View {
@@ -212,7 +209,6 @@ struct RootView: View {
             else if let tab = AppTab(rawValue: raw) { selection = tab }
         }
         #endif
-        if !model.settings.tabs.contains(selection), let first = model.settings.tabs.first { selection = first }
         if location.status == .notDetermined {
             location.requestPermission()
         } else {
@@ -225,7 +221,7 @@ struct RootView: View {
         case .notDetermined:
             return
         case .denied, .restricted:
-            if model.settings.tabs.contains(.search) { selection = .search }
+            selection = .search
         default:
             location.refresh()
         }
@@ -244,6 +240,8 @@ struct RootView: View {
         askAddHome = true
     }
 }
+
+enum AppTab: String, CaseIterable { case nearby, saved, search }
 
 extension AppTab {
     var title: String {

@@ -40,8 +40,7 @@ struct TransitEntry: TimelineEntry {
     func rows(size: WidgetSize) -> [BoardRow]? {
         guard let board, let snapshot else { return nil }
         let rows = BoardBuilder.rows(snapshot: snapshot, station: board.station, direction: board.direction,
-                                     allowedRoutes: board.allowedRoutes, size: size, now: date,
-                                     label: settings.trainLabel)
+                                     allowedRoutes: board.allowedRoutes, size: size, now: date)
         if !freshness.canClaimNoTrains, rows.allSatisfy({ $0.times.isEmpty }) { return nil }
         return rows
     }
@@ -50,13 +49,12 @@ struct TransitEntry: TimelineEntry {
     var isOld: Bool { freshness == .clockOnly || freshness == .expired }
 
     /// Where the widget's station comes from: "➤" Auto (even when Auto picked a saved place),
-    /// "♥" a chosen saved place, "📌" a chosen station; none when icons are hidden.
+    /// "♥" a chosen saved place; none when icons are hidden.
     var placeIcon: String? {
         guard settings.showPlaceIcons else { return nil }
         switch source {
         case .auto: return "➤"
         case .savedPlace: return "♥"
-        case .station: return "📌"
         }
     }
 
@@ -69,8 +67,7 @@ struct TransitEntry: TimelineEntry {
         guard let snapshot else { return nil }
         // Absolute when old: the last entry stays up until iOS reloads, so "30m ago" would freeze.
         if isOld { return "as of \(USFormat.clock(snapshot.fetchedAt))" }
-        let text = USFormat.updated(fetchedAt: snapshot.fetchedAt, now: date, format: settings.updatedFormat)
-        return settings.updatedFormat == .exact ? "as of \(text)" : text
+        return USFormat.updated(fetchedAt: snapshot.fetchedAt, now: date)
     }
 
     static let placeholder = TransitEntry(date: .now, resolution: .needsSetup, snapshot: nil,

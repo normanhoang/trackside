@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 import TracksideCore
 
 /// A station's live board. With no pinned direction and Station display = Separate,
@@ -15,17 +14,6 @@ struct StationCardView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        if direction == nil && model.settings.stationDisplay == .separate {
-            VStack(spacing: 12) {
-                card(direction: .north)
-                card(direction: .south)
-            }
-        } else {
-            card(direction: direction)
-        }
-    }
-
-    private func card(direction: Direction?) -> some View {
         StationCard(station: station, direction: direction, allowedRoutes: allowedRoutes,
                     place: place, meters: meters, onHeart: onHeart)
     }
@@ -81,7 +69,7 @@ private struct StationCard: View {
                                 .background(.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
                         }
                     }
-                    Text(updatedText(snapshot, now: now, settings: settings))
+                    Text(updatedText(snapshot, now: now))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 } else {
@@ -158,7 +146,6 @@ private struct StationCard: View {
     private func mapsButton(@ViewBuilder label: () -> some View) -> some View {
         Button(action: openMaps, label: label)
             .buttonStyle(.plain)
-            .disabled(!model.settings.openMapsOnTap)
     }
 
     @ViewBuilder private var heartButton: some View {
@@ -195,10 +182,9 @@ private struct StationCard: View {
     }
 
     private func rows(_ snapshot: StationSnapshot, now: Date) -> [BoardRow] {
-        let label = model.settings.trainLabel
         func build(_ d: Direction?) -> [BoardRow] {
             BoardBuilder.rows(snapshot: snapshot, station: station, direction: d,
-                              allowedRoutes: allowedRoutes, size: .large, now: now, label: label)
+                              allowedRoutes: allowedRoutes, size: .large, now: now)
         }
         if direction != nil { return build(direction) }
         // Both directions: BoardBuilder caps .large at 4, so ask per direction and keep the soonest 6.
@@ -213,24 +199,13 @@ private struct StationCard: View {
         return snapshot.alerts.filter { !$0.routes.isDisjoint(with: routes) }
     }
 
-    private func updatedText(_ snapshot: StationSnapshot, now: Date, settings: AppSettings) -> String {
-        switch settings.updatedFormat {
-        case .exact: "as of " + USFormat.updated(fetchedAt: snapshot.fetchedAt, now: now, format: .exact)
-        case .relative: "Updated " + USFormat.updated(fetchedAt: snapshot.fetchedAt, now: now, format: .relative)
-        }
+    private func updatedText(_ snapshot: StationSnapshot, now: Date) -> String {
+        "Updated " + USFormat.updated(fetchedAt: snapshot.fetchedAt, now: now)
     }
 
     private func openMaps() {
-        let settings = model.settings
-        guard settings.openMapsOnTap else { return }
         let coord = "\(station.latitude),\(station.longitude)"
-        if settings.preferGoogleMaps,
-           let google = URL(string: "comgooglemaps://?daddr=\(coord)&directionsmode=walking"),
-           UIApplication.shared.canOpenURL(google) {
-            openURL(google)
-        } else if let apple = URL(string: "maps://?daddr=\(coord)&dirflg=w") {
-            openURL(apple)
-        }
+        if let apple = URL(string: "maps://?daddr=\(coord)&dirflg=w") { openURL(apple) }
     }
 }
 
@@ -264,7 +239,7 @@ struct BoardRowView: View {
                 .monospacedDigit()
                 .opacity(freshness == .estimated ? 0.5 : 1)
         } else if !row.times.isEmpty {
-            let strings = row.times.map { USFormat.trainTime($0, now: now, format: settings.timeFormat) }
+            let strings = row.times.map { USFormat.trainTime($0, now: now) }
             let rest = Text(strings.dropFirst().map { " · " + $0 }.joined()).foregroundStyle(.secondary)
             Text("\(Text(strings[0]).bold())\(rest)")
                 .monospacedDigit()

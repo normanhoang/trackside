@@ -88,7 +88,7 @@ struct TimesView: View {
             switch entry.freshness {
             case .expired: "--"
             case .clockOnly: USFormat.shortClock(time)
-            case .live, .estimated: USFormat.trainTime(time, now: entry.date, format: entry.settings.timeFormat)
+            case .live, .estimated: USFormat.trainTime(time, now: entry.date)
             }
         }
         HStack(spacing: 0) {
@@ -121,7 +121,7 @@ struct RailTimeView: View {
     }
 }
 
-/// ➤/♥/📌 + title, the "updated" text, and ↻.
+/// ➤/♥ + title, the "updated" text, and ↻.
 struct HeaderView: View {
     let entry: TransitEntry
     var showUpdated = true

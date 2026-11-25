@@ -22,7 +22,7 @@ struct RectangularView: View {
                 if let rows = entry.rows(size: .rectangular) {
                     ForEach(rows.prefix(entry.isVacation ? 1 : 2), id: \.self) { row in
                         RowView(row: row, entry: entry, badgeSize: 14,
-                                maxTimes: entry.settings.timeFormat == .clock || entry.freshness == .clockOnly ? 1 : 2)
+                                maxTimes: entry.freshness == .clockOnly ? 1 : 2)
                     }
                     .font(.caption)
                 } else {

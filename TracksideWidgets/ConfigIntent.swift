@@ -4,7 +4,7 @@ import TracksideCore
 
 struct TransitConfigIntent: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Trains"
-    static let description = IntentDescription("Live train times for a saved place, a station, or the nearest station.")
+    static let description = IntentDescription("Live train times for a saved place or the nearest station.")
 
     /// Nil (never picked) means Auto.
     @Parameter(title: "Show")
@@ -15,7 +15,8 @@ struct TransitConfigIntent: WidgetConfigurationIntent {
 }
 
 /// A widget source as an App Intents entity. The ID encodes the `WidgetSource`:
-/// `auto`, `auto-subway`, `auto-path`, `auto-lirr`, `auto-mnr`, `place.<uuid>`, `station.<stationID>.<N, S or ->`.
+/// `auto`, `auto-subway`, `auto-path`, `auto-lirr`, `auto-mnr`, `place.<uuid>`.
+/// IDs from removed pinned-station widgets (`station.…`) resolve to nil, so those widgets show Auto.
 struct SourceEntity: AppEntity {
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "Source"
     static var defaultQuery = SourceQuery()
@@ -43,12 +44,6 @@ struct SourceEntity: AppEntity {
                      subtitle: catalog.station(id: p.stationID)?.name)
     }
 
-    static func station(_ s: Station, direction: Direction?) -> SourceEntity {
-        let dir = direction.map { $0 == .north ? s.northLabel : s.southLabel } ?? "Both directions"
-        return SourceEntity(id: "station.\(s.id).\(direction?.rawValue ?? "-")", title: s.name,
-                            subtitle: "\(dir) · \(s.routes.joined(separator: " "))")
-    }
-
     /// Rebuilds an entity from its ID; nil when the place or station no longer exists.
     static func from(id: String, places: [SavedPlace], catalog: StationCatalog) -> SourceEntity? {
         if let a = autos.first(where: { $0.id == id }) { return a }
@@ -57,9 +52,6 @@ struct SourceEntity: AppEntity {
         case "place":
             guard parts.count == 2, let p = places.first(where: { $0.id.uuidString == parts[1] }) else { return nil }
             return place(p, catalog: catalog)
-        case "station":
-            guard parts.count == 3, let s = catalog.station(id: parts[1]) else { return nil }
-            return station(s, direction: Direction(rawValue: parts[2]))
         default:
             return nil
         }
@@ -74,8 +66,6 @@ struct SourceEntity: AppEntity {
         case "auto-mnr": return .auto(mode: .mnr)
         case "place":
             if parts.count == 2, let uuid = UUID(uuidString: parts[1]) { return .savedPlace(uuid) }
-        case "station":
-            if parts.count == 3 { return .station(id: parts[1], direction: Direction(rawValue: parts[2])) }
         default: break
         }
         return .auto(mode: nil)
@@ -97,14 +87,7 @@ struct SourceQuery: EntityStringQuery {
 
     func entities(matching string: String) async throws -> [SourceEntity] {
         let q = string.lowercased()
-        let fixed = try await suggestedEntities().filter { $0.title.lowercased().contains(q) }
-        let enabled = WidgetStore.shared.settings.enabledModes   // systems that are off are hidden
-        let stations = catalog.search(string, limit: 10, modes: enabled).flatMap { s in
-            [SourceEntity.station(s, direction: nil),
-             SourceEntity.station(s, direction: .north),
-             SourceEntity.station(s, direction: .south)]
-        }
-        return fixed + stations
+        return try await suggestedEntities().filter { $0.title.lowercased().contains(q) }
     }
 
     func defaultResult() async -> SourceEntity? { .auto }

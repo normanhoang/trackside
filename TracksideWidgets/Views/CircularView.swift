@@ -26,7 +26,7 @@ struct CircularView: View {
                         .font(.system(size: 9))
                         .minimumScaleFactor(0.7)
                         .lineLimit(1)
-                } else if !entry.isRail && entry.settings.timeFormat != .clock {
+                } else if !entry.isRail {
                     Text("min").font(.system(size: 10))
                 }
             }
@@ -39,9 +39,6 @@ struct CircularView: View {
         if entry.freshness == .expired { return "--" }
         let prefix = entry.freshness.isApproximate ? "≈" : ""
         if entry.isRail || entry.freshness == .clockOnly { return prefix + USFormat.shortClock(time) }   // "8:51": departure clock time
-        if entry.settings.timeFormat == .clock {
-            return prefix + USFormat.trainTime(time, now: entry.date, format: .clock)
-        }
-        return prefix + USFormat.trainTime(time, now: entry.date, format: .numberOnly)
+        return prefix + String(USFormat.minutes(until: time, now: entry.date))
     }
 }

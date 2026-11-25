@@ -37,15 +37,13 @@ enum LiveActivityController {
     static func update(with snapshot: StationSnapshot) async {
         await endFinished()
         let now = Date()
-        let settings = SharedStore.appGroup()?.settings ?? AppSettings()
         for activity in Activity<TrainActivityAttributes>.activities
         where activity.attributes.stationID == snapshot.stationID {
             let a = activity.attributes
             guard let station = StationCatalog.bundled.station(id: a.stationID) else { continue }
             // No upcoming trains in the new data: keep the last good times rather than blank the card.
             guard let row = BoardBuilder.tracked(route: a.route, direction: a.direction, label: a.label,
-                                                 snapshot: snapshot, station: station, now: now,
-                                                 trainLabel: settings.trainLabel),
+                                                 snapshot: snapshot, station: station, now: now),
                   !row.times.isEmpty else { continue }
             let state = TrainActivityAttributes.ContentState(times: row.times, fetchedAt: snapshot.fetchedAt,
                                                              tracks: row.tracks)
