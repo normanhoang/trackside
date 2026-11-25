@@ -41,9 +41,9 @@ public enum BoardBuilder {
     /// Never returns an empty array: if nothing is upcoming, a single "No trains" row.
     public static func rows(snapshot: StationSnapshot, station: Station, direction: Direction?,
                             allowedRoutes: Set<String>?, size: WidgetSize, now: Date,
-                            label: TrainLabel = .direction, catalog: StationCatalog = .bundled) -> [BoardRow] {
+                            catalog: StationCatalog = .bundled) -> [BoardRow] {
         let rows = allRows(snapshot: snapshot, station: station, direction: direction,
-                           allowedRoutes: allowedRoutes, now: now, label: label, catalog: catalog)
+                           allowedRoutes: allowedRoutes, now: now, catalog: catalog)
         guard !rows.isEmpty else {
             return [BoardRow(route: "", direction: direction ?? .north, label: "No trains",
                              times: [], hasAlert: false, colorHex: nil)]
@@ -55,7 +55,7 @@ public enum BoardBuilder {
     /// label (the first one if no label matches). Railroads: up to 3 departures with the same route,
     /// direction and last stop, with tracks. Nil when none is upcoming.
     public static func tracked(route: String, direction: Direction, label: String, snapshot: StationSnapshot,
-                               station: Station, now: Date, trainLabel: TrainLabel,
+                               station: Station, now: Date,
                                catalog: StationCatalog = .bundled) -> BoardRow? {
         if station.mode.isRail {
             let list = upcoming(snapshot: snapshot, direction: direction, allowedRoutes: [route], now: now)
@@ -67,7 +67,7 @@ public enum BoardBuilder {
                             colorHex: first.colorHex, tracks: list.map(\.track))
         }
         let candidates = allRows(snapshot: snapshot, station: station, direction: direction,
-                                 allowedRoutes: [route], now: now, label: trainLabel, catalog: catalog)
+                                 allowedRoutes: [route], now: now, catalog: catalog)
         return candidates.first { $0.label == label } ?? candidates.first
     }
 
@@ -82,9 +82,9 @@ public enum BoardBuilder {
 
     /// Uncapped rows, soonest first; empty when nothing is upcoming.
     private static func allRows(snapshot: StationSnapshot, station: Station, direction: Direction?,
-                                allowedRoutes: Set<String>?, now: Date, label: TrainLabel,
+                                allowedRoutes: Set<String>?, now: Date,
                                 catalog: StationCatalog) -> [BoardRow] {
-        struct Key: Hashable { let route: String; let direction: Direction; let label: String }
+        struct Key: Hashable { let route: String; let direction: Direction }
 
         let upcoming = upcoming(snapshot: snapshot, direction: direction, allowedRoutes: allowedRoutes, now: now)
 
@@ -100,10 +100,7 @@ public enum BoardBuilder {
         var order: [Key] = []
         var groups: [Key: [Arrival]] = [:]
         for a in upcoming {
-            // Only last-stop labels split rows; direction labels keep the old (route, direction) grouping.
-            let k = Key(route: a.route, direction: a.direction,
-                        label: label == .lastStop && station.mode == .subway
-                            ? rowLabel(for: a, station: station, style: label, catalog: catalog) : "")
+            let k = Key(route: a.route, direction: a.direction)
             if groups[k] == nil { order.append(k) }
             groups[k, default: []].append(a)
         }
@@ -115,25 +112,25 @@ public enum BoardBuilder {
             return BoardRow(
                 route: k.route,
                 direction: k.direction,
-                label: rowLabel(for: first, station: station, style: label, catalog: catalog),
+                label: directionLabel(for: first, station: station),
                 times: list.prefix(timesPerRow).map(\.time),
                 hasAlert: snapshot.alerts.contains { $0.routes.contains(k.route) },
                 colorHex: first.colorHex)
         }
     }
 
-    /// Railroads always use the trip's last stop (within the station's mode), whatever the Train label setting.
+    /// Railroads: the trip's last stop (within the station's mode), else the direction label.
     private static func railLabel(for a: Arrival, station: Station, catalog: StationCatalog) -> String {
-        rowLabel(for: a, station: station, style: .lastStop, catalog: catalog)
-    }
-
-    private static func rowLabel(for a: Arrival, station: Station, style: TrainLabel,
-                                 catalog: StationCatalog) -> String {
-        if station.mode == .path { return a.headsign }
-        if style == .lastStop, let last = a.lastStopID,
+        if let last = a.lastStopID,
            let name = catalog.stations.first(where: { $0.mode == station.mode && $0.stopIDs.contains(last) })?.name {
             return name
         }
+        return directionLabel(for: a, station: station)
+    }
+
+    /// PATH: the headsign. Subway: the platform's direction label ("Downtown", "Queens").
+    private static func directionLabel(for a: Arrival, station: Station) -> String {
+        if station.mode == .path { return a.headsign }
         let fallback = a.direction == .north ? station.northLabel : station.southLabel
         guard let labels = station.stopLabels[a.stopID], labels.count == 2 else { return fallback }
         let l = labels[a.direction == .north ? 0 : 1]

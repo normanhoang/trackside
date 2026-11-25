@@ -103,26 +103,6 @@ private func board(_ r: Resolution) -> ResolvedBoard? {
     #expect(board(SourceResolver.resolve(.auto(mode: .subway), location: nil, store: store, catalog: catalog))?.place?.id == h.id)
 }
 
-@Test func fixedStationBothDirections() throws {
-    let b = try #require(board(SourceResolver.resolve(.station(id: "path-CHR", direction: nil),
-                                                      location: nil, store: makeStore(), catalog: catalog)))
-    #expect(b.station.id == "path-CHR")
-    #expect(b.direction == nil)
-    #expect(b.allowedRoutes == nil)
-}
-
-@Test func fixedStationKeepsDirection() throws {
-    let b = try #require(board(SourceResolver.resolve(.station(id: "complex-441", direction: .north),
-                                                      location: nil, store: makeStore(), catalog: catalog)))
-    #expect(b.direction == .north)
-}
-
-@Test func unknownStationNeedsSetup() {
-    let r = SourceResolver.resolve(.station(id: "nope", direction: nil), location: nil,
-                                   store: makeStore(), catalog: catalog)
-    #expect(board(r) == nil)
-}
-
 @Test func savedPlaceWithDeletedIDNeedsSetup() {
     let store = makeStore()
     store.savedPlaces = [home()]
@@ -218,12 +198,11 @@ private let farAway = CodableLocation(latitude: 40.0, longitude: -75.5, at: t0)
     #expect(b!.meters! > AppSettings.vacationThresholdMeters)
 }
 
-@Test func savedPlaceAndStationSourcesNeverVacation() {
+@Test func savedPlaceSourceNeverVacation() {
     let store = makeStore()
     let h = home()
     store.savedPlaces = [h]
     #expect(board(resolve(farAway, store, source: .savedPlace(h.id))) != nil)
-    #expect(board(resolve(farAway, store, source: .station(id: "complex-441", direction: nil))) != nil)
 }
 
 @Test func harlemAutoPathReturnsPathBoardNotVacation() throws {
@@ -301,12 +280,6 @@ private func jamaicaPlace() -> SavedPlace {
     let b = try #require(board(resolve(jamaica, store, s)))
     #expect(b.station.mode == .subway)
     #expect(b.place == nil)
-}
-
-@Test func fixedStationIgnoresSystems() {
-    var s = AppSettings()
-    s.enabledModes = [.subway, .path, .mnr]
-    #expect(board(resolve(jamaica, makeStore(), s, source: .station(id: "lirr-102", direction: nil))) != nil)
 }
 
 @Test func vacationUsesAutoSystems() throws {

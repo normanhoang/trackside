@@ -37,29 +37,24 @@ import Testing
     // 2026-11-19T13:42:00Z
     private static let t = ISO8601DateFormatter().date(from: "2026-11-19T13:42:00Z")!
 
-    @Test func trainTimeFormats() {
+    @Test func trainTimeIsMinutes() {
         let time = Self.t.addingTimeInterval(240)
-        #expect(USFormat.trainTime(time, now: Self.t, format: .minutesWithM) == "4m")
-        #expect(USFormat.trainTime(time, now: Self.t, format: .numberOnly) == "4")
-        #expect(USFormat.trainTime(time, now: Self.t, format: .clock) == "8:46 AM")
+        #expect(USFormat.trainTime(time, now: Self.t) == "4m")
     }
 
     @Test func trainTimePastOrUnderAMinuteReadsZero() {
         for time in [Self.t.addingTimeInterval(-30), Self.t.addingTimeInterval(45)] {
-            #expect(USFormat.trainTime(time, now: Self.t, format: .minutesWithM) == "0m")
-            #expect(USFormat.trainTime(time, now: Self.t, format: .numberOnly) == "0")
-            #expect(USFormat.trainTime(time, now: Self.t, format: .clock) == USFormat.clock(time))
+            #expect(USFormat.trainTime(time, now: Self.t) == "0m")
         }
     }
 
     @Test func updatedFormats() {
         func rel(_ age: TimeInterval) -> String {
-            USFormat.updated(fetchedAt: Self.t.addingTimeInterval(-age), now: Self.t, format: .relative)
+            USFormat.updated(fetchedAt: Self.t.addingTimeInterval(-age), now: Self.t)
         }
         #expect(rel(30) == "now")
         #expect(rel(125) == "2m ago")
         #expect(rel(2 * 3600 + 300) == "2h ago")
-        #expect(USFormat.updated(fetchedAt: Self.t, now: Self.t.addingTimeInterval(500), format: .exact) == "8:42 AM")
     }
 
     // MARK: Rail (R2)

@@ -3,7 +3,6 @@ import Foundation
 public enum WidgetSource: Codable, Hashable, Sendable {
     case auto(mode: Mode?)
     case savedPlace(UUID)
-    case station(id: String, direction: Direction?)
 }
 
 public struct ResolvedBoard: Sendable {
@@ -36,10 +35,6 @@ public enum SourceResolver {
                                store: SharedStore, catalog: StationCatalog,
                                settings: AppSettings = AppSettings()) -> Resolution {
         switch source {
-        case .station(let id, let direction):
-            guard let station = catalog.station(id: id) else { return .needsSetup }
-            return .board(ResolvedBoard(station: station, direction: direction, allowedRoutes: nil,
-                                        place: nil, meters: nil))
         case .savedPlace(let id):
             guard let place = store.savedPlaces.first(where: { $0.id == id }),
                   let board = board(for: place, location: location, catalog: catalog)

@@ -9,17 +9,10 @@ private func decode(_ json: String) throws -> AppSettings {
 @Suite struct AppSettingsTests {
     @Test func defaults() {
         let s = AppSettings()
-        #expect(s.trainLabel == .direction)
-        #expect(s.stationDisplay == .one)
         #expect(s.favoritesRadiusMeters == 243.84)
         #expect(s.appColor == .system)
         #expect(s.widgetColorID == "black")
         #expect(s.showPlaceIcons && s.showAlerts && s.vacationMode)
-        #expect(s.timeFormat == .minutesWithM)
-        #expect(s.updatedFormat == .relative)
-        #expect(s.openMapsOnTap)
-        #expect(!s.preferGoogleMaps)
-        #expect(s.tabs == [.nearby, .saved, .search])
         #expect(AppSettings.vacationThresholdMeters == 3218.688)
     }
 
@@ -29,14 +22,14 @@ private func decode(_ json: String) throws -> AppSettings {
 
     @Test func partialObjectKeepsOtherDefaults() throws {
         var expected = AppSettings()
-        expected.timeFormat = .clock
-        #expect(try decode(#"{"timeFormat":"clock"}"#) == expected)
+        expected.widgetColorID = "pink"
+        #expect(try decode(#"{"widgetColorID":"pink"}"#) == expected)
     }
 
     @Test func unknownEnumValueFallsBackToFieldDefault() throws {
         var expected = AppSettings()
-        expected.updatedFormat = .exact
-        #expect(try decode(#"{"timeFormat":"bogus","updatedFormat":"exact"}"#) == expected)
+        expected.widgetColorID = "pink"
+        #expect(try decode(#"{"appColor":"bogus","widgetColorID":"pink"}"#) == expected)
     }
 
     @Test func radiusIsClamped() throws {
@@ -44,9 +37,11 @@ private func decode(_ json: String) throws -> AppSettings {
         #expect(try decode(#"{"favoritesRadiusMeters":5000}"#).favoritesRadiusMeters == 1609.344)
     }
 
-    @Test func emptyTabsDecodeToDefaultThree() throws {
-        #expect(try decode(#"{"tabs":[]}"#).tabs == [.nearby, .saved, .search])
-        #expect(try decode(#"{"tabs":["search","nearby"]}"#).tabs == [.search, .nearby])
+    @Test func removedKeysAreIgnored() throws {
+        let json = #"{"trainLabel":"lastStop","stationDisplay":"separate","timeFormat":"clock","updatedFormat":"exact","openMapsOnTap":false,"preferGoogleMaps":true,"tabs":["search"],"widgetColorID":"pink"}"#
+        var expected = AppSettings()
+        expected.widgetColorID = "pink"
+        #expect(try decode(json) == expected)
     }
 
     @Test func sharedStoreRoundTripsSettings() {
@@ -54,8 +49,7 @@ private func decode(_ json: String) throws -> AppSettings {
         let store = SharedStore(directory: dir)
         #expect(store.settings == AppSettings())
         var s = AppSettings()
-        s.trainLabel = .lastStop
-        s.tabs = [.saved]
+        s.appColor = .dark
         s.favoritesRadiusMeters = 500
         store.settings = s
         #expect(SharedStore(directory: dir).settings == s)

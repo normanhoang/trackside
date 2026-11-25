@@ -47,25 +47,16 @@ public enum USFormat {
         max(0, Int((until.timeIntervalSince(now) / 60).rounded(.down)))
     }
 
-    /// A train time per the user's format. Past or under-a-minute times read as 0.
-    public static func trainTime(_ time: Date, now: Date, format: TimeFormat) -> String {
-        let m = minutes(until: time, now: now)
-        switch format {
-        case .minutesWithM: return "\(m)m"
-        case .numberOnly: return "\(m)"
-        case .clock: return clock(time)
-        }
+    /// Minutes until the train, "4m". Past or under-a-minute times read as "0m".
+    public static func trainTime(_ time: Date, now: Date) -> String {
+        "\(minutes(until: time, now: now))m"
     }
 
-    /// "now" / "2m ago" / "2h ago", or the exact clock time.
-    public static func updated(fetchedAt: Date, now: Date, format: UpdatedFormat) -> String {
-        switch format {
-        case .exact: return clock(fetchedAt)
-        case .relative:
-            let age = max(0, now.timeIntervalSince(fetchedAt))
-            if age < 60 { return "now" }
-            if age < 3600 { return "\(Int(age / 60))m ago" }
-            return "\(Int(age / 3600))h ago"
-        }
+    /// "now" / "2m ago" / "2h ago".
+    public static func updated(fetchedAt: Date, now: Date) -> String {
+        let age = max(0, now.timeIntervalSince(fetchedAt))
+        if age < 60 { return "now" }
+        if age < 3600 { return "\(Int(age / 60))m ago" }
+        return "\(Int(age / 3600))h ago"
     }
 }

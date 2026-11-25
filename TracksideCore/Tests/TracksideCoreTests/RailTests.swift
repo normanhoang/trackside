@@ -138,7 +138,7 @@ private func tempStore() -> SharedStore {
         let mnrRows = BoardBuilder.rows(snapshot: StationSnapshot(stationID: stamford.id, arrivals: [toGCT],
                                                                   alerts: [], fetchedAt: railCapturedAt),
                                         station: stamford, direction: nil, allowedRoutes: nil, size: .large,
-                                        now: railCapturedAt, label: .lastStop, catalog: .bundled)
+                                        now: railCapturedAt, catalog: .bundled)
         #expect(mnrRows.map(\.label) == ["Grand Central"])
 
         // LIRR route "1" (Babylon) into Penn: LIRR stop "237" is also subway Grand Army Plaza.
@@ -148,7 +148,7 @@ private func tempStore() -> SharedStore {
         let lirrRows = BoardBuilder.rows(snapshot: StationSnapshot(stationID: jamaica.id, arrivals: [toPenn],
                                                                    alerts: [], fetchedAt: railCapturedAt),
                                          station: jamaica, direction: nil, allowedRoutes: nil, size: .large,
-                                         now: railCapturedAt, label: .lastStop, catalog: .bundled)
+                                         now: railCapturedAt, catalog: .bundled)
         #expect(lirrRows.map(\.label) == ["Penn Station"])
         #expect(!lirrRows.contains { $0.label == "Albertson" || $0.label == "Grand Army Plaza" })
     }

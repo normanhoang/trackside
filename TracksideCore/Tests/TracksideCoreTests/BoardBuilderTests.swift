@@ -130,31 +130,6 @@ private func build(_ s: StationSnapshot, st: Station = station, dir: Direction? 
         }
     }
 
-    @Test func lastStopLabelsUseCatalogNameAndSplitRows() {
-        func a(_ route: String, _ min: Double, last: String?) -> Arrival {
-            Arrival(route: route, direction: .south, stopID: "S1", tripID: "\(route)\(min)",
-                    headsign: "", time: at(min), lastStopID: last)
-        }
-        let s = snap([a("2", 1, last: "247"), a("3", 2, last: "257"), a("3", 3, last: "128"),
-                      a("3", 4, last: "257"), a("3", 5, last: nil), a("3", 6, last: "ZZZ")])
-        let rows = BoardBuilder.rows(snapshot: s, station: station, direction: nil, allowedRoutes: nil,
-                                     size: .large, now: now, label: .lastStop, catalog: .bundled)
-        #expect(rows.map(\.label) == ["Flatbush Av-Brooklyn College", "New Lots Av",
-                                       "34 St-Penn Station", "Downtown"])
-        #expect(rows.map(\.route) == ["2", "3", "3", "3"])
-        #expect(rows[1].times == [at(2), at(4)])
-        #expect(rows[3].times == [at(5), at(6)])
-    }
-
-    @Test func lastStopLabelLeavesPathHeadsign() {
-        let path = Station(id: "p", name: "P", mode: .path, stopIDs: ["CHR"], routes: ["WTC"],
-                           latitude: 0, longitude: 0, northLabel: "To NY", southLabel: "To NJ")
-        let s = snap([arr("WTC", .north, 1, head: "World Trade Center")])
-        let rows = BoardBuilder.rows(snapshot: s, station: path, direction: nil, allowedRoutes: nil,
-                                     size: .large, now: now, label: .lastStop)
-        #expect(rows.map(\.label) == ["World Trade Center"])
-    }
-
     // MARK: Rail rows (R2)
 
     private static let railNow = ISO8601DateFormatter().date(from: "2026-11-21T18:08:27Z")!
@@ -176,15 +151,6 @@ private func build(_ s: StationSnapshot, st: Station = station, dir: Direction? 
         #expect(rows.map(\.tracks) == [["8"], ["1"], ["7"], ["12"]])
     }
 
-    @Test func railRowsIgnoreTrainLabelSetting() throws {
-        let (s, st) = try jamaicaSnapshot()
-        let a = BoardBuilder.rows(snapshot: s, station: st, direction: nil, allowedRoutes: nil,
-                                  size: .medium, now: Self.railNow, label: .lastStop)
-        let b = BoardBuilder.rows(snapshot: s, station: st, direction: nil, allowedRoutes: nil,
-                                  size: .medium, now: Self.railNow, label: .direction)
-        #expect(a == b)
-    }
-
     @Test func railRowsFilterDirection() throws {
         let (s, st) = try jamaicaSnapshot()
         let rows = BoardBuilder.rows(snapshot: s, station: st, direction: .north, allowedRoutes: nil,
@@ -196,8 +162,7 @@ private func build(_ s: StationSnapshot, st: Station = station, dir: Direction? 
     @Test func trackedRailLine() throws {
         let (s, st) = try jamaicaSnapshot()
         let row = try #require(BoardBuilder.tracked(route: "RON", direction: .south, label: "Ronkonkoma",
-                                                    snapshot: s, station: st, now: Self.railNow,
-                                                    trainLabel: .direction))
+                                                    snapshot: s, station: st, now: Self.railNow))
         #expect(row.route == "RON")
         #expect(row.label == "Ronkonkoma")
         #expect(!row.times.isEmpty && row.times.count <= 3)
@@ -219,7 +184,7 @@ private func build(_ s: StationSnapshot, st: Station = station, dir: Direction? 
                                                      size: .large, now: now)
             .first { $0.route == "2" && $0.direction == .south })
         let row = try #require(BoardBuilder.tracked(route: "2", direction: .south, label: grouped.label,
-                                                    snapshot: s, station: st, now: now, trainLabel: .direction))
+                                                    snapshot: s, station: st, now: now))
         #expect(row == grouped)
         #expect(row.tracks.isEmpty)
     }
