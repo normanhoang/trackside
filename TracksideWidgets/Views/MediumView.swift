@@ -13,7 +13,7 @@ struct MediumView: View {
         if entry.board == nil {
             MessageView(entry: entry)
         } else {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: size == .largeWidget ? 10 : 6) {
                 HeaderView(entry: entry).font(.subheadline)
                 if entry.isVacation {
                     Text("No transit nearby").font(.caption2).opacity(0.7)
@@ -29,6 +29,8 @@ struct MediumView: View {
                 }
                 Spacer(minLength: 0)
             }
+            // Top-anchored: at big text sizes extra rows fall off the bottom, never the header.
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }
 }

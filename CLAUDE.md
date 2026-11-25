@@ -14,7 +14,7 @@ MTA and PATH feeds directly, and no API key is needed.
 - **Design (binding):** `docs/superpowers/specs/2026-11-19-nyc-transit-widget-design.md`
 - **Plan (task by task):** `docs/superpowers/plans/2026-11-19-nyc-transit-widget-v1.md`
 - **Rulings (binding; they override the plan text where they differ):** `docs/superpowers/rulings.md`
-- **Mockups:** `docs/mockups/v1-widgets.html` (and the `.png` next to it)
+- **Mockups:** `docs/mockups/v1-widgets.html` and `docs/mockups/large-widget.html` (each with a `.png` next to it; the large one's Inline widget was skipped)
 
 ## Layout
 

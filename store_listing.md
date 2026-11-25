@@ -110,7 +110,7 @@ It covers the NYC Subway, PATH, LIRR and Metro-North, using the agencies' own re
 WIDGETS THAT KNOW WHERE YOU ARE
 • Auto mode shows your saved place when you're there, or the nearest station
 • Or set a widget to one saved place, like your morning stop
-• Small and medium Home Screen widgets, plus Lock Screen widgets
+• Small, medium and large Home Screen widgets, plus Lock Screen widgets
 • Tap ↻ on the widget to refresh
 
 TRACK A TRAIN
@@ -168,7 +168,7 @@ smaller iPhones). Upload 3–10; the first one is the hero. Save them in
 
 Suggested set:
 
-1. Home Screen with a medium Auto widget and a small station widget (hero)
+1. Home Screen with a large Auto widget and a small saved-place widget (hero)
 2. Lock Screen with the rectangular widget and a Live Activity counting down
 3. Nearby tab at a busy station (Times Sq, or 110 St)
 4. A railroad station (Penn Station LIRR or Grand Central) showing time + track
@@ -205,7 +205,7 @@ No account or sign-in. The app shows live NYC Subway, PATH, LIRR and Metro-North
 
 Location ("While Using the App") is optional and used only on the device to find the nearest station. If you deny it, use the Search tab to pick a station. Outside New York the Nearby tab still lists the nearest New York stations, which may be far away; to see nearby boards, set the simulator or device location to Times Square (40.7559, -73.9871).
 
-Widgets: touch and hold the Home Screen or Lock Screen → Edit → Add Widget → Trackside. Edit Widget lets you choose Auto, a saved place, or a station.
+Widgets: touch and hold the Home Screen or Lock Screen → Edit → Add Widget → Trackside. Edit Widget lets you choose Auto (or Auto Subway, PATH, LIRR or Metro-North) or a saved place.
 
 Live Activity: in the app, tap any arrival row and choose "Track this". It counts down on the Lock Screen and in the Dynamic Island.
 
