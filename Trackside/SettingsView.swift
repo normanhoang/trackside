@@ -73,8 +73,8 @@ struct SettingsView: View {
                         ➤ Auto (a saved place you're near, else the nearest station), \
                         ♥ always one saved place.
 
-                        Vacation mode: when the nearest station is over 2 mi away, Auto widgets \
-                        show "No transit nearby" and your first saved place.
+                        Vacation mode: when the nearest station in "Auto widgets include" is over \
+                        2 mi away, Auto widgets show "No transit nearby" and your first saved place.
                         """)
                 }
                 Section {
