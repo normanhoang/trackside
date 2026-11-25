@@ -27,6 +27,15 @@ private func capturedAt() throws -> Date {
         #expect(threes.contains { $0.lastStopID == "257" })
     }
 
+    /// Like the railroads: a train ending its trip here is not a departure (Flatbush Av is the 2/5 terminal).
+    @Test func subwayTerminalShowsNoArrivingTrains() throws {
+        let now = try capturedAt()
+        let arrivals = try SubwayFeedParser.arrivals(from: fixture("nyct_gtfs.pb"), stopIDs: ["247"], now: now)
+        #expect(!arrivals.isEmpty)
+        #expect(arrivals.allSatisfy { $0.lastStopID != "247" })
+        #expect(arrivals.allSatisfy { $0.direction == .north })
+    }
+
     @Test func arrivalJSONWithoutLastStopDecodesNil() throws {
         let json = #"{"route":"1","direction":"N","stopID":"101","tripID":"t","headsign":"","time":100}"#
         let d = JSONDecoder()
@@ -199,7 +208,9 @@ private func capturedAt() throws -> Date {
             stu.arrival = event
             var tu = TransitRealtime_TripUpdate()
             tu.trip = trip
-            tu.stopTimeUpdate = [stu]
+            var end = stu   // a later stop, so `stop` isn't where the trip ends
+            end.stopID = "X99" + String(stop.suffix(1))
+            tu.stopTimeUpdate = [stu, end]
             var e = TransitRealtime_FeedEntity()
             e.id = route
             e.tripUpdate = tu

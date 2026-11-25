@@ -27,7 +27,8 @@ public enum SubwayFeedParser {
             for stu in update.stopTimeUpdate where stu.scheduleRelationship != .skipped {
                 guard let last = stu.stopID.last, last == "N" || last == "S" else { continue }
                 let parent = String(stu.stopID.dropLast())
-                guard stopIDs.contains(parent) else { continue }
+                // A train ending its trip here isn't a departure (as for the railroads).
+                guard stopIDs.contains(parent), parent != lastStop else { continue }
                 let event = stu.hasArrival && stu.arrival.hasTime ? stu.arrival : stu.departure
                 guard event.hasTime else { continue }
                 let time = Date(timeIntervalSince1970: TimeInterval(event.time))
