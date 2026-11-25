@@ -9,8 +9,8 @@ struct TransitWidget: Widget {
             TransitWidgetView(entry: entry)
         }
         .configurationDisplayName("Trains")
-        .description("Live subway, PATH, LIRR and Metro-North times for a saved place, a station, or the nearest station.")
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular])
+        .description("Live subway, PATH, LIRR and Metro-North times for a saved place or the nearest station.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryCircular])
     }
 }
 
@@ -28,6 +28,8 @@ struct TransitWidgetView: View {
                 .containerBackground(for: .widget) { Color.clear }
         case .systemMedium:
             MediumView(entry: entry).homeScreenStyle(entry.settings)
+        case .systemLarge:
+            MediumView(entry: entry, size: .largeWidget).homeScreenStyle(entry.settings)
         default:
             SmallView(entry: entry).homeScreenStyle(entry.settings)
         }

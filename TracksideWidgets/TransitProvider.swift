@@ -116,6 +116,7 @@ private extension WidgetFamily {
         switch self {
         case .systemSmall: "small"
         case .systemMedium: "medium"
+        case .systemLarge: "large"
         case .accessoryRectangular: "rectangular"
         case .accessoryCircular: "circular"
         default: String(describing: self)

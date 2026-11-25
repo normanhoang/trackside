@@ -115,6 +115,19 @@ private func build(_ s: StationSnapshot, st: Station = station, dir: Direction? 
         #expect(rows.map(\.colorHex) == ["D93A30", "4D92FB"])
     }
 
+    @Test func largeWidgetShowsEightRowsAndAppCardsStayAtFour() {
+        let routes = ["1", "2", "3", "4", "5", "6", "7", "A", "C", "E"]
+        let s = snap(routes.enumerated().map { i, r in arr(r, .north, Double(i + 1)) })
+        let wide = Station(id: "w", name: "W", mode: .subway, stopIDs: ["S1"], routes: routes,
+                           latitude: 0, longitude: 0, northLabel: "Uptown", southLabel: "Downtown")
+        func count(_ size: WidgetSize) -> Int {
+            BoardBuilder.rows(snapshot: s, station: wide, direction: nil, allowedRoutes: nil, size: size, now: now).count
+        }
+        #expect(count(.largeWidget) == 8)
+        #expect(count(.large) == 4)
+        #expect(count(.medium) == 4)
+    }
+
     @Test func routesByDirectionFiltersPerDirection() {
         let s = snap([arr("2", .north, 1), arr("3", .north, 2), arr("3", .south, 3)])
         let rows = BoardBuilder.rows(snapshot: s, station: station, direction: nil, allowedRoutes: nil,

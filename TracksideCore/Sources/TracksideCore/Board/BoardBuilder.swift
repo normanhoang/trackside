@@ -1,6 +1,8 @@
 import Foundation
 
-public enum WidgetSize: Sendable { case small, medium, large, circular, rectangular }
+/// Row caps. `.large` is the app's station cards (asked per direction); `.largeWidget` is the
+/// Home Screen large widget.
+public enum WidgetSize: Sendable { case small, medium, large, largeWidget, circular, rectangular }
 
 public struct BoardRow: Hashable, Sendable {
     public let route: String
@@ -30,6 +32,7 @@ public enum BoardBuilder {
         switch size {
         case .small: 3
         case .medium, .large: 4
+        case .largeWidget: 8
         case .rectangular: 2
         case .circular: 1
         }

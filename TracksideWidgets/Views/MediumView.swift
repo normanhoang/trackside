@@ -2,8 +2,12 @@ import SwiftUI
 import WidgetKit
 import TracksideCore
 
+/// Medium and Large Home Screen widgets: the same layout, 4 or 8 rows.
 struct MediumView: View {
     let entry: TransitEntry
+    var size: WidgetSize = .medium
+
+    private var maxRows: Int { size == .largeWidget ? 8 : 4 }
 
     var body: some View {
         if entry.board == nil {
@@ -14,8 +18,8 @@ struct MediumView: View {
                 if entry.isVacation {
                     Text("No transit nearby").font(.caption2).opacity(0.7)
                 }
-                if let rows = entry.rows(size: .medium) {
-                    ForEach(rows.prefix(entry.isVacation ? 3 : 4), id: \.self) { row in
+                if let rows = entry.rows(size: size) {
+                    ForEach(rows.prefix(entry.isVacation ? maxRows - 1 : maxRows), id: \.self) { row in
                         RowView(row: row, entry: entry,
                                 maxTimes: entry.freshness == .clockOnly ? 2 : 3)
                     }
