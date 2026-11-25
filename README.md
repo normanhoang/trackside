@@ -20,10 +20,9 @@ feeds directly. Distances are in ft/mi and times use a 12-hour clock.
 Two settings control which systems show up:
 
 - **Systems:** four switches, all on by default; at least one must stay on. A
-  system that is off is hidden from Nearby, Search, the Nearby/Search filter,
-  Edit Widget station choices and plain Auto. Things you picked on purpose
-  keep working: a widget set to a specific station, a saved place, a running
-  Live Activity. An "Auto Subway" / "Auto PATH" / "Auto LIRR" /
+  system that is off is hidden from Nearby, Search, the Nearby/Search filter
+  and plain Auto. Things you picked on purpose keep working: a saved place and
+  a running Live Activity. An "Auto Subway" / "Auto PATH" / "Auto LIRR" /
   "Auto Metro-North" widget whose system is off shows "Turn on MTA Subway in
   Settings" (or PATH, LIRR, Metro-North).
 - **Auto widgets include:** four switches, one global choice for every Auto
@@ -31,6 +30,9 @@ Two settings control which systems show up:
   is off in Systems is greyed out here and excluded. The effective Auto set is
   Auto include ∩ Systems; if that is empty, Auto uses every enabled system and
   Settings says so in a footer.
+
+On Nearby and Search, **"All"** shows every system that is on in Systems;
+"Auto widgets include" affects only Auto widgets (ruling R26).
 
 Plain **Auto** picks the nearest station among the effective Auto set. A saved
 place still wins when you're near it, for any enabled system. **Vacation

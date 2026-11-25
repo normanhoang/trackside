@@ -172,6 +172,8 @@ AUTO WIDGETS INCLUDE
 
 ### Nearby and Search (Norman picked: hide railroads unless asked)
 
+> Superseded by ruling R26 (2026-11-25): "All" is now every system on in Systems.
+
 - **"All" = the effective Auto set**, not every enabled system. With the
   defaults, Nearby and Search behave exactly as today for city riders.
 - The filter lists every system that is on in Systems; picking LIRR or

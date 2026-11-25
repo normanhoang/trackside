@@ -5,7 +5,7 @@ import TracksideCore
 struct NearbyView: View {
     @Environment(AppModel.self) private var model
     @Environment(LocationService.self) private var location
-    /// nil = All (the effective Auto set).
+    /// nil = All (every system on in Settings → Systems, R26).
     @State private var modeFilter: Mode? = NearbyView.initialFilter
     @State private var draft: PlaceDraft?
     @State private var favorite: ResolvedBoard?

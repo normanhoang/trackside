@@ -203,7 +203,7 @@ show the MTA map or MTA logos in any screenshot.
 ```
 No account or sign-in. The app shows live NYC Subway, PATH, LIRR and Metro-North arrival times from the agencies' public real-time feeds.
 
-Location ("While Using the App") is optional and used only on the device to find the nearest station. If you deny it, use the Search tab to pick a station. Outside New York the Nearby tab says no transit is nearby; to see full boards, set the simulator or device location to Times Square (40.7559, -73.9871).
+Location ("While Using the App") is optional and used only on the device to find the nearest station. If you deny it, use the Search tab to pick a station. Outside New York the Nearby tab still lists the nearest New York stations, which may be far away; to see nearby boards, set the simulator or device location to Times Square (40.7559, -73.9871).
 
 Widgets: touch and hold the Home Screen or Lock Screen → Edit → Add Widget → Trackside. Edit Widget lets you choose Auto, a saved place, or a station.
 

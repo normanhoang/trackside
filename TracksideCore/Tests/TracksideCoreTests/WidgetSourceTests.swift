@@ -272,6 +272,16 @@ private func jamaicaPlace() -> SavedPlace {
     #expect(b.station.id == "lirr-102")
 }
 
+/// Nearby "All" shows a saved Metro-North place while Auto include is only Subway + PATH (R26).
+@Test func savedMetroNorthPlaceWinsWithRailOutOfAuto() throws {
+    let store = makeStore()
+    store.savedPlaces = [SavedPlace(name: "Stamford", latitude: stamford.latitude, longitude: stamford.longitude,
+                                    stationID: "mnr-124")]
+    let b = try #require(board(resolve(stamford, store)))
+    #expect(b.station.id == "mnr-124")
+    #expect(b.place?.name == "Stamford")
+}
+
 @Test func savedPlaceOfDisabledSystemDoesNotWinAuto() throws {
     let store = makeStore()
     store.savedPlaces = [jamaicaPlace()]
