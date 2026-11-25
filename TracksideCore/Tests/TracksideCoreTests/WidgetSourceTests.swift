@@ -395,3 +395,13 @@ private func jamaicaPlace() -> SavedPlace {
     #expect(b.routesByDirection?[.north]?.contains("HOB") == true)
     #expect(b.routesByDirection?[.south]?.contains("HOB") == false)
 }
+
+@Test func oldLastStopPlaceBoardKeepsHiddenRoutes() throws {
+    let store = makeStore()
+    let p = SavedPlace(name: "Flatbush", latitude: 40.6328, longitude: -73.9475,
+                       stationID: "complex-359", direction: .south, hiddenRoutes: ["5"])
+    store.savedPlaces = [p]
+    let b = try #require(board(SourceResolver.resolve(.savedPlace(p.id), location: nil, store: store, catalog: catalog)))
+    #expect(b.direction == .north)
+    #expect(b.routesByDirection == [.north: ["2"]])
+}

@@ -100,23 +100,13 @@ public enum SourceResolver {
         let meters = location.map {
             StationCatalog.haversine($0.latitude, $0.longitude, place.latitude, place.longitude)
         }
-        // Only directions with departures count (a terminal's "Last Stop" doesn't); none left = all of them.
-        let wanted = place.directions.intersection(station.directions)
-        let on = station.directions.filter { wanted.isEmpty || wanted.contains($0) }
-        let hidden: (Direction) -> Set<String> = { wanted.isEmpty ? [] : place.hidden($0) }
+        let place = place.normalized(for: station)   // same rule as the editor
         // PATH arrivals carry the feed's own ToNY/ToNJ label, so its routes aren't narrowed by direction:
         // a train the feed lists this way still shows even if the 33S/WTC rule doesn't expect it.
-        func base(_ d: Direction) -> Set<String> {
-            Set(station.mode == .path ? station.routes : station.routes(toward: d))
-        }
         var shown: [Direction: Set<String>] = [:]
-        for d in on {
-            let routes = base(d).subtracting(hidden(d))
-            // A direction is on while one of the routes the editor lists for it is checked.
-            if !routes.isDisjoint(with: station.routes(toward: d)) { shown[d] = routes }
-        }
-        if shown.isEmpty {   // never hide every route
-            for d in on { shown[d] = base(d).subtracting(hidden(d)).union(station.routes(toward: d)) }
+        for d in place.directions {
+            shown[d] = Set(station.mode == .path ? station.routes : station.routes(toward: d))
+                .subtracting(place.hidden(d))
         }
         return ResolvedBoard(station: station, direction: shown.count == 1 ? shown.keys.first : nil,
                              allowedRoutes: shown.values.reduce(into: Set<String>()) { $0.formUnion($1) },

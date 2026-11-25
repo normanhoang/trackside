@@ -39,3 +39,8 @@ Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhl
 ✔ Test run with 190 tests in 18 suites passed after 0.212 seconds.
 
 ## Simulator: Saved tab — both-direction place at 110 St shows mixed Uptown/Downtown rows with no direction label; old-format Flatbush place (direction S) shows Manhattan-bound 2/5.
+
+## Final-review fix: SavedPlace.normalized shared by board and editor
+✔ Suite RailTests passed after 0.214 seconds.
+✔ Test run with 194 tests in 19 suites passed after 0.214 seconds.
+** BUILD SUCCEEDED **

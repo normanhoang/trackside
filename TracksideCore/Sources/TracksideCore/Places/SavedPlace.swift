@@ -56,6 +56,29 @@ public struct SavedPlace: Codable, Hashable, Sendable, Identifiable {
         if d == .north { hiddenNorth = routes } else { hiddenSouth = routes }
     }
 
+    /// The place as it applies at `station`, shared by the board and the editor so both show the same:
+    /// - only directions with departures count; if none is left (an old "Last Stop" choice), the station's
+    ///   directions take over, keeping every route the place had hidden;
+    /// - a direction with none of its listed routes (`routes(toward:)`) checked is off;
+    /// - if that leaves nothing on, the listed routes come back on, so the board is never blank.
+    public func normalized(for station: Station) -> SavedPlace {
+        var p = self
+        let wanted = directions.intersection(station.directions)
+        var on = station.directions.filter { wanted.isEmpty || wanted.contains($0) }
+        if wanted.isEmpty {
+            let hides = hiddenNorth.union(hiddenSouth)
+            for d in on { p.setHidden(hides, for: d) }
+        }
+        let checked = on.filter { d in station.routes(toward: d).contains { !p.hidden(d).contains($0) } }
+        if checked.isEmpty {
+            for d in on { p.setHidden(p.hidden(d).subtracting(station.routes(toward: d)), for: d) }
+        } else {
+            on = checked
+        }
+        p.directions = Set(on)
+        return p
+    }
+
     private enum CodingKeys: String, CodingKey {
         case id, name, latitude, longitude, radiusMeters, stationID, directions, hiddenNorth, hiddenSouth
         case direction, hiddenRoutes   // legacy, read only

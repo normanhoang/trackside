@@ -38,3 +38,32 @@ import Testing
         #expect(p.hiddenNorth == ["2"] && p.hiddenSouth.isEmpty)
     }
 }
+
+/// One rule for "which directions are on" shared by the board and the editor.
+@Suite struct SavedPlaceNormalizedTests {
+    private func station(_ id: String) throws -> Station { try #require(StationCatalog.bundled.station(id: id)) }
+
+    @Test func oldLastStopPlaceKeepsItsHiddenRoutes() throws {
+        // Saved as Downtown at Flatbush Av (no departures that way) with the 5 hidden.
+        let p = SavedPlace(name: "F", latitude: 0, longitude: 0, stationID: "complex-359", direction: .south, hiddenRoutes: ["5"])
+        let n = p.normalized(for: try station("complex-359"))
+        #expect(n.directions == [.north])
+        #expect(n.hidden(.north) == ["5"])
+    }
+
+    @Test func directionWithNothingCheckedIsTurnedOff() throws {
+        let p = SavedPlace(name: "X", latitude: 0, longitude: 0, stationID: "complex-441",
+                           hiddenNorth: ["2", "3"], hiddenSouth: ["3"])
+        let n = p.normalized(for: try station("complex-441"))
+        #expect(n.directions == [.south])
+        #expect(n.hidden(.south) == ["3"])
+    }
+
+    @Test func nothingCheckedAnywhereRestoresListedRoutes() throws {
+        let p = SavedPlace(name: "X", latitude: 0, longitude: 0, stationID: "complex-441", direction: .south,
+                           hiddenRoutes: ["2", "3"])
+        let n = p.normalized(for: try station("complex-441"))
+        #expect(n.directions == [.south])
+        #expect(n.hidden(.south).isEmpty)
+    }
+}

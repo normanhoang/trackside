@@ -230,14 +230,16 @@ struct PlaceEditorView: View {
         return "Showing \(on.joined(separator: " and "))." + note
     }
 
-    /// Only directions with departures count; the editor opens on the first direction that is on.
+    /// Applies the core rule (`SavedPlace.normalized`) so the editor shows what the board shows,
+    /// then opens on the first direction that is on.
     private func keepDirectionValid() {
         guard let station else { return }
-        if draft.directions.isDisjoint(with: station.directions) {
-            draft.directions = Set(station.directions)
-            draft.hiddenNorth = []
-            draft.hiddenSouth = []
-        }
+        let n = SavedPlace(id: draft.id, name: draft.name, latitude: 0, longitude: 0, stationID: station.id,
+                           directions: draft.directions, hiddenNorth: draft.hiddenNorth,
+                           hiddenSouth: draft.hiddenSouth).normalized(for: station)
+        draft.directions = n.directions
+        draft.hiddenNorth = n.hiddenNorth
+        draft.hiddenSouth = n.hiddenSouth
         if !station.directions.contains(draft.viewing) || !draft.directions.contains(draft.viewing) {
             draft.viewing = station.directions.first(where: draft.directions.contains) ?? station.directions[0]
         }
