@@ -1,8 +1,7 @@
 import SwiftUI
 import TracksideCore
 
-/// A station's live board. With no pinned direction and Station display = Separate,
-/// it renders one card per direction.
+/// A station's live board: one card, both directions mixed unless a direction is given.
 struct StationCardView: View {
     let station: Station
     var direction: Direction? = nil

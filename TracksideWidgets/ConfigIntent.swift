@@ -44,7 +44,7 @@ struct SourceEntity: AppEntity {
                      subtitle: catalog.station(id: p.stationID)?.name)
     }
 
-    /// Rebuilds an entity from its ID; nil when the place or station no longer exists.
+    /// Rebuilds an entity from its ID; nil when the place no longer exists.
     static func from(id: String, places: [SavedPlace], catalog: StationCatalog) -> SourceEntity? {
         if let a = autos.first(where: { $0.id == id }) { return a }
         let parts = id.split(separator: ".", omittingEmptySubsequences: false).map(String.init)

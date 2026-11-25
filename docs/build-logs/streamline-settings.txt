@@ -39,3 +39,10 @@ ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Tr
 ✔ Test run with 163 tests in 15 suites passed after 0.205 seconds.
 
 ## Simulator: Settings (no Train label/Both directions/Time format/Last updated sections), Search ('Search any station by name.'), Nearby (Direction labels, Nm times, 'Updated now') checked by screenshot.
+
+## Final-review fix: xcodegen + xcodebuild after removing comgooglemaps
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/normanhoang/repos/trackside/Trackside.xcodeproj
+** BUILD SUCCEEDED **
+✔ Test run with 163 tests in 15 suites passed after 0.262 seconds.

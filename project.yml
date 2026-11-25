@@ -47,8 +47,6 @@ targets:
         NSLocationWhenInUseUsageDescription: "Finds the nearest subway, PATH, LIRR or Metro-North station to show live train times."
         NSSupportsLiveActivities: true
         ITSAppUsesNonExemptEncryption: false
-        LSApplicationQueriesSchemes:
-          - comgooglemaps
   TracksideWidgets:
     type: app-extension
     platform: iOS
