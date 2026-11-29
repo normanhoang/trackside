@@ -157,9 +157,9 @@ access: **No**. User-generated content / messaging: **No**. Result: **4+**.
 
 ## 8. Screenshots
 
-Required: **6.9" iPhone, 1320 × 2868** portrait (Apple scales it down for
-smaller iPhones). Upload 3–10; the first one is the hero. Save them in
-`docs/appstore/screenshots/`.
+Upload to the **iPhone 6.5" Display** section at **1242 × 2688** portrait
+(the same size as the fin_app screenshots). Upload 3–10; the first one is the
+hero. Save them in `docs/appstore/screenshots/`.
 
 Suggested set:
 
@@ -181,12 +181,14 @@ xcrun simctl install <UDID> ~/Library/Developer/Xcode/DerivedData/Trackside-*/Bu
 xcrun simctl location <UDID> set 40.7559,-73.9871                # Times Sq
 xcrun simctl launch <UDID> com.normanhoang.trackside
 xcrun simctl io <UDID> screenshot docs/appstore/screenshots/1-nearby.png
-sips -g pixelWidth -g pixelHeight docs/appstore/screenshots/1-nearby.png   # expect 1320 x 2868
+sips -g pixelWidth -g pixelHeight docs/appstore/screenshots/1-nearby.png   # 1320 x 2868 from the Pro Max
+sips --resampleWidth 1242 docs/appstore/screenshots/1-nearby.png           # then 1242 x 2698
+sips -c 2688 1242 docs/appstore/screenshots/1-nearby.png                   # trim to 1242 x 2688
 ```
 
 Widgets and the Live Activity need taps (Edit mode, "Track this"), so add them
 by hand in that Simulator, or take those two shots on your iPhone and resize
-them to 1320 × 2868. Take them at a busy hour so the boards are full. Don't
+them to 1242 × 2688. Take them at a busy hour so the boards are full. Don't
 show the MTA map or MTA logos in any screenshot.
 
 ## 9. App Review Information
@@ -246,7 +248,7 @@ debug builds.
 - ☐ Privacy + support pages hosted and opened in a browser
 - ☐ App Information, pricing, description, keywords, promo text pasted
 - ☐ Age rating 4+, App Privacy "Data Not Collected"
-- ☐ 3–10 screenshots at 1320 × 2868 uploaded
+- ☐ 3–10 screenshots at 1242 × 2688 uploaded
 - ☐ Review notes pasted, sign-in unchecked
 - ☐ Build 1 attached to version 1.0
 - ☐ Release: "Manually release this version" (so you control launch day)
