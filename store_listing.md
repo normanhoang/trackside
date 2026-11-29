@@ -50,7 +50,7 @@ draw a takedown request later. Settle them before you pay for review time.
    App Group `group.com.normanhoang.trackside` during the export.
 3. **Create the app record:** App Store Connect → Apps → **+** → New App.
    - Platform: iOS
-   - Name: **Trackside** (Apple needs the name to be unused; if it's
+   - Name: **Trackside Transit** ("Trackside" alone was taken. Apple needs the name to be unused; if it's
      taken, the form tells you right away)
    - Primary language: English (U.S.)
    - Bundle ID: `com.normanhoang.trackside`
@@ -74,7 +74,7 @@ Open both URLs in a browser before pasting them into App Store Connect.
 
 | Field | Value | Limit |
 | --- | --- | --- |
-| Name | Trackside | 30 (9) |
+| Name | Trackside Transit | 30 (17) |
 | Subtitle | Live Subway, PATH & LIRR times | 30 (30) |
 | Primary category | Navigation | — |
 | Secondary category | Travel | — |
