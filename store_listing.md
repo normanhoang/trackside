@@ -63,15 +63,10 @@ Apple needs a **Privacy Policy URL** and a **Support URL**. Both pages are
 ready in `docs/privacy.html` and `docs/support.html`. They use the same
 contact email as NYC Gay Bars, and that email becomes public once hosted.
 
-This repo is **private**. GitHub Pages on a private repo needs a paid GitHub
-plan, and it would publish everything in `docs/`. Easiest options:
+This repo is public, and GitHub Pages serves `docs/` from `master`. Use:
 
-- **Copy the two files** into the NYC Gay Bars Pages site, for example as
-  `docs/trackside/privacy.html` and `support.html` in that repo, then
-  use:
-  - `https://normanhoang.github.io/nyc_gay_bars_phone_app_xcode/trackside/privacy.html`
-  - `https://normanhoang.github.io/nyc_gay_bars_phone_app_xcode/trackside/support.html`
-- Or create a small public repo with only those two pages and turn on Pages.
+- `https://normanhoang.github.io/trackside/privacy.html`
+- `https://normanhoang.github.io/trackside/support.html`
 
 Open both URLs in a browser before pasting them into App Store Connect.
 
