@@ -38,7 +38,7 @@ public enum Resolution: Sendable {
 public enum SourceResolver {
     public static func resolve(_ source: WidgetSource, location: CodableLocation?,
                                store: SharedStore, catalog: StationCatalog,
-                               settings: AppSettings = AppSettings()) -> Resolution {
+                               settings: AppSettings = AppSettings(), now: Date = Date()) -> Resolution {
         switch source {
         case .savedPlace(let id):
             guard let place = store.savedPlaces.first(where: { $0.id == id }),
@@ -49,16 +49,23 @@ public enum SourceResolver {
             return resolveAuto(mode: mode, rank: 0, location: location, store: store, catalog: catalog,
                                settings: settings)
         case .autoSecond:
+            // Also skip what a plain Auto widget last showed (it may not have reloaded since we moved).
+            let shown = store.autoShown.flatMap {
+                now.timeIntervalSince($0.at) <= autoShownFreshFor ? $0.stationID : nil
+            }
             return resolveAuto(mode: nil, rank: 1, location: location, store: store, catalog: catalog,
-                               settings: settings)
+                               settings: settings, skipStationID: shown)
         }
     }
 
     /// Auto's candidates in order (the first saved place containing the location, then nearest
     /// stations, each station once); `rank` 0 is plain Auto, 1 is Auto (2nd closest).
+    /// Past this, a recorded Auto station is ignored (e.g. that Auto widget was removed).
+    static let autoShownFreshFor: TimeInterval = 3600
+
     private static func resolveAuto(mode: Mode?, rank: Int, location: CodableLocation?,
                                     store: SharedStore, catalog: StationCatalog,
-                                    settings: AppSettings) -> Resolution {
+                                    settings: AppSettings, skipStationID: String? = nil) -> Resolution {
         if let mode, !settings.enabledModes.contains(mode) { return .systemOff(mode) }
         let allowed: Set<Mode> = mode.map { [$0] } ?? settings.effectiveAutoModes
         // Saved places are explicit choices: any enabled system, narrowed only by a per-widget mode.
@@ -96,8 +103,9 @@ public enum SourceResolver {
                 return .vacation(fallback: fallback)
             }
             for nearest in catalog.nearest(latitude: loc.latitude, longitude: loc.longitude,
-                                           modes: allowed, limit: rank + 1 + candidates.count)
-            where isNew(nearest.station) {
+                                           modes: allowed,
+                                           limit: rank + 1 + candidates.count + (skipStationID == nil ? 0 : 1))
+            where isNew(nearest.station) && nearest.station.id != skipStationID {
                 candidates.append(ResolvedBoard(station: nearest.station, direction: nil, allowedRoutes: nil,
                                                 place: nil, meters: nearest.meters))
                 if candidates.count > rank { return .board(candidates[rank]) }

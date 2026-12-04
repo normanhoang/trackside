@@ -14,8 +14,20 @@ public struct StationSnapshot: Codable, Sendable {
     }
 }
 
+/// The station a plain Auto widget last showed, so Auto (2nd closest) can avoid it
+/// while the two widgets reload at different times.
+public struct AutoShown: Codable, Sendable, Equatable {
+    public let stationID: String
+    public let at: Date
+
+    public init(stationID: String, at: Date) {
+        self.stationID = stationID
+        self.at = at
+    }
+}
+
 /// JSON-file store shared by the app and widgets: one file per station snapshot,
-/// plus `places.json`, `state.json` and `widget-log.json`. Writes are atomic.
+/// plus `places.json`, `state.json`, `auto-shown.json` and `widget-log.json`. Writes are atomic.
 public final class SharedStore: @unchecked Sendable {
     public static let appGroupID = "group.com.normanhoang.trackside"
 
@@ -82,6 +94,12 @@ public final class SharedStore: @unchecked Sendable {
             s.lastKnownLocation = location
             write(s, to: file("state.json"))
         }
+    }
+
+    /// Written only by widgets (plain Auto), in its own file so it can't clobber app writes.
+    public var autoShown: AutoShown? {
+        get { lock.withLock { read(AutoShown.self, from: file("auto-shown.json")) } }
+        set { lock.withLock { write(newValue, to: file("auto-shown.json")) } }
     }
 
     /// Oldest first. A corrupt file reads as empty.

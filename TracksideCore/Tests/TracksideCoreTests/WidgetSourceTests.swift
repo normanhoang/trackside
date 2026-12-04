@@ -521,3 +521,33 @@ private func autoStations(_ l: CodableLocation, limit: Int) -> [Station] {
     #expect(b.station.id != "mnr-124")
     #expect(b.place == nil)
 }
+
+// MARK: - Auto (2nd closest) skips the station Auto last showed
+
+@Test func autoShownRoundTrips() {
+    let store = makeStore()
+    #expect(store.autoShown == nil)
+    let v = AutoShown(stationID: "complex-441", at: t0)
+    store.autoShown = v
+    #expect(store.autoShown == v)
+}
+
+@Test func secondSkipsFreshAutoShown() throws {
+    let store = makeStore()
+    let l = loc()
+    let near = autoStations(l, limit: 3)
+    store.autoShown = AutoShown(stationID: near[1].id, at: t0)
+    let r = SourceResolver.resolve(.autoSecond, location: l, store: store, catalog: catalog,
+                                   settings: AppSettings(), now: t0.addingTimeInterval(3600))
+    #expect(board(r)?.station.id == near[2].id)
+}
+
+@Test func secondIgnoresStaleAutoShown() throws {
+    let store = makeStore()
+    let l = loc()
+    let near = autoStations(l, limit: 2)
+    store.autoShown = AutoShown(stationID: near[1].id, at: t0)
+    let r = SourceResolver.resolve(.autoSecond, location: l, store: store, catalog: catalog,
+                                   settings: AppSettings(), now: t0.addingTimeInterval(3601))
+    #expect(board(r)?.station.id == near[1].id)
+}
