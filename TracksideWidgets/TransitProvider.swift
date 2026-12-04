@@ -57,12 +57,16 @@ struct TransitProvider: AppIntentTimelineProvider {
         let now = Date()
 
         let location = currentLocation()
-        // Our only direct store write, and only when our fix is newer than the stored one.
-        // (SourceResolver itself also sets lastUsedPlaceID when Auto picks a place.)
+        // Direct store writes: this fix, only when newer than the stored one, and autoShown below.
+        // (SourceResolver itself also sets lastUsedPlaceID when plain Auto picks a place.)
         if let location { store.updateLastKnownLocationIfNewer(location) }
 
         let resolution = SourceResolver.resolve(source, location: location, store: store,
-                                                catalog: .bundled, settings: settings)
+                                                catalog: .bundled, settings: settings, now: now)
+        // A plain Auto widget records what it shows, so Auto (2nd closest) can avoid it.
+        if source == .auto(mode: nil), case .board(let b) = resolution {
+            store.autoShown = AutoShown(stationID: b.station.id, at: now)
+        }
         func entry(_ date: Date, _ snapshot: StationSnapshot?) -> TransitEntry {
             TransitEntry(date: date, resolution: resolution, snapshot: snapshot,
                          freshness: snapshot.map { FreshnessPolicy.widgetState(fetchedAt: $0.fetchedAt, now: date) } ?? .expired,

@@ -20,7 +20,7 @@ MTA and PATH feeds directly, and no API key is needed.
 
 - `TracksideCore/` is a local Swift package with all the logic: feeds, station
   catalog, board rows, freshness, saved places, settings and US formatting.
-  **Done and reviewed (Tasks 1–8b; 208 tests).** Do not change its behavior
+  **Done and reviewed (Tasks 1–8b; 211 tests).** Do not change its behavior
   without a failing test first. Read its public API before writing UI code:
   `grep -rn "public " TracksideCore/Sources --include=*.swift --exclude=gtfs-realtime.pb.swift`
 - `project.yml` (XcodeGen) generates the Xcode project. Never hand-edit
@@ -69,6 +69,7 @@ xcrun devicectl device install app --device <UDID> <built>.app   # retry once if
     core only clamps that value when it decodes it.
   - A failed alerts fetch saves `alerts: []`.
   - `SharedStore` locking is per process, so the app and the widget can both
-    write and lose an update. Keep widget-side writes to `lastKnownLocation`
-    and `widget-log.json` (`appendWidgetLog`) only. The app only reads that
+    write and lose an update. Keep widget-side writes to `lastKnownLocation`,
+    `autoShown` (`auto-shown.json`, plain Auto only) and `widget-log.json`
+    (`appendWidgetLog`) only. The app only reads that
     log.
