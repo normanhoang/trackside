@@ -27,34 +27,50 @@ private struct OfflineFetcher: HTTPFetching {
 #endif
 
 struct TransitProvider: AppIntentTimelineProvider {
-    /// A snapshot this young (e.g. just fetched by ↻) is reused instead of fetching again.
-    private static let reuseWithin: TimeInterval = 30
-
     func placeholder(in context: Context) -> TransitEntry { .placeholder }
 
     // Previews go through `load` so that only real timeline reloads are logged and record autoShown.
     func snapshot(for configuration: TransitConfigIntent, in context: Context) async -> TransitEntry {
-        await load(configuration).entries.first ?? .placeholder
+        await WidgetLoader.load(source: Self.source(configuration)).entries.first ?? .placeholder
     }
 
     func timeline(for configuration: TransitConfigIntent, in context: Context) async -> Timeline<TransitEntry> {
+        let loaded = await WidgetLoader.load(source: Self.source(configuration), recordAutoShown: true,
+                                             log: WidgetLoader.logger(family: context.family.logName))
+        return Timeline(entries: loaded.entries, policy: .after(loaded.reload))
+    }
+
+    private static func source(_ configuration: TransitConfigIntent) -> WidgetSource {
+        (configuration.source ?? .auto).widgetSource
+    }
+}
+
+/// One source's board over time, shared by every widget kind.
+enum WidgetLoader {
+    typealias Log = (Station?, WidgetLogEntry.Path, StationSnapshot?, Double?) -> Void
+
+    /// A snapshot this young (e.g. just fetched by ↻) is reused instead of fetching again.
+    private static let reuseWithin: TimeInterval = 30
+
+    /// Appends one widget-log line per load, stamped with when the load started.
+    static func logger(family: String) -> Log {
         let at = Date()
-        return await load(configuration, recordAutoShown: true) { station, path, snapshot, fetchSeconds in
+        return { station, path, snapshot, fetchSeconds in
             WidgetStore.shared.appendWidgetLog(WidgetLogEntry(
-                at: at, family: context.family.logName, station: station?.name, path: path,
+                at: at, family: family, station: station?.name, path: path,
                 snapshotAge: snapshot.map { Date().timeIntervalSince($0.fetchedAt) },
                 fetchSeconds: fetchSeconds))
         }
     }
 
-    private func load(
-        _ configuration: TransitConfigIntent,
+    /// The entries to show and when to ask iOS for the next reload.
+    static func load(
+        source: WidgetSource,
         recordAutoShown: Bool = false,
-        log: (Station?, WidgetLogEntry.Path, StationSnapshot?, Double?) -> Void = { _, _, _, _ in }
-    ) async -> Timeline<TransitEntry> {
+        log: Log = { _, _, _, _ in }
+    ) async -> (entries: [TransitEntry], reload: Date) {
         let store = WidgetStore.shared
         let settings = store.settings
-        let source = (configuration.source ?? .auto).widgetSource
         let now = Date()
 
         let location = currentLocation()
@@ -83,11 +99,11 @@ struct TransitProvider: AppIntentTimelineProvider {
         }
         guard let station else {
             log(nil, .noStation, nil, nil)
-            return Timeline(entries: [entry(now, nil)], policy: .after(now.addingTimeInterval(900)))
+            return ([entry(now, nil)], now.addingTimeInterval(900))
         }
 
         var snapshot = store.snapshot(stationID: station.id)
-        if snapshot.map({ now.timeIntervalSince($0.fetchedAt) >= Self.reuseWithin }) ?? true {
+        if snapshot.map({ now.timeIntervalSince($0.fetchedAt) >= reuseWithin }) ?? true {
             let started = Date()
             let outcome = await WidgetStore.client().refreshOutcome(station)
             snapshot = outcome.snapshot
@@ -97,7 +113,7 @@ struct TransitProvider: AppIntentTimelineProvider {
             log(station, .reused, snapshot, nil)
         }
         guard let snapshot else {
-            return Timeline(entries: [entry(now, nil)], policy: .after(now.addingTimeInterval(300)))
+            return ([entry(now, nil)], now.addingTimeInterval(300))
         }
 
         // One entry per minute for 30 minutes after the fetch; a stale snapshot starts at now.
@@ -105,11 +121,11 @@ struct TransitProvider: AppIntentTimelineProvider {
         let dates = [now] + FreshnessPolicy.timelineDates(fetchedAt: snapshot.fetchedAt).filter { $0 > now }
         let reload = max(snapshot.fetchedAt.addingTimeInterval(FreshnessPolicy.expiredAfter),
                          now.addingTimeInterval(300))   // don't spin when the stored snapshot is already old
-        return Timeline(entries: dates.map { entry($0, snapshot) }, policy: .after(reload))
+        return (dates.map { entry($0, snapshot) }, reload)
     }
 
     /// The cached fix (When In Use + NSWidgetWantsLocation); nil when unauthorized or none yet.
-    private func currentLocation() -> CodableLocation? {
+    private static func currentLocation() -> CodableLocation? {
         let manager = CLLocationManager()
         guard manager.isAuthorizedForWidgetUpdates, let loc = manager.location else { return nil }
         return CodableLocation(latitude: loc.coordinate.latitude, longitude: loc.coordinate.longitude,
@@ -117,7 +133,7 @@ struct TransitProvider: AppIntentTimelineProvider {
     }
 }
 
-private extension WidgetFamily {
+extension WidgetFamily {
     var logName: String {
         switch self {
         case .systemSmall: "small"
