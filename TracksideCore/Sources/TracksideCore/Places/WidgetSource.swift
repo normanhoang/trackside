@@ -2,6 +2,8 @@ import Foundation
 
 public enum WidgetSource: Codable, Hashable, Sendable {
     case auto(mode: Mode?)
+    /// Whatever plain Auto would have picked next, so two widgets never show the same station.
+    case autoSecond
     case savedPlace(UUID)
 }
 
@@ -44,12 +46,17 @@ public enum SourceResolver {
             else { return .needsSetup }
             return .board(board)
         case .auto(let mode):
-            return resolveAuto(mode: mode, location: location, store: store, catalog: catalog,
+            return resolveAuto(mode: mode, rank: 0, location: location, store: store, catalog: catalog,
+                               settings: settings)
+        case .autoSecond:
+            return resolveAuto(mode: nil, rank: 1, location: location, store: store, catalog: catalog,
                                settings: settings)
         }
     }
 
-    private static func resolveAuto(mode: Mode?, location: CodableLocation?,
+    /// Auto's candidates in order (saved places containing the location, then nearest stations,
+    /// each station once); `rank` 0 is plain Auto, 1 is Auto (2nd closest).
+    private static func resolveAuto(mode: Mode?, rank: Int, location: CodableLocation?,
                                     store: SharedStore, catalog: StationCatalog,
                                     settings: AppSettings) -> Resolution {
         if let mode, !settings.enabledModes.contains(mode) { return .systemOff(mode) }
@@ -63,13 +70,18 @@ public enum SourceResolver {
         }
         let places = store.savedPlaces
         if let loc = location ?? store.lastKnownLocation {
+            var candidates: [ResolvedBoard] = []
+            func isNew(_ station: Station) -> Bool { !candidates.contains { $0.station.id == station.id } }
             // Containing places in list order; the global radius replaces the per-place one.
             for place in places
             where StationCatalog.haversine(loc.latitude, loc.longitude, place.latitude, place.longitude)
                 <= settings.favoritesRadiusMeters {
-                if let board = placeBoard(place, loc) {
-                    store.lastUsedPlaceID = place.id
-                    return .board(board)
+                if let board = placeBoard(place, loc), isNew(board.station) {
+                    candidates.append(board)
+                    if candidates.count > rank {
+                        if rank == 0 { store.lastUsedPlaceID = place.id }
+                        return .board(board)
+                    }
                 }
             }
             // Vacation = far from every system Auto includes, not just the requested one.
@@ -80,13 +92,16 @@ public enum SourceResolver {
                 let fallback = places.first.flatMap { board(for: $0, location: loc, catalog: catalog) }
                 return .vacation(fallback: fallback)
             }
-            if let nearest = catalog.nearest(latitude: loc.latitude, longitude: loc.longitude,
-                                             modes: allowed, limit: 1).first {
-                return .board(ResolvedBoard(station: nearest.station, direction: nil, allowedRoutes: nil,
-                                            place: nil, meters: nearest.meters))
+            for nearest in catalog.nearest(latitude: loc.latitude, longitude: loc.longitude,
+                                           modes: allowed, limit: rank + 1 + candidates.count)
+            where isNew(nearest.station) {
+                candidates.append(ResolvedBoard(station: nearest.station, direction: nil, allowedRoutes: nil,
+                                                place: nil, meters: nearest.meters))
+                if candidates.count > rank { return .board(candidates[rank]) }
             }
         }
-        if let id = store.lastUsedPlaceID,
+        // Only plain Auto falls back to the place it last used.
+        if rank == 0, let id = store.lastUsedPlaceID,
            let place = places.first(where: { $0.id == id }),
            let board = placeBoard(place, nil) {
             return .board(board)

@@ -415,3 +415,95 @@ private func jamaicaPlace() -> SavedPlace {
     #expect(b.direction == .north)
     #expect(b.routesByDirection == [.north: ["2"]])
 }
+
+// MARK: - Auto (2nd closest)
+
+private func autoStations(_ l: CodableLocation, limit: Int) -> [Station] {
+    catalog.nearest(latitude: l.latitude, longitude: l.longitude,
+                    modes: AppSettings().effectiveAutoModes, limit: limit).map(\.station)
+}
+
+@Test func secondWithNoPlacesIsSecondNearestStation() throws {
+    let l = loc()
+    let b = try #require(board(resolve(l, makeStore(), source: .autoSecond)))
+    #expect(b.station.id == autoStations(l, limit: 2)[1].id)
+    #expect(b.place == nil)
+}
+
+@Test func secondSkipsInRangePlaceStation() throws {
+    let store = makeStore()
+    store.savedPlaces = [home()]
+    let l = loc(dLat: 0.0018)
+    #expect(board(resolve(l, store))?.station.id == "complex-441")
+    let b = try #require(board(resolve(l, store, source: .autoSecond)))
+    let expected = try #require(autoStations(l, limit: 5).first { $0.id != "complex-441" })
+    #expect(b.station.id == expected.id)
+    #expect(b.place == nil)
+}
+
+@Test func secondIsSecondInRangePlace() throws {
+    let store = makeStore()
+    let other = try #require(autoStations(loc(), limit: 5).first { $0.id != "complex-441" })
+    let h = home()
+    let p2 = SavedPlace(name: "Work", latitude: homeLat, longitude: homeLon, radiusMeters: 241.4,
+                        stationID: other.id, direction: .north)
+    store.savedPlaces = [h, p2]
+    #expect(board(resolve(loc(), store))?.place?.id == h.id)
+    #expect(board(resolve(loc(), store, source: .autoSecond))?.place?.id == p2.id)
+}
+
+@Test func secondCountsSameStationPlacesOnce() throws {
+    let store = makeStore()
+    let a = home()
+    let b2 = SavedPlace(name: "Home 2", latitude: homeLat, longitude: homeLon, radiusMeters: 241.4,
+                        stationID: "complex-441", direction: .north)
+    store.savedPlaces = [a, b2]
+    let b = try #require(board(resolve(loc(), store, source: .autoSecond)))
+    #expect(b.station.id != "complex-441")
+    #expect(b.place == nil)
+}
+
+@Test func secondSkipsPlaceWithDisabledSystem() throws {
+    let store = makeStore()
+    let pathStation = try #require(catalog.nearest(latitude: homeLat, longitude: homeLon,
+                                                   mode: .path, limit: 1).first?.station)
+    let p = SavedPlace(name: "PATH", latitude: homeLat, longitude: homeLon, radiusMeters: 241.4,
+                       stationID: pathStation.id, direction: .north)
+    store.savedPlaces = [home(), p]
+    var s = AppSettings()
+    s.enabledModes.remove(.path)
+    let b = try #require(board(resolve(loc(), store, s, source: .autoSecond)))
+    #expect(b.place?.id != p.id)
+    #expect(b.station.mode != .path)
+}
+
+@Test func secondDoesNotWriteLastUsedPlace() {
+    let store = makeStore()
+    store.savedPlaces = [home(), SavedPlace(name: "Home 2", latitude: homeLat, longitude: homeLon,
+                                            radiusMeters: 241.4, stationID: "complex-441", direction: .north)]
+    _ = resolve(loc(), store, source: .autoSecond)
+    #expect(store.lastUsedPlaceID == nil)
+}
+
+@Test func secondWithNoLocationIgnoresLastUsedPlace() {
+    let store = makeStore()
+    let h = home()
+    store.savedPlaces = [h]
+    store.lastUsedPlaceID = h.id
+    guard case .needsSetup = resolve(nil, store, source: .autoSecond) else {
+        Issue.record("expected needsSetup"); return
+    }
+}
+
+@Test func secondUsesLastKnownLocation() throws {
+    let store = makeStore()
+    store.lastKnownLocation = loc()
+    let b = try #require(board(resolve(nil, store, source: .autoSecond)))
+    #expect(b.station.id == autoStations(loc(), limit: 2)[1].id)
+}
+
+@Test func secondFollowsAutoIntoVacation() {
+    guard case .vacation = resolve(farAway, makeStore(), source: .autoSecond) else {
+        Issue.record("expected vacation"); return
+    }
+}
