@@ -58,10 +58,12 @@ public enum SourceResolver {
         }
     }
 
-    /// Auto's candidates in order (the first saved place containing the location, then nearest
-    /// stations, each station once); `rank` 0 is plain Auto, 1 is Auto (2nd closest).
     /// Past this, a recorded Auto station is ignored (e.g. that Auto widget was removed).
     static let autoShownFreshFor: TimeInterval = 3600
+
+    /// Auto's candidates in order (the first saved place containing the location, then nearest
+    /// stations, each station once); `rank` 0 is plain Auto, 1 is Auto (2nd closest).
+    /// The pick is the first candidate at or after `rank` that isn't `skipStationID`.
 
     private static func resolveAuto(mode: Mode?, rank: Int, location: CodableLocation?,
                                     store: SharedStore, catalog: StationCatalog,
@@ -102,13 +104,17 @@ public enum SourceResolver {
                 let fallback = places.first.flatMap { board(for: $0, location: loc, catalog: catalog) }
                 return .vacation(fallback: fallback)
             }
+            // The skipped station still takes its place in the order, so skipping Auto's own pick
+            // (an up-to-date Auto) doesn't push 2nd closest out to the 3rd nearest.
             for nearest in catalog.nearest(latitude: loc.latitude, longitude: loc.longitude,
                                            modes: allowed,
                                            limit: rank + 1 + candidates.count + (skipStationID == nil ? 0 : 1))
-            where isNew(nearest.station) && nearest.station.id != skipStationID {
+            where isNew(nearest.station) {
                 candidates.append(ResolvedBoard(station: nearest.station, direction: nil, allowedRoutes: nil,
                                                 place: nil, meters: nearest.meters))
-                if candidates.count > rank { return .board(candidates[rank]) }
+                if let pick = candidates.dropFirst(rank).first(where: { $0.station.id != skipStationID }) {
+                    return .board(pick)
+                }
             }
         }
         // Only plain Auto falls back to the place it last used.

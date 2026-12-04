@@ -32,14 +32,14 @@ struct TransitProvider: AppIntentTimelineProvider {
 
     func placeholder(in context: Context) -> TransitEntry { .placeholder }
 
-    // Previews go through `load` so that only real timeline reloads are logged.
+    // Previews go through `load` so that only real timeline reloads are logged and record autoShown.
     func snapshot(for configuration: TransitConfigIntent, in context: Context) async -> TransitEntry {
         await load(configuration).entries.first ?? .placeholder
     }
 
     func timeline(for configuration: TransitConfigIntent, in context: Context) async -> Timeline<TransitEntry> {
         let at = Date()
-        return await load(configuration) { station, path, snapshot, fetchSeconds in
+        return await load(configuration, recordAutoShown: true) { station, path, snapshot, fetchSeconds in
             WidgetStore.shared.appendWidgetLog(WidgetLogEntry(
                 at: at, family: context.family.logName, station: station?.name, path: path,
                 snapshotAge: snapshot.map { Date().timeIntervalSince($0.fetchedAt) },
@@ -49,6 +49,7 @@ struct TransitProvider: AppIntentTimelineProvider {
 
     private func load(
         _ configuration: TransitConfigIntent,
+        recordAutoShown: Bool = false,
         log: (Station?, WidgetLogEntry.Path, StationSnapshot?, Double?) -> Void = { _, _, _, _ in }
     ) async -> Timeline<TransitEntry> {
         let store = WidgetStore.shared
@@ -63,8 +64,9 @@ struct TransitProvider: AppIntentTimelineProvider {
 
         let resolution = SourceResolver.resolve(source, location: location, store: store,
                                                 catalog: .bundled, settings: settings, now: now)
-        // A plain Auto widget records what it shows, so Auto (2nd closest) can avoid it.
-        if source == .auto(mode: nil), case .board(let b) = resolution {
+        // A plain Auto widget on the home screen records what it shows, so Auto (2nd closest)
+        // can avoid it. Gallery and configure previews don't: they aren't what's on screen.
+        if recordAutoShown, source == .auto(mode: nil), case .board(let b) = resolution {
             store.autoShown = AutoShown(stationID: b.station.id, at: now)
         }
         func entry(_ date: Date, _ snapshot: StationSnapshot?) -> TransitEntry {

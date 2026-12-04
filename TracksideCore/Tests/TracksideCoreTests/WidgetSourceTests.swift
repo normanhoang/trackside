@@ -551,3 +551,14 @@ private func autoStations(_ l: CodableLocation, limit: Int) -> [Station] {
                                    settings: AppSettings(), now: t0.addingTimeInterval(3601))
     #expect(board(r)?.station.id == near[1].id)
 }
+
+/// Steady state: Auto is up to date and recorded its own pick; 2nd closest is still the 2nd nearest.
+@Test func secondWithAutoShownEqualToAutoPickIsSecondNearest() throws {
+    let store = makeStore()
+    let l = loc()
+    let near = autoStations(l, limit: 2)
+    store.autoShown = AutoShown(stationID: near[0].id, at: t0)
+    let r = SourceResolver.resolve(.autoSecond, location: l, store: store, catalog: catalog,
+                                   settings: AppSettings(), now: t0)
+    #expect(board(r)?.station.id == near[1].id)
+}
