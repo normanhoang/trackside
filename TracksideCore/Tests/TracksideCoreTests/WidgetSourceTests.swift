@@ -562,3 +562,38 @@ private func autoStations(_ l: CodableLocation, limit: Int) -> [Station] {
                                    settings: AppSettings(), now: t0)
     #expect(board(r)?.station.id == near[1].id)
 }
+
+// MARK: - Vacation: 2nd closest falls back to the 2nd saved place
+
+@Test func secondVacationFallsBackToSecondPlace() throws {
+    let store = makeStore()
+    let first = home()
+    let second = SavedPlace(name: "Work", latitude: 40.75, longitude: -73.99, stationID: "complex-611", direction: .north)
+    store.savedPlaces = [first, second]
+    guard case .vacation(let fallback) = resolve(farAway, store, source: .autoSecond) else {
+        Issue.record("expected vacation"); return
+    }
+    #expect(try #require(fallback).place?.id == second.id)
+}
+
+@Test func secondVacationWithOnePlaceHasNilFallback() {
+    let store = makeStore()
+    store.savedPlaces = [home()]
+    guard case .vacation(let fallback) = resolve(farAway, store, source: .autoSecond) else {
+        Issue.record("expected vacation"); return
+    }
+    #expect(fallback == nil)
+}
+
+@Test func secondVacationSkipsPlaceOnAutosFallbackStation() throws {
+    let store = makeStore()
+    let first = home()
+    let sameStation = SavedPlace(name: "Home 2", latitude: homeLat, longitude: homeLon,
+                                 stationID: "complex-441", direction: .north)
+    let work = SavedPlace(name: "Work", latitude: 40.75, longitude: -73.99, stationID: "complex-611", direction: .north)
+    store.savedPlaces = [first, sameStation, work]
+    guard case .vacation(let fallback) = resolve(farAway, store, source: .autoSecond) else {
+        Issue.record("expected vacation"); return
+    }
+    #expect(try #require(fallback).place?.id == work.id)
+}

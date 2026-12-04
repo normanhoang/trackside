@@ -101,8 +101,13 @@ public enum SourceResolver {
                let any = catalog.nearest(latitude: loc.latitude, longitude: loc.longitude,
                                          modes: settings.effectiveAutoModes.union(allowed), limit: 1).first,
                any.meters > AppSettings.vacationThresholdMeters {
-                let fallback = places.first.flatMap { board(for: $0, location: loc, catalog: catalog) }
-                return .vacation(fallback: fallback)
+                // Auto falls back to the first saved place; 2nd closest to the next place on another station.
+                let autoFallback = places.first.flatMap { board(for: $0, location: loc, catalog: catalog) }
+                guard rank > 0 else { return .vacation(fallback: autoFallback) }
+                let next = places.dropFirst().lazy
+                    .compactMap { board(for: $0, location: loc, catalog: catalog) }
+                    .first { $0.station.id != autoFallback?.station.id }
+                return .vacation(fallback: next)
             }
             // The skipped station still takes its place in the order, so skipping Auto's own pick
             // (an up-to-date Auto) doesn't push 2nd closest out to the 3rd nearest.

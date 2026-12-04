@@ -1,0 +1,37 @@
+== xcodegen generate
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/normanhoang/repos/trackside/Trackside.xcodeproj
+== xcodebuild
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Intermediates.noindex/Trackside.build/Debug-iphonesimulator/Trackside.build/Trackside.app.xcent --timestamp\=none --generate-entitlement-der /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/PlugIns/TracksideWidgets.appex (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/PlugIns/TracksideWidgets.appex -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Info.plist
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app -shallow-bundle -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+
+== swift test
+✔ Suite BoardBuilderTests passed after 0.145 seconds.
+✔ Test mnrGrandCentralDepartures() passed after 0.121 seconds.
+✔ Test railFeedFiveMinutesOldIsEstimated() passed after 0.129 seconds.
+✔ Suite FeedFreshnessTests passed after 0.153 seconds.
+✔ Test terminalShowsNoArrivingTrains() passed after 0.129 seconds.
+✔ Test alertsFailureStillSavesArrivals() passed after 0.151 seconds.
+✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.156 seconds.
+✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.160 seconds.
+✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.156 seconds.
+✔ Test outcomeTellsUnchangedFeedFromFailedFetch() passed after 0.172 seconds.
+✔ Suite TransitClientTests passed after 0.199 seconds.
+✔ Test railRefreshSharesOneDownload() passed after 0.174 seconds.
+✔ Test railRefreshFailureKeepsSnapshot() passed after 0.195 seconds.
+✔ Suite RailTests passed after 0.223 seconds.
+✔ Test run with 215 tests in 19 suites passed after 0.223 seconds.

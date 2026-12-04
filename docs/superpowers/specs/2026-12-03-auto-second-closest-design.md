@@ -47,9 +47,11 @@ next to Home, which he ruled wrong.
 
 ## Edge cases (Claude's calls)
 
-- **Vacation mode:** when Auto would return vacation, 2nd closest returns the
-  same vacation resolution. When Auto shows an in-range place, 2nd closest
-  never goes to vacation.
+- **Vacation mode:** when Auto would return vacation, 2nd closest is in
+  vacation too, but its fallback is the next saved place (in list order) on a
+  different station from Auto's fallback; none → "No transit nearby"
+  (Norman, 2026-12-03, so the two don't duplicate). When Auto shows an
+  in-range place, 2nd closest never goes to vacation.
 - **No location:** Auto's `lastUsedPlaceID` fallback doesn't apply; 2nd closest
   returns `.needsSetup`.
 - **`lastUsedPlaceID`:** written only by plain Auto.
