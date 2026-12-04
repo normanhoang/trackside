@@ -507,3 +507,14 @@ private func autoStations(_ l: CodableLocation, limit: Int) -> [Station] {
         Issue.record("expected vacation"); return
     }
 }
+
+/// Auto shows an in-range rail place far from subway/PATH, so it isn't in vacation; neither is 2nd closest.
+@Test func secondSkipsVacationWhenAutoShowsPlace() throws {
+    let store = makeStore()
+    store.savedPlaces = [SavedPlace(name: "Stamford", latitude: stamford.latitude, longitude: stamford.longitude,
+                                    stationID: "mnr-124")]
+    #expect(board(resolve(stamford, store))?.station.id == "mnr-124")
+    let b = try #require(board(resolve(stamford, store, source: .autoSecond)))
+    #expect(b.station.id != "mnr-124")
+    #expect(b.place == nil)
+}

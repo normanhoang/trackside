@@ -85,7 +85,8 @@ public enum SourceResolver {
                 }
             }
             // Vacation = far from every system Auto includes, not just the requested one.
-            if settings.vacationMode,
+            // Not when a place is in range: then Auto shows that place, so it isn't vacation.
+            if settings.vacationMode, candidates.isEmpty,
                let any = catalog.nearest(latitude: loc.latitude, longitude: loc.longitude,
                                          modes: settings.effectiveAutoModes.union(allowed), limit: 1).first,
                any.meters > AppSettings.vacationThresholdMeters {

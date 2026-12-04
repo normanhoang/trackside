@@ -19,19 +19,19 @@ Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhl
 
 ** BUILD SUCCEEDED **
 
-== swift test
-✔ Suite WidgetLogTests passed after 0.147 seconds.
-✔ Test threeStationsOnOneLineFetchEachFeedOnce() passed after 0.131 seconds.
-✔ Test terminalShowsNoArrivingTrains() passed after 0.130 seconds.
-✔ Test railFeedFiveMinutesOldIsEstimated() passed after 0.142 seconds.
+== swift test (after final-review fix)
+✔ Test trackedSubwayUnchanged() passed after 0.131 seconds.
+✔ Test railFeedFiveMinutesOldIsEstimated() passed after 0.143 seconds.
 ✔ Suite FeedFreshnessTests passed after 0.160 seconds.
-✔ Test alertsFailureStillSavesArrivals() passed after 0.152 seconds.
-✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.153 seconds.
-✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.157 seconds.
-✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.158 seconds.
-✔ Test railRefreshSharesOneDownload() passed after 0.159 seconds.
-✔ Test outcomeTellsUnchangedFeedFromFailedFetch() passed after 0.176 seconds.
-✔ Suite TransitClientTests passed after 0.199 seconds.
-✔ Test railRefreshFailureKeepsSnapshot() passed after 0.182 seconds.
-✔ Suite RailTests passed after 0.209 seconds.
-✔ Test run with 207 tests in 19 suites passed after 0.210 seconds.
+✔ Test alertsFailureStillSavesArrivals() passed after 0.151 seconds.
+✔ Test timesSquareSevenTrainLabels() passed after 0.148 seconds.
+✔ Suite BoardBuilderTests passed after 0.176 seconds.
+✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.155 seconds.
+✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.158 seconds.
+✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.158 seconds.
+✔ Test outcomeTellsUnchangedFeedFromFailedFetch() passed after 0.170 seconds.
+✔ Suite TransitClientTests passed after 0.196 seconds.
+✔ Test railRefreshSharesOneDownload() passed after 0.171 seconds.
+✔ Test railRefreshFailureKeepsSnapshot() passed after 0.195 seconds.
+✔ Suite RailTests passed after 0.220 seconds.
+✔ Test run with 208 tests in 19 suites passed after 0.220 seconds.
