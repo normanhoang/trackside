@@ -441,7 +441,8 @@ private func autoStations(_ l: CodableLocation, limit: Int) -> [Station] {
     #expect(b.place == nil)
 }
 
-@Test func secondIsSecondInRangePlace() throws {
+/// Saved places only affect plain Auto: a second in-range place doesn't win 2nd closest.
+@Test func secondIgnoresOtherInRangePlaces() throws {
     let store = makeStore()
     let other = try #require(autoStations(loc(), limit: 5).first { $0.id != "complex-441" })
     let h = home()
@@ -449,7 +450,9 @@ private func autoStations(_ l: CodableLocation, limit: Int) -> [Station] {
                         stationID: other.id, direction: .north)
     store.savedPlaces = [h, p2]
     #expect(board(resolve(loc(), store))?.place?.id == h.id)
-    #expect(board(resolve(loc(), store, source: .autoSecond))?.place?.id == p2.id)
+    let b = try #require(board(resolve(loc(), store, source: .autoSecond)))
+    #expect(b.place == nil)
+    #expect(b.station.id == other.id)
 }
 
 @Test func secondCountsSameStationPlacesOnce() throws {

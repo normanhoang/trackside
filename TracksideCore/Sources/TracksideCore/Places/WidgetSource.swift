@@ -2,7 +2,7 @@ import Foundation
 
 public enum WidgetSource: Codable, Hashable, Sendable {
     case auto(mode: Mode?)
-    /// Whatever plain Auto would have picked next, so two widgets never show the same station.
+    /// The nearest station that isn't plain Auto's station; saved places only affect plain Auto.
     case autoSecond
     case savedPlace(UUID)
 }
@@ -54,8 +54,8 @@ public enum SourceResolver {
         }
     }
 
-    /// Auto's candidates in order (saved places containing the location, then nearest stations,
-    /// each station once); `rank` 0 is plain Auto, 1 is Auto (2nd closest).
+    /// Auto's candidates in order (the first saved place containing the location, then nearest
+    /// stations, each station once); `rank` 0 is plain Auto, 1 is Auto (2nd closest).
     private static func resolveAuto(mode: Mode?, rank: Int, location: CodableLocation?,
                                     store: SharedStore, catalog: StationCatalog,
                                     settings: AppSettings) -> Resolution {
@@ -72,16 +72,18 @@ public enum SourceResolver {
         if let loc = location ?? store.lastKnownLocation {
             var candidates: [ResolvedBoard] = []
             func isNew(_ station: Station) -> Bool { !candidates.contains { $0.station.id == station.id } }
-            // Containing places in list order; the global radius replaces the per-place one.
+            // First containing place in list order; the global radius replaces the per-place one.
+            // Only plain Auto shows a place: 2nd closest just skips that place's station.
             for place in places
             where StationCatalog.haversine(loc.latitude, loc.longitude, place.latitude, place.longitude)
                 <= settings.favoritesRadiusMeters {
-                if let board = placeBoard(place, loc), isNew(board.station) {
-                    candidates.append(board)
-                    if candidates.count > rank {
-                        if rank == 0 { store.lastUsedPlaceID = place.id }
+                if let board = placeBoard(place, loc) {
+                    if rank == 0 {
+                        store.lastUsedPlaceID = place.id
                         return .board(board)
                     }
+                    candidates.append(board)
+                    break
                 }
             }
             // Vacation = far from every system Auto includes, not just the requested one.

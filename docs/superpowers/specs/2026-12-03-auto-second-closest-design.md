@@ -17,20 +17,22 @@ LIRR or Metro-North).
 - Anti-goal: the 2nd widget changing what plain Auto shows (e.g. by writing
   `lastUsedPlaceID`).
 
-## Behavior (decided: "next thing Auto would have picked")
+## Behavior (revised 2026-12-03 after on-phone test)
 
-Auto's candidate order, using the same Auto include systems, enabled systems
-and Favorites radius as today:
+Auto (2nd closest) shows **the nearest station that isn't plain Auto's
+station**, in the Auto include systems. Saved places only affect plain Auto.
 
-1. Saved places containing the location, in saved-list order (same filters as
-   today: station's system enabled).
-2. Nearest stations in the Auto include systems, skipping any station already
-   covered by an earlier candidate.
+- Auto shows a saved place in range → 2nd closest shows the nearest station
+  other than that place's station (never another saved place).
+- Auto shows the nearest station → 2nd closest shows the second-nearest.
 
-Auto shows candidate 1; Auto (2nd closest) shows candidate 2.
+Example: at home inside "Home → 23 St", Auto shows Home; 2nd closest shows the
+nearest station that isn't 23 St, even if "Work NJ" is also within the
+Favorites distance.
 
-Example: at home inside "Home → 23 St", Auto shows Home; 2nd closest shows
-another saved place in range, else the nearest station that isn't 23 St.
+The first version ranked a second in-range saved place above stations
+("next thing Auto would have picked"). On Norman's phone that showed Work NJ
+next to Home, which he ruled wrong.
 
 ## Approaches
 
@@ -46,22 +48,20 @@ another saved place in range, else the nearest station that isn't 23 St.
 ## Edge cases (Claude's calls)
 
 - **Vacation mode:** when Auto would return vacation, 2nd closest returns the
-  same vacation resolution.
+  same vacation resolution. When Auto shows an in-range place, 2nd closest
+  never goes to vacation.
 - **No location:** Auto's `lastUsedPlaceID` fallback doesn't apply; 2nd closest
   returns `.needsSetup`.
 - **`lastUsedPlaceID`:** written only by plain Auto.
-- **Duplicate stations:** two saved places on the same station count once
-  (the later one is skipped).
 - **Picker:** entity ID `auto-2nd`, title "Auto (2nd closest)", subtitle
-  "Next saved place or station after Auto", listed right after Auto. Place
+  "Nearest station other than Auto's", listed right after Auto. Place
   icon ➤, same as Auto.
 
 ## Constraints
 
 - TracksideCore change: failing test first (CLAUDE.md).
 - Tests to add: 2nd = 2nd-nearest station when no place in range; 2nd skips the
-  in-range place's station; 2nd = second in-range place when two contain the
-  location; 2nd doesn't set `lastUsedPlaceID`; vacation and no-location cases.
+  in-range place's station; 2nd ignores other in-range places; 2nd doesn't set `lastUsedPlaceID`; vacation and no-location cases.
 - Simulator verify: two widgets via `simctl location set`; adding/configuring
   widgets in Edit mode is left to Norman with exact steps.
 

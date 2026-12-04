@@ -33,7 +33,7 @@ struct SourceEntity: AppEntity {
     static let auto = SourceEntity(id: "auto", title: "Auto", subtitle: "Saved place if near one, else nearest station")
     static let autos: [SourceEntity] = [
         auto,
-        SourceEntity(id: "auto-2nd", title: "Auto (2nd closest)", subtitle: "Next saved place or station after Auto"),
+        SourceEntity(id: "auto-2nd", title: "Auto (2nd closest)", subtitle: "Nearest station other than Auto's"),
         SourceEntity(id: "auto-subway", title: "Auto Subway", subtitle: "Nearest subway station"),
         SourceEntity(id: "auto-path", title: "Auto PATH", subtitle: "Nearest PATH station"),
         SourceEntity(id: "auto-lirr", title: "Auto LIRR", subtitle: "Nearest LIRR station"),

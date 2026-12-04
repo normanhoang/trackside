@@ -19,19 +19,19 @@ Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhl
 
 ** BUILD SUCCEEDED **
 
-== swift test (after final-review fix)
-✔ Test trackedSubwayUnchanged() passed after 0.131 seconds.
-✔ Test railFeedFiveMinutesOldIsEstimated() passed after 0.143 seconds.
-✔ Suite FeedFreshnessTests passed after 0.160 seconds.
-✔ Test alertsFailureStillSavesArrivals() passed after 0.151 seconds.
-✔ Test timesSquareSevenTrainLabels() passed after 0.148 seconds.
-✔ Suite BoardBuilderTests passed after 0.176 seconds.
-✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.155 seconds.
-✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.158 seconds.
-✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.158 seconds.
-✔ Test outcomeTellsUnchangedFeedFromFailedFetch() passed after 0.170 seconds.
-✔ Suite TransitClientTests passed after 0.196 seconds.
-✔ Test railRefreshSharesOneDownload() passed after 0.171 seconds.
-✔ Test railRefreshFailureKeepsSnapshot() passed after 0.195 seconds.
-✔ Suite RailTests passed after 0.220 seconds.
-✔ Test run with 208 tests in 19 suites passed after 0.220 seconds.
+== swift test (after rule change: places only affect plain Auto)
+✔ Test threeStationsOnOneLineFetchEachFeedOnce() passed after 0.136 seconds.
+✔ Suite FeedFreshnessTests passed after 0.157 seconds.
+✔ Test trackedSubwayUnchanged() passed after 0.140 seconds.
+✔ Test timesSquareSevenTrainLabels() passed after 0.145 seconds.
+✔ Suite BoardBuilderTests passed after 0.167 seconds.
+✔ Test alertsFailureStillSavesArrivals() passed after 0.158 seconds.
+✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.166 seconds.
+✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.168 seconds.
+✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.168 seconds.
+✔ Test railRefreshSharesOneDownload() passed after 0.186 seconds.
+✔ Test outcomeTellsUnchangedFeedFromFailedFetch() passed after 0.182 seconds.
+✔ Suite TransitClientTests passed after 0.194 seconds.
+✔ Test railRefreshFailureKeepsSnapshot() passed after 0.202 seconds.
+✔ Suite RailTests passed after 0.203 seconds.
+✔ Test run with 208 tests in 19 suites passed after 0.203 seconds.
