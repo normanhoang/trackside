@@ -36,7 +36,7 @@ struct TransitWidgetView: View {
     }
 }
 
-private extension View {
+extension View {
     /// The user's widget color as background, with readable text on it.
     func homeScreenStyle(_ settings: AppSettings) -> some View {
         let swatch = WidgetPalette[settings.widgetColorID]

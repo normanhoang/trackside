@@ -1,0 +1,39 @@
+== xcodegen generate
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/normanhoang/repos/trackside/Trackside.xcodeproj
+
+== xcodebuild (Simulator)
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Intermediates.noindex/Trackside.build/Debug-iphonesimulator/Trackside.build/Trackside.app.xcent --timestamp\=none --generate-entitlement-der /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app
+/Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app: replacing existing signature
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app -shallow-bundle -infoplist-subpath Info.plist
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/PlugIns/TracksideWidgets.appex (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/PlugIns/TracksideWidgets.appex -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Info.plist
+
+** BUILD SUCCEEDED **
+
+
+== swift test
+✔ Test threeStationsOnOneLineFetchEachFeedOnce() passed after 0.145 seconds.
+✔ Test timesSquareSevenTrainLabels() passed after 0.135 seconds.
+✔ Suite BoardBuilderTests passed after 0.161 seconds.
+✔ Test railFeedFiveMinutesOldIsEstimated() passed after 0.153 seconds.
+✔ Suite FeedFreshnessTests passed after 0.169 seconds.
+✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.153 seconds.
+✔ Test alertsFailureStillSavesArrivals() passed after 0.154 seconds.
+✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.159 seconds.
+✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.159 seconds.
+✔ Test railRefreshSharesOneDownload() passed after 0.176 seconds.
+✔ Test outcomeTellsUnchangedFeedFromFailedFetch() passed after 0.175 seconds.
+✔ Suite TransitClientTests passed after 0.202 seconds.
+✔ Test railRefreshFailureKeepsSnapshot() passed after 0.193 seconds.
+✔ Suite RailTests passed after 0.215 seconds.
+✔ Test run with 215 tests in 19 suites passed after 0.215 seconds.
