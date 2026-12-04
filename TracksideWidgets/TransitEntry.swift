@@ -54,7 +54,7 @@ struct TransitEntry: TimelineEntry {
     var placeIcon: String? {
         guard settings.showPlaceIcons else { return nil }
         switch source {
-        case .auto: return "➤"
+        case .auto, .autoSecond: return "➤"
         case .savedPlace: return "♥"
         }
     }

@@ -15,7 +15,7 @@ struct TransitConfigIntent: WidgetConfigurationIntent {
 }
 
 /// A widget source as an App Intents entity. The ID encodes the `WidgetSource`:
-/// `auto`, `auto-subway`, `auto-path`, `auto-lirr`, `auto-mnr`, `place.<uuid>`.
+/// `auto`, `auto-2nd`, `auto-subway`, `auto-path`, `auto-lirr`, `auto-mnr`, `place.<uuid>`.
 /// IDs from removed pinned-station widgets (`station.…`) resolve to nil, so those widgets show Auto.
 struct SourceEntity: AppEntity {
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "Source"
@@ -33,6 +33,7 @@ struct SourceEntity: AppEntity {
     static let auto = SourceEntity(id: "auto", title: "Auto", subtitle: "Saved place if near one, else nearest station")
     static let autos: [SourceEntity] = [
         auto,
+        SourceEntity(id: "auto-2nd", title: "Auto (2nd closest)", subtitle: "Next saved place or station after Auto"),
         SourceEntity(id: "auto-subway", title: "Auto Subway", subtitle: "Nearest subway station"),
         SourceEntity(id: "auto-path", title: "Auto PATH", subtitle: "Nearest PATH station"),
         SourceEntity(id: "auto-lirr", title: "Auto LIRR", subtitle: "Nearest LIRR station"),
@@ -60,6 +61,7 @@ struct SourceEntity: AppEntity {
     var widgetSource: WidgetSource {
         let parts = id.split(separator: ".", omittingEmptySubsequences: false).map(String.init)
         switch parts.first {
+        case "auto-2nd": return .autoSecond
         case "auto-subway": return .auto(mode: .subway)
         case "auto-path": return .auto(mode: .path)
         case "auto-lirr": return .auto(mode: .lirr)
