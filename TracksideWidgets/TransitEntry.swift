@@ -31,7 +31,13 @@ struct TransitEntry: TimelineEntry {
         switch resolution {
         case .systemOff(let mode): "Turn on \(mode.displayName) in Settings"
         case .vacation: "No transit nearby"
-        case .board, .needsSetup: "Open app to set up"
+        case .board, .needsSetup:
+            switch source {
+            // No location yet: opening the app saves one for the widgets.
+            case .auto, .autoSecond: "Open Trackside to find nearby stations"
+            // The widget's saved place was deleted: only Edit Widget fixes it.
+            case .savedPlace: "Place deleted. Edit widget to pick another"
+            }
         }
     }
 

@@ -154,7 +154,7 @@ struct RefreshButton: View {
     }
 }
 
-/// "Open app to set up", "No transit nearby" when vacation mode has no fallback place,
+/// "Open Trackside to find nearby stations" / "Place deleted…", "No transit nearby" when vacation mode has no fallback place,
 /// or "Turn on <system> in Settings" for an Auto widget whose system is off.
 struct MessageView: View {
     let entry: TransitEntry
