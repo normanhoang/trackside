@@ -639,3 +639,16 @@ private func autoStations(_ l: CodableLocation, limit: Int) -> [Station] {
     #expect(near[0].id == "mnr-1")
     #expect(board(resolve(l, makeStore(), s, source: .autoSecond))?.station.id == near[1].id)
 }
+
+/// Fallback path with a fresh autoShown on the 2nd nearest: still a station, the 3rd nearest.
+@Test func secondFallbackSkipsFreshAutoShown() throws {
+    var s = AppSettings()
+    s.autoModes = [.mnr]; s.enabledModes.insert(.mnr)
+    let gc = try #require(catalog.station(id: "mnr-1"))
+    let l = CodableLocation(latitude: gc.latitude, longitude: gc.longitude, at: t0)
+    let near = catalog.nearest(latitude: l.latitude, longitude: l.longitude, modes: [.mnr], limit: 3).map(\.station)
+    let store = makeStore()
+    store.autoShown = AutoShown(stationID: near[1].id, at: t0)
+    let r = SourceResolver.resolve(.autoSecond, location: l, store: store, catalog: catalog, settings: s, now: t0)
+    #expect(board(r)?.station.id == near[2].id)
+}
