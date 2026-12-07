@@ -25,6 +25,8 @@ station**, in the Auto include systems. Saved places only affect plain Auto.
 - Auto shows a saved place in range → 2nd closest shows the nearest station
   other than that place's station (never another saved place).
 - Auto shows the nearest station → 2nd closest shows the second-nearest.
+- Since 2026-12-06 it prefers a station with a train Auto's doesn't have:
+  `2026-12-06-auto-second-different-trains-design.md`.
 
 Example: at home inside "Home → 23 St", Auto shows Home; 2nd closest shows the
 nearest station that isn't 23 St, even if "Work NJ" is also within the
