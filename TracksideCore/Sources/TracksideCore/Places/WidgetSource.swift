@@ -60,6 +60,8 @@ public enum SourceResolver {
 
     /// Past this, a recorded Auto station is ignored (e.g. that Auto widget was removed).
     static let autoShownFreshFor: TimeInterval = 3600
+    /// How many nearest stations 2nd closest checks for one with different trains before falling back.
+    static let differentTrainsSearchLimit = 30
 
     /// Auto's candidates in order (the first saved place containing the location, then nearest
     /// stations, each station once); `rank` 0 is plain Auto, 1 is Auto (2nd closest).
@@ -108,6 +110,21 @@ public enum SourceResolver {
                     .compactMap { board(for: $0, location: loc, catalog: catalog) }
                     .first { $0.station.id != autoFallback?.station.id }
                 return .vacation(fallback: next)
+            }
+            // 2nd closest prefers the nearest station with a train that neither Auto's pick nor the
+            // station Auto last showed has (all their daytime routes, even ones a place hides).
+            if rank == 1, let autoPick = candidates.first?.station
+                ?? catalog.nearest(latitude: loc.latitude, longitude: loc.longitude,
+                                   modes: allowed, limit: 1).first?.station {
+                let autoRoutes = Set(autoPick.routes)
+                    .union(skipStationID.flatMap { catalog.station(id: $0)?.routes } ?? [])
+                for nearest in catalog.nearest(latitude: loc.latitude, longitude: loc.longitude,
+                                               modes: allowed, limit: differentTrainsSearchLimit)
+                where nearest.station.id != autoPick.id && nearest.station.id != skipStationID
+                    && !Set(nearest.station.routes).isSubset(of: autoRoutes) {
+                    return .board(ResolvedBoard(station: nearest.station, direction: nil, allowedRoutes: nil,
+                                                place: nil, meters: nearest.meters))
+                }
             }
             // The skipped station still takes its place in the order, so skipping Auto's own pick
             // (an up-to-date Auto) doesn't push 2nd closest out to the 3rd nearest.

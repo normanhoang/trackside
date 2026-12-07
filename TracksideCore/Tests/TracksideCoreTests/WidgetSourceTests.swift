@@ -423,10 +423,10 @@ private func autoStations(_ l: CodableLocation, limit: Int) -> [Station] {
                     modes: AppSettings().effectiveAutoModes, limit: limit).map(\.station)
 }
 
-@Test func secondWithNoPlacesIsSecondNearestStation() throws {
+@Test func secondWithNoPlacesSkipsSameTrains() throws {
     let l = loc()
     let b = try #require(board(resolve(l, makeStore(), source: .autoSecond)))
-    #expect(b.station.id == autoStations(l, limit: 2)[1].id)
+    #expect(b.station.id == "complex-155")   // 2nd nearest is complex-440, 2/3 like Auto's
     #expect(b.place == nil)
 }
 
@@ -436,7 +436,8 @@ private func autoStations(_ l: CodableLocation, limit: Int) -> [Station] {
     let l = loc(dLat: 0.0018)
     #expect(board(resolve(l, store))?.station.id == "complex-441")
     let b = try #require(board(resolve(l, store, source: .autoSecond)))
-    let expected = try #require(autoStations(l, limit: 5).first { $0.id != "complex-441" })
+    // Nearest station with a train complex-441 (2/3) doesn't have.
+    let expected = try #require(autoStations(l, limit: 10).first { !Set($0.routes).isSubset(of: ["2", "3"]) })
     #expect(b.station.id == expected.id)
     #expect(b.place == nil)
 }
@@ -452,7 +453,7 @@ private func autoStations(_ l: CodableLocation, limit: Int) -> [Station] {
     #expect(board(resolve(loc(), store))?.place?.id == h.id)
     let b = try #require(board(resolve(loc(), store, source: .autoSecond)))
     #expect(b.place == nil)
-    #expect(b.station.id == other.id)
+    #expect(b.station.id == "complex-155")   // Work's station complex-440 is 2/3 like Home's
 }
 
 @Test func secondCountsSameStationPlacesOnce() throws {
@@ -502,7 +503,7 @@ private func autoStations(_ l: CodableLocation, limit: Int) -> [Station] {
     let store = makeStore()
     store.lastKnownLocation = loc()
     let b = try #require(board(resolve(nil, store, source: .autoSecond)))
-    #expect(b.station.id == autoStations(loc(), limit: 2)[1].id)
+    #expect(b.station.id == "complex-155")
 }
 
 @Test func secondFollowsAutoIntoVacation() {
@@ -543,24 +544,24 @@ private func autoStations(_ l: CodableLocation, limit: Int) -> [Station] {
 }
 
 @Test func secondIgnoresStaleAutoShown() throws {
+    // Fresh, complex-155 would be skipped and its B/C count as Auto's (secondExcludesAutoShownStationsTrains).
     let store = makeStore()
-    let l = loc()
-    let near = autoStations(l, limit: 2)
-    store.autoShown = AutoShown(stationID: near[1].id, at: t0)
-    let r = SourceResolver.resolve(.autoSecond, location: l, store: store, catalog: catalog,
+    store.autoShown = AutoShown(stationID: "complex-155", at: t0)
+    let r = SourceResolver.resolve(.autoSecond, location: loc(), store: store, catalog: catalog,
                                    settings: AppSettings(), now: t0.addingTimeInterval(3601))
-    #expect(board(r)?.station.id == near[1].id)
+    #expect(board(r)?.station.id == "complex-155")
 }
 
-/// Steady state: Auto is up to date and recorded its own pick; 2nd closest is still the 2nd nearest.
-@Test func secondWithAutoShownEqualToAutoPickIsSecondNearest() throws {
+/// Steady state: Auto is up to date and recorded its own pick; 2nd closest is unchanged by it.
+@Test func secondWithAutoShownEqualToAutoPickIsUnchanged() throws {
     let store = makeStore()
     let l = loc()
     let near = autoStations(l, limit: 2)
     store.autoShown = AutoShown(stationID: near[0].id, at: t0)
     let r = SourceResolver.resolve(.autoSecond, location: l, store: store, catalog: catalog,
                                    settings: AppSettings(), now: t0)
-    #expect(board(r)?.station.id == near[1].id)
+    #expect(near[0].id == "complex-441")
+    #expect(board(r)?.station.id == "complex-155")
 }
 
 // MARK: - Vacation: 2nd closest falls back to the 2nd saved place
@@ -596,4 +597,45 @@ private func autoStations(_ l: CodableLocation, limit: Int) -> [Station] {
         Issue.record("expected vacation"); return
     }
     #expect(try #require(fallback).place?.id == work.id)
+}
+
+// MARK: - Auto (2nd closest) prefers a station with different trains
+
+@Test func secondAtHomeSkipsSameTrainsStation() throws {
+    let b = try #require(board(resolve(loc(), makeStore(), source: .autoSecond)))
+    #expect(b.station.id == "complex-155")   // not complex-440 (2/3 again)
+}
+
+@Test func secondAcceptsPartialOverlap() throws {
+    let s = try #require(catalog.station(id: "complex-89"))
+    let l = CodableLocation(latitude: s.latitude, longitude: s.longitude, at: t0)
+    #expect(board(resolve(l, makeStore(), source: .autoSecond))?.station.id == "complex-88")  // J/Z adds Z
+}
+
+@Test func secondExcludesAutoShownStationsTrains() throws {
+    // Auto last showed Cathedral Pkwy B/C: B/C now count as Auto's, so 116 St B/C is skipped too.
+    let store = makeStore()
+    store.autoShown = AutoShown(stationID: "complex-155", at: t0)
+    let r = SourceResolver.resolve(.autoSecond, location: loc(), store: store, catalog: catalog,
+                                   settings: AppSettings(), now: t0)
+    let id = try #require(board(r)?.station.id)
+    #expect(!["complex-440", "complex-155", "complex-154"].contains(id))
+    let routes = Set(try #require(catalog.station(id: id)).routes)
+    #expect(!routes.subtracting(["2", "3", "B", "C"]).isEmpty)
+}
+
+@Test func secondCountsHiddenRoutesAsAutos() throws {
+    let store = makeStore()
+    store.savedPlaces = [home(hidden: ["3"])]
+    #expect(board(resolve(loc(), store, source: .autoSecond))?.station.id == "complex-155")
+}
+
+@Test func secondFallsBackWhenNoStationAddsTrains() throws {
+    var s = AppSettings()
+    s.autoModes = [.mnr]; s.enabledModes.insert(.mnr)
+    let gc = try #require(catalog.station(id: "mnr-1"))
+    let l = CodableLocation(latitude: gc.latitude, longitude: gc.longitude, at: t0)
+    let near = catalog.nearest(latitude: l.latitude, longitude: l.longitude, modes: [.mnr], limit: 2).map(\.station)
+    #expect(near[0].id == "mnr-1")
+    #expect(board(resolve(l, makeStore(), s, source: .autoSecond))?.station.id == near[1].id)
 }
