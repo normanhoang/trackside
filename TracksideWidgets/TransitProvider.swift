@@ -47,7 +47,7 @@ struct TransitProvider: AppIntentTimelineProvider {
 
 /// One source's board over time, shared by every widget kind.
 enum WidgetLoader {
-    typealias Log = (Station?, WidgetLogEntry.Path, StationSnapshot?, Double?) -> Void
+    typealias Log = (Station?, WidgetLogEntry.Path, StationSnapshot?, Double?, WidgetLogEntry.LocationNote?) -> Void
 
     /// A snapshot this young (e.g. just fetched by ↻) is reused instead of fetching again.
     private static let reuseWithin: TimeInterval = 30
@@ -55,11 +55,11 @@ enum WidgetLoader {
     /// Appends one widget-log line per load, stamped with when the load started.
     static func logger(family: String) -> Log {
         let at = Date()
-        return { station, path, snapshot, fetchSeconds in
+        return { station, path, snapshot, fetchSeconds, location in
             WidgetStore.shared.appendWidgetLog(WidgetLogEntry(
                 at: at, family: family, station: station?.name, path: path,
                 snapshotAge: snapshot.map { Date().timeIntervalSince($0.fetchedAt) },
-                fetchSeconds: fetchSeconds))
+                fetchSeconds: fetchSeconds, location: location))
         }
     }
 
@@ -67,13 +67,16 @@ enum WidgetLoader {
     static func load(
         source: WidgetSource,
         recordAutoShown: Bool = false,
-        log: Log = { _, _, _, _ in }
+        log: Log = { _, _, _, _, _ in }
     ) async -> (entries: [TransitEntry], reload: Date) {
         let store = WidgetStore.shared
         let settings = store.settings
         let now = Date()
 
-        let location = currentLocation()
+        let fix = currentLocation()
+        let location = fix.map {
+            CodableLocation(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude, at: $0.timestamp)
+        }
         // Direct store writes: this fix, only when newer than the stored one, and autoShown below.
         // (SourceResolver itself also sets lastUsedPlaceID when plain Auto picks a place.)
         if let location { store.updateLastKnownLocationIfNewer(location) }
@@ -84,6 +87,11 @@ enum WidgetLoader {
         // can avoid it. Gallery and configure previews don't: they aren't what's on screen.
         if recordAutoShown, source == .auto(mode: nil), case .board(let b) = resolution {
             store.autoShown = AutoShown(stationID: b.station.id, at: now)
+        }
+        // Logged so Widget Activity shows why Auto did or didn't pick a saved place.
+        let note = (location ?? store.lastKnownLocation).map {
+            WidgetLogEntry.LocationNote(fix: $0, accuracy: fix?.horizontalAccuracy, fromWidget: location != nil,
+                                        places: store.savedPlaces, now: now)
         }
         func entry(_ date: Date, _ snapshot: StationSnapshot?) -> TransitEntry {
             TransitEntry(date: date, resolution: resolution, snapshot: snapshot,
@@ -98,7 +106,7 @@ enum WidgetLoader {
         case .needsSetup, .systemOff: station = nil
         }
         guard let station else {
-            log(nil, .noStation, nil, nil)
+            log(nil, .noStation, nil, nil, note)
             return ([entry(now, nil)], now.addingTimeInterval(900))
         }
 
@@ -107,10 +115,10 @@ enum WidgetLoader {
             let started = Date()
             let outcome = await WidgetStore.client().refreshOutcome(station)
             snapshot = outcome.snapshot
-            log(station, outcome.fetched ? .fetched : .fetchFailed, snapshot, Date().timeIntervalSince(started))
+            log(station, outcome.fetched ? .fetched : .fetchFailed, snapshot, Date().timeIntervalSince(started), note)
             if let snapshot { await LiveActivityController.update(with: snapshot) }
         } else {
-            log(station, .reused, snapshot, nil)
+            log(station, .reused, snapshot, nil, note)
         }
         guard let snapshot else {
             return ([entry(now, nil)], now.addingTimeInterval(300))
@@ -125,11 +133,10 @@ enum WidgetLoader {
     }
 
     /// The cached fix (When In Use + NSWidgetWantsLocation); nil when unauthorized or none yet.
-    private static func currentLocation() -> CodableLocation? {
+    private static func currentLocation() -> CLLocation? {
         let manager = CLLocationManager()
-        guard manager.isAuthorizedForWidgetUpdates, let loc = manager.location else { return nil }
-        return CodableLocation(latitude: loc.coordinate.latitude, longitude: loc.coordinate.longitude,
-                               at: loc.timestamp)
+        guard manager.isAuthorizedForWidgetUpdates else { return nil }
+        return manager.location
     }
 }
 

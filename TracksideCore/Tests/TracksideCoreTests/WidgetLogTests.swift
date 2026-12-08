@@ -43,3 +43,44 @@ private func entry(_ i: Int) -> WidgetLogEntry {
         #expect(store.widgetLog == [entry(0)])
     }
 }
+
+// MARK: - Location note (why Auto did or didn't pick a saved place)
+
+@Test func locationNoteRoundTrips() {
+    let dir = tempDirectory()
+    let note = WidgetLogEntry.LocationNote(age: 720, accuracy: 35, fromWidget: true, place: "Work NJ", placeMeters: 410)
+    let e = WidgetLogEntry(at: start, family: "medium", station: "Newport", path: .fetched,
+                           snapshotAge: 1, fetchSeconds: 0.8, location: note)
+    SharedStore(directory: dir).appendWidgetLog(e)
+    #expect(SharedStore(directory: dir).widgetLog == [e])
+}
+
+@Test func oldLogWithoutLocationStillReads() throws {
+    let dir = tempDirectory()
+    let store = SharedStore(directory: dir)
+    store.appendWidgetLog(entry(0))   // creates the directory
+    let old = #"[{"at":0,"family":"medium","station":"110 St","path":"fetched","snapshotAge":4,"fetchSeconds":1.2}]"#
+    try Data(old.utf8).write(to: dir.appendingPathComponent("widget-log.json"))
+    #expect(store.widgetLog.count == 1)
+    #expect(store.widgetLog.first?.location == nil)
+}
+
+@Test func locationNotePicksNearestPlace() {
+    let near = SavedPlace(name: "Work NJ", latitude: 40.7270, longitude: -74.0340, stationID: "path-newport")
+    let far = SavedPlace(name: "Home", latitude: 40.7990, longitude: -73.9516, stationID: "complex-441")
+    let fix = CodableLocation(latitude: 40.7270 + 0.0018, longitude: -74.0340, at: start)   // ~200 m north
+    let note = WidgetLogEntry.LocationNote(fix: fix, accuracy: 20, fromWidget: false, places: [far, near],
+                                           now: start.addingTimeInterval(90))
+    #expect(note.age == 90)
+    #expect(note.accuracy == 20)
+    #expect(note.fromWidget == false)
+    #expect(note.place == "Work NJ")
+    #expect(abs((note.placeMeters ?? 0) - 200) < 5)
+}
+
+@Test func locationNoteWithNoPlaces() {
+    let fix = CodableLocation(latitude: 40.7, longitude: -74.0, at: start)
+    let note = WidgetLogEntry.LocationNote(fix: fix, accuracy: nil, fromWidget: true, places: [], now: start)
+    #expect(note.place == nil)
+    #expect(note.placeMeters == nil)
+}
