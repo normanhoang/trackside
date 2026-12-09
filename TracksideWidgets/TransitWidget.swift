@@ -127,6 +127,7 @@ struct RailTimeView: View {
 struct HeaderView: View {
     let entry: TransitEntry
     var showUpdated = true
+    var refresh: RefreshMode = .own
 
     var body: some View {
         HStack(spacing: 4) {
@@ -137,16 +138,29 @@ struct HeaderView: View {
                 Text(updated).font(.caption2).opacity(0.7).lineLimit(1)
                     .layoutPriority(1)   // a long title truncates before the age does
             }
-            RefreshButton(entry: entry)
+            switch refresh {
+            case .own: RefreshButton(entry: entry)
+            case .alsoRefreshing(let other): RefreshButton(entry: entry, also: other)
+            case .none: EmptyView()
+            }
         }
     }
 }
 
+/// Which ↻ a header shows. Nearest Two puts one ↻ on top that refetches both halves, and none below.
+enum RefreshMode {
+    case own
+    case alsoRefreshing(TransitEntry)
+    case none
+}
+
 struct RefreshButton: View {
     let entry: TransitEntry
+    var also: TransitEntry? = nil
 
     var body: some View {
-        Button(intent: RefreshIntent(stationID: entry.board?.station.id)) {
+        Button(intent: RefreshIntent(stationID: entry.board?.station.id,
+                                     otherStationID: also?.board?.station.id)) {
             Image(systemName: "arrow.clockwise").font(.caption.weight(.semibold))
         }
         .buttonStyle(.plain)

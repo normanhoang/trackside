@@ -6,6 +6,7 @@ import TracksideCore
 struct MediumView: View {
     let entry: TransitEntry
     var size: WidgetSize = .medium
+    var refresh: RefreshMode = .own
 
     private var maxRows: Int { size == .largeWidget ? 8 : 4 }
 
@@ -14,7 +15,7 @@ struct MediumView: View {
             MessageView(entry: entry)
         } else {
             VStack(alignment: .leading, spacing: size == .largeWidget ? 10 : 6) {
-                HeaderView(entry: entry).font(.subheadline)
+                HeaderView(entry: entry, refresh: refresh).font(.subheadline)
                 if entry.isVacation {
                     Text("No transit nearby").font(.caption2).opacity(0.7)
                 }

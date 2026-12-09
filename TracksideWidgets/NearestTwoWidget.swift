@@ -59,9 +59,11 @@ struct NearestTwoView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            MediumView(entry: entry.top)
+            // One ↻ for both: on top, refetching both stations. If the top has no header (a message instead), the
+            // bottom keeps its own ↻.
+            MediumView(entry: entry.top, refresh: .alsoRefreshing(entry.bottom))
             Divider().opacity(0.4).padding(.vertical, 8)
-            MediumView(entry: entry.bottom)
+            MediumView(entry: entry.bottom, refresh: entry.top.board == nil ? .own : .none)
         }
         .homeScreenStyle(entry.top.settings)
     }
