@@ -127,4 +127,17 @@ public enum PlacePin {
                                       station: Station, radiusMeters: Double) -> Bool {
         StationCatalog.haversine(pinLatitude, pinLongitude, station.latitude, station.longitude) > radiusMeters
     }
+
+    /// The station after the pin moves (e.g. to a searched address): `current` while it is in `modes` and
+    /// within `radiusMeters` of the pin, else the nearest station in `modes` (else `current`).
+    public static func station(afterPinAt latitude: Double, _ longitude: Double, current: Station?,
+                               catalog: StationCatalog, modes: Set<Mode>, radiusMeters: Double) -> Station? {
+        if let current, modes.isEmpty || modes.contains(current.mode),
+           !movesToStation(pinLatitude: latitude, pinLongitude: longitude, station: current,
+                           radiusMeters: radiusMeters) {
+            return current
+        }
+        return catalog.nearest(latitude: latitude, longitude: longitude, modes: modes, limit: 1).first?.station
+            ?? current
+    }
 }

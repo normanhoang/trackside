@@ -95,4 +95,36 @@ import Testing
         #expect(!PlacePin.movesToStation(pinLatitude: 40.7297, pinLongitude: -74.0338,
                                          station: newport, radiusMeters: 1609.34))
     }
+
+    // Station after the pin moves (address search): pin ~150 m from Newport.
+    @Test func keepsStationNearPin() {
+        let s = PlacePin.station(afterPinAt: 40.7283, -74.0338, current: newport, catalog: .bundled,
+                                 modes: Set(Mode.allCases), radiusMeters: 243.84)
+        #expect(s?.id == "path-NEW")
+    }
+
+    @Test func farStationSwitchesToNearest() {
+        let home = StationCatalog.bundled.station(id: "complex-441")!
+        let s = PlacePin.station(afterPinAt: 40.7283, -74.0338, current: home, catalog: .bundled,
+                                 modes: Set(Mode.allCases), radiusMeters: 243.84)
+        #expect(s?.id == "path-NEW")
+    }
+
+    @Test func noStationPicksNearest() {
+        let s = PlacePin.station(afterPinAt: 40.7283, -74.0338, current: nil, catalog: .bundled,
+                                 modes: Set(Mode.allCases), radiusMeters: 243.84)
+        #expect(s?.id == "path-NEW")
+    }
+
+    @Test func respectsModes() {
+        let s = PlacePin.station(afterPinAt: 40.7283, -74.0338, current: newport, catalog: .bundled,
+                                 modes: [.subway], radiusMeters: 243.84)
+        #expect(s?.mode == .subway)
+    }
+
+    @Test func noModesKeepsCurrent() {
+        let s = PlacePin.station(afterPinAt: 40.7283, -74.0338, current: newport, catalog: .bundled,
+                                 modes: [], radiusMeters: 1)
+        #expect(s?.id == "path-NEW")
+    }
 }
