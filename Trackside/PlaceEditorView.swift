@@ -47,9 +47,15 @@ struct PlaceDraft: Identifiable {
     }
 
     /// A new place at `coordinate` (else the station, else no pin yet). Station defaults to the nearest one.
+    /// A given station farther than Favorites first within from `coordinate` takes the pin (`PlacePin`).
     static func new(name: String, at coordinate: CLLocationCoordinate2D?, station: Station? = nil,
                     model: AppModel) -> PlaceDraft {
-        let coord = coordinate ?? station.map(\.coordinate)
+        var coord = coordinate ?? station.map(\.coordinate)
+        if let station, let c = coord,
+           PlacePin.movesToStation(pinLatitude: c.latitude, pinLongitude: c.longitude, station: station,
+                                   radiusMeters: model.settings.favoritesRadiusMeters) {
+            coord = station.coordinate
+        }
         let pick = station ?? coord.flatMap {
             // Default pick follows "All": every system on in Settings → Systems.
             model.catalog.nearest(latitude: $0.latitude, longitude: $0.longitude,
@@ -181,7 +187,12 @@ struct PlaceEditorView: View {
                     draft.directions = [.north, .south]   // a new station starts with everything on
                     draft.hiddenNorth = []
                     draft.hiddenSouth = []
-                    if draft.coordinate == nil {
+                    // A pin far from the chosen station (e.g. left at home) moves to it (`PlacePin`).
+                    if draft.coordinate.map({
+                        PlacePin.movesToStation(pinLatitude: $0.latitude, pinLongitude: $0.longitude,
+                                                station: choice,
+                                                radiusMeters: model.settings.favoritesRadiusMeters)
+                    }) ?? true {
                         draft.coordinate = choice.coordinate
                         camera = .region(Self.region(choice.coordinate))
                     }

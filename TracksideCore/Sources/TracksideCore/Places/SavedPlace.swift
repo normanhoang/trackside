@@ -117,3 +117,14 @@ public struct SavedPlace: Codable, Hashable, Sendable, Identifiable {
         try c.encode(hiddenSouth.sorted(), forKey: .hiddenSouth)
     }
 }
+
+/// Where a place's pin goes when its station is chosen.
+public enum PlacePin {
+    /// A new place's pin starts at the phone's position. Auto only uses a place within `radiusMeters` of its pin,
+    /// so a pin farther than that from the chosen station (say, a Work place made at home) moves to the station;
+    /// a nearer one is the user's spot and stays.
+    public static func movesToStation(pinLatitude: Double, pinLongitude: Double,
+                                      station: Station, radiusMeters: Double) -> Bool {
+        StationCatalog.haversine(pinLatitude, pinLongitude, station.latitude, station.longitude) > radiusMeters
+    }
+}

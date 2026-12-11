@@ -67,3 +67,32 @@ import Testing
         #expect(n.hidden(.south).isEmpty)
     }
 }
+
+/// A place's pin starts at the phone's position; choosing a far station must move it there.
+@Suite struct PlacePinTests {
+    private let newport = StationCatalog.bundled.station(id: "path-NEW")!   // 40.727, -74.0338
+
+    @Test func pinAtHomeMovesToFarStation() {
+        // Pin left at home (110 St, Manhattan): miles from Newport.
+        #expect(PlacePin.movesToStation(pinLatitude: 40.7995, pinLongitude: -73.9520,
+                                        station: newport, radiusMeters: 243.84))
+    }
+
+    @Test func pinNearStationStays() {
+        // An office pin ~150 m from Newport: inside 800 ft, so the user's pin stays.
+        #expect(!PlacePin.movesToStation(pinLatitude: 40.7283, pinLongitude: -74.0338,
+                                         station: newport, radiusMeters: 243.84))
+    }
+
+    @Test func pinJustPastRadiusMoves() {
+        // ~300 m from Newport: past 800 ft, so the widget would never use it there.
+        #expect(PlacePin.movesToStation(pinLatitude: 40.7297, pinLongitude: -74.0338,
+                                        station: newport, radiusMeters: 243.84))
+    }
+
+    @Test func widerRadiusKeepsFartherPin() {
+        // The same ~300 m pin is fine when Favorites first within is 1 mi.
+        #expect(!PlacePin.movesToStation(pinLatitude: 40.7297, pinLongitude: -74.0338,
+                                         station: newport, radiusMeters: 1609.34))
+    }
+}
