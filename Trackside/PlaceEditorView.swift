@@ -71,6 +71,8 @@ struct PlaceEditorView: View {
     @State private var draft: PlaceDraft
     @State private var camera: MapCameraPosition
     @State private var search = AddressSearch()
+    /// The tapped suggestion's lookup; a newer tap, typing or a drag cancels it so a late result can't win.
+    @State private var lookup: Task<Void, Never>?
     @State private var stationQuery = ""
 
     init(draft: PlaceDraft) {
@@ -99,7 +101,10 @@ struct PlaceEditorView: View {
                         .autocorrectionDisabled()
                     if !search.query.isEmpty {
                         ForEach(search.results, id: \.self) { result in
-                            Button { Task { await movePin(to: result) } } label: {
+                            Button {
+                                lookup?.cancel()
+                                lookup = Task { await movePin(to: result) }
+                            } label: {
                                 VStack(alignment: .leading) {
                                     Text(result.title).foregroundStyle(.primary)
                                     if !result.subtitle.isEmpty {
@@ -124,6 +129,7 @@ struct PlaceEditorView: View {
                             }
                         }
                         .onMapCameraChange(frequency: .onEnd) {
+                            lookup?.cancel()
                             if draft.coordinate != nil { draft.coordinate = $0.region.center }
                         }
                         .listRowInsets(EdgeInsets())
@@ -175,6 +181,7 @@ struct PlaceEditorView: View {
                 }
             }
             .onAppear(perform: keepDirectionValid)
+            .onChange(of: search.query) { _, query in if !query.isEmpty { lookup?.cancel() } }
             .onChange(of: draft.stationID) { keepDirectionValid() }
             .navigationTitle(isNew ? "New Place" : "Edit Place")
             .navigationBarTitleDisplayMode(.inline)
@@ -299,7 +306,7 @@ struct PlaceEditorView: View {
 
     /// A tapped suggestion: the pin and map move there, and a station too far from it becomes the nearest one.
     private func movePin(to result: MKLocalSearchCompletion) async {
-        guard let c = await search.coordinate(for: result) else { return }
+        guard let c = await search.coordinate(for: result), !Task.isCancelled else { return }
         draft.coordinate = c
         camera = .region(Self.region(c))
         search.query = ""
