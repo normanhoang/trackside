@@ -126,6 +126,16 @@ No account, no sign-up, no ads, no analytics. Your location stays on your iPhone
 Trackside is an independent app. It is not affiliated with or endorsed by the MTA or the Port Authority of New York and New Jersey. Always check station signs and announcements.
 ```
 
+**What's New in This Version** (version 1.1, 4000 max):
+
+```
+• Nearest Two: a new large widget with your closest station on top and the next closest below. One ↻ refreshes both.
+• Auto (2nd closest): a widget option that shows the nearest station with different trains from your closest one.
+• Search an address to place a saved place, instead of dragging the map.
+• Picking a station far from a place's pin now moves the pin to that station.
+• Clearer widget messages when a widget needs setup.
+```
+
 **Keywords** (100 max, 92; don't repeat words from the name, Apple indexes
 those already):
 
@@ -135,7 +145,7 @@ subway,train times,nyc,path,lirr,metro-north,widget,live activity,countdown,comm
 
 **Support URL / Marketing URL:** the support URL from step 2; skip Marketing.
 
-**Version / Copyright:** `1.0` (build `1`); `2026 Norman Hoang`.
+**Version / Copyright:** `1.1` (build `2`); `2026 Norman Hoang`. (1.0 was build `1`.)
 
 ## 6. Age rating questionnaire
 
@@ -157,8 +167,8 @@ access: **No**. User-generated content / messaging: **No**. Result: **4+**.
 
 ## 8. Screenshots
 
-Upload to the **iPhone 6.5" Display** section at **1242 × 2688** portrait
-(the same size as the fin_app screenshots). Upload 3–10; the first one is the
+Upload to the **iPhone 6.1" or 6.3" Display** section at **1206 × 2622** portrait
+(that slot also takes 1179 × 2556; other sizes fail). Upload 3–10; the first one is the
 hero. Save them in `docs/appstore/screenshots/`.
 
 Suggested set:
@@ -182,13 +192,13 @@ xcrun simctl location <UDID> set 40.7559,-73.9871                # Times Sq
 xcrun simctl launch <UDID> com.normanhoang.trackside
 xcrun simctl io <UDID> screenshot docs/appstore/screenshots/1-nearby.png
 sips -g pixelWidth -g pixelHeight docs/appstore/screenshots/1-nearby.png   # 1320 x 2868 from the Pro Max
-sips --resampleWidth 1242 docs/appstore/screenshots/1-nearby.png           # then 1242 x 2698
-sips -c 2688 1242 docs/appstore/screenshots/1-nearby.png                   # trim to 1242 x 2688
+sips --resampleHeight 2622 docs/appstore/screenshots/1-nearby.png          # then 1207 x 2622
+sips -c 2622 1206 docs/appstore/screenshots/1-nearby.png                   # trim to 1206 x 2622
 ```
 
 Widgets and the Live Activity need taps (Edit mode, "Track this"), so add them
 by hand in that Simulator, or take those two shots on your iPhone and resize
-them to 1242 × 2688. Take them at a busy hour so the boards are full. Don't
+them to 1206 × 2622. Take them at a busy hour so the boards are full. Don't
 show the MTA map or MTA logos in any screenshot.
 
 ## 9. App Review Information
@@ -248,7 +258,7 @@ debug builds.
 - ☐ Privacy + support pages hosted and opened in a browser
 - ☐ App Information, pricing, description, keywords, promo text pasted
 - ☐ Age rating 4+, App Privacy "Data Not Collected"
-- ☐ 3–10 screenshots at 1242 × 2688 uploaded
+- ☐ 3–10 screenshots at 1206 × 2622 uploaded
 - ☐ Review notes pasted, sign-in unchecked
 - ☐ Build 1 attached to version 1.0
 - ☐ Release: "Manually release this version" (so you control launch day)
