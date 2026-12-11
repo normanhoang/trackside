@@ -70,6 +70,7 @@ struct PlaceEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var draft: PlaceDraft
     @State private var camera: MapCameraPosition
+    @State private var search = AddressSearch()
     @State private var stationQuery = ""
 
     init(draft: PlaceDraft) {
@@ -94,6 +95,23 @@ struct PlaceEditorView: View {
                     TextField("Home, Work, Gym…", text: $draft.name)
                 }
                 Section {
+                    TextField("Search address or place", text: $search.query)
+                        .autocorrectionDisabled()
+                    if !search.query.isEmpty {
+                        ForEach(search.results, id: \.self) { result in
+                            Button { Task { await movePin(to: result) } } label: {
+                                VStack(alignment: .leading) {
+                                    Text(result.title).foregroundStyle(.primary)
+                                    if !result.subtitle.isEmpty {
+                                        Text(result.subtitle).font(.caption).foregroundStyle(.secondary)
+                                    }
+                                }
+                            }
+                        }
+                        if search.noMatches {
+                            Text("No matches").foregroundStyle(.secondary)
+                        }
+                    }
                     Map(position: $camera)
                         .frame(height: 200)
                         .overlay {
@@ -113,8 +131,8 @@ struct PlaceEditorView: View {
                     Text("Location")
                 } footer: {
                     Text(draft.coordinate == nil
-                         ? "Search for a station below, then drag the map to put the pin on this place."
-                         : "Drag the map to put the pin on this place.")
+                         ? "Search an address, or a station below. Then drag the map to put the pin on this place."
+                         : "Search an address, or drag the map to put the pin on this place.")
                 }
                 stationSection
                 if let station {
@@ -277,6 +295,23 @@ struct PlaceEditorView: View {
                     }
                 }
             })
+    }
+
+    /// A tapped suggestion: the pin and map move there, and a station too far from it becomes the nearest one.
+    private func movePin(to result: MKLocalSearchCompletion) async {
+        guard let c = await search.coordinate(for: result) else { return }
+        draft.coordinate = c
+        camera = .region(Self.region(c))
+        search.query = ""
+        let next = PlacePin.station(afterPinAt: c.latitude, c.longitude, current: station, catalog: model.catalog,
+                                    modes: model.settings.filterModes(nil),
+                                    radiusMeters: model.settings.favoritesRadiusMeters)
+        if let next, next.id != draft.stationID {
+            draft.stationID = next.id
+            draft.directions = [.north, .south]   // a new station starts with everything on
+            draft.hiddenNorth = []
+            draft.hiddenSouth = []
+        }
     }
 
     private func save() {
