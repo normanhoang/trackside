@@ -97,4 +97,30 @@ private func samplePayload(sentAt: Date = Date(timeIntervalSince1970: 1_797_890_
         #expect(store.applySync(second))
         #expect(store.savedPlaces == [])
     }
+
+    private static let malformedPlacesJSON = #"""
+    {"places":[{"id":"11111111-1111-1111-1111-111111111111","name":"Home","latitude":40.8,"longitude":-73.95,"radiusMeters":241.4,"stationID":"A15","directions":["N","S"],"hiddenNorth":[],"hiddenSouth":[]},{"id":"22222222-2222-2222-2222-222222222222","name":"Work","latitude":40.75,"longitude":-73.98,"radiusMeters":241.4,"directions":["N"],"hiddenNorth":[],"hiddenSouth":[]}],"settings":{},"sentAt":"SENT_AT"}
+    """#
+
+    @Test func unreadablePlaceRejectsPayload() {
+        let json = Self.malformedPlacesJSON.replacingOccurrences(of: "SENT_AT", with: "2026-12-20T22:00:00Z")
+        #expect(WatchSyncPayload.decoded(from: Data(json.utf8)) == nil)
+    }
+
+    @Test func unreadablePlaceKeepsStoredPlaces() throws {
+        let store = tempStore()
+        let t = Date(timeIntervalSince1970: 1_797_890_400)
+        let original = WatchSyncPayload(
+            places: [SavedPlace(name: "Home", latitude: 40.8, longitude: -73.95, stationID: "A15")],
+            settings: AppSettings(), sentAt: t)
+        #expect(store.applySync(original))
+
+        let later = ISO8601DateFormatter().string(from: t.addingTimeInterval(60))
+        let json = Self.malformedPlacesJSON.replacingOccurrences(of: "SENT_AT", with: later)
+        // Simulate the receiver: only apply a payload that decoded.
+        if let incoming = WatchSyncPayload.decoded(from: Data(json.utf8)) {
+            _ = store.applySync(incoming)
+        }
+        #expect(store.savedPlaces == original.places)
+    }
 }

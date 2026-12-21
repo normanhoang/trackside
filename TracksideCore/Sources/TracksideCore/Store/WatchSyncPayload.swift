@@ -17,19 +17,22 @@ public struct WatchSyncPayload: Codable, Hashable, Sendable {
 
     private enum CodingKeys: String, CodingKey { case places, settings, sentAt }
 
-    /// Every key is optional; a missing or unreadable value keeps its default. Unknown keys are ignored.
+    /// Every key is optional and a missing one keeps its default. Unknown keys are ignored.
+    /// An unreadable `settings` or `sentAt` keeps its default, but an unreadable `places` throws:
+    /// one bad place must not decode to `[]` and wipe every place on the watch.
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         func value<T: Decodable>(_ key: CodingKeys, _ fallback: T) -> T {
             (try? c.decodeIfPresent(T.self, forKey: key)) ?? fallback
         }
-        self.init(places: value(.places, []), settings: value(.settings, AppSettings()),
+        let places = try c.decodeIfPresent([SavedPlace].self, forKey: .places) ?? []
+        self.init(places: places, settings: value(.settings, AppSettings()),
                   sentAt: value(.sentAt, .distantPast))
     }
 
     public func encoded() throws -> Data { try Self.encoder.encode(self) }
 
-    /// Nil when `data` isn't a JSON object.
+    /// Nil when `data` isn't a JSON object, or when `places` is present but unreadable.
     public static func decoded(from data: Data) -> WatchSyncPayload? {
         try? decoder.decode(WatchSyncPayload.self, from: data)
     }
