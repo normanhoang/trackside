@@ -27,13 +27,17 @@ public struct AutoShown: Codable, Sendable, Equatable {
 }
 
 /// JSON-file store shared by the app and widgets: one file per station snapshot,
-/// plus `places.json`, `state.json`, `auto-shown.json` and `widget-log.json`. Writes are atomic.
+/// plus `places.json`, `state.json`, `auto-shown.json`, `widget-log.json` and `watch-sync.json`. Writes are atomic.
 public final class SharedStore: @unchecked Sendable {
     public static let appGroupID = "group.com.normanhoang.trackside"
 
     private struct State: Codable {
         var lastUsedPlaceID: UUID?
         var lastKnownLocation: CodableLocation?
+    }
+
+    private struct WatchSyncState: Codable {
+        var sentAt: Date
     }
 
     private static let widgetLogLimit = 50
@@ -93,6 +97,20 @@ public final class SharedStore: @unchecked Sendable {
             if let stored = s.lastKnownLocation, stored.at >= location.at { return }
             s.lastKnownLocation = location
             write(s, to: file("state.json"))
+        }
+    }
+
+    /// Watch side: writes the phone's places and settings only when `p` was sent after the last applied payload
+    /// (its `sentAt` is kept in `watch-sync.json`). Returns whether it was applied. Compare and writes share one lock.
+    public func applySync(_ p: WatchSyncPayload) -> Bool {
+        lock.withLock {
+            if let stored = read(WatchSyncState.self, from: file("watch-sync.json")), stored.sentAt >= p.sentAt {
+                return false
+            }
+            write(p.places, to: file("places.json"))
+            write(p.settings, to: file("settings.json"))
+            write(WatchSyncState(sentAt: p.sentAt), to: file("watch-sync.json"))
+            return true
         }
     }
 
