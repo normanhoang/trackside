@@ -34,14 +34,32 @@ public struct WatchSyncPayload: Codable, Hashable, Sendable {
         try? decoder.decode(WatchSyncPayload.self, from: data)
     }
 
+    // Dates go over the wire as ISO 8601 with fractional seconds, so two sends within one second
+    // still order correctly. Decoding also accepts whole-second strings.
+    private static func isoFormatter(fractional: Bool) -> ISO8601DateFormatter {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = fractional ? [.withInternetDateTime, .withFractionalSeconds] : [.withInternetDateTime]
+        return f
+    }
+
     private static let encoder: JSONEncoder = {
         let e = JSONEncoder()
-        e.dateEncodingStrategy = .iso8601
+        e.dateEncodingStrategy = .custom { date, encoder in
+            var c = encoder.singleValueContainer()
+            try c.encode(isoFormatter(fractional: true).string(from: date))
+        }
         return e
     }()
     private static let decoder: JSONDecoder = {
         let d = JSONDecoder()
-        d.dateDecodingStrategy = .iso8601
+        d.dateDecodingStrategy = .custom { decoder in
+            let c = try decoder.singleValueContainer()
+            let s = try c.decode(String.self)
+            if let date = isoFormatter(fractional: true).date(from: s) ?? isoFormatter(fractional: false).date(from: s) {
+                return date
+            }
+            throw DecodingError.dataCorruptedError(in: c, debugDescription: "Invalid ISO 8601 date: \(s)")
+        }
         return d
     }()
 }

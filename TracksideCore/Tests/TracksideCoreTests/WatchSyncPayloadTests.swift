@@ -76,4 +76,25 @@ private func samplePayload(sentAt: Date = Date(timeIntervalSince1970: 1_797_890_
         #expect(store.savedPlaces == newer.places)
         #expect(store.settings == newer.settings)
     }
+
+    @Test func subSecondSurvivesRoundTrip() throws {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let sentAt = try #require(f.date(from: "2026-12-20T22:00:00.250Z"))
+        let p = samplePayload(sentAt: sentAt)
+        let back = try #require(WatchSyncPayload.decoded(from: try p.encoded()))
+        #expect(abs(back.sentAt.timeIntervalSince(sentAt)) < 0.001)
+    }
+
+    @Test func subSecondNewerIsApplied() throws {
+        let store = tempStore()
+        let t = Date(timeIntervalSince1970: 1_797_890_400)
+        let first = try #require(WatchSyncPayload.decoded(from: try samplePayload(sentAt: t).encoded()))
+        #expect(store.applySync(first))
+
+        let later = WatchSyncPayload(places: [], settings: AppSettings(), sentAt: t.addingTimeInterval(0.3))
+        let second = try #require(WatchSyncPayload.decoded(from: try later.encoded()))
+        #expect(store.applySync(second))
+        #expect(store.savedPlaces == [])
+    }
 }
