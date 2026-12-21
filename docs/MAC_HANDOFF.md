@@ -76,3 +76,46 @@ git pull, then read CLAUDE.md and Task 13 in docs/superpowers/plans/2026-11-19-n
   of the platform countdown clock?
 - Track a train: does the lock screen card count down every second, show `--`
   after 11 min locked, and disappear after the train time?
+
+---
+
+# Apple Watch: Tasks 5–8
+
+Branch `feat/apple-watch`. Spec: `docs/superpowers/specs/2026-12-20-apple-watch-design.md`.
+Plan: `docs/superpowers/plans/2026-12-20-apple-watch.md` (Tasks 1–4 are core, done on the Pi).
+Rulings for this plan: `docs/superpowers/rulings-watch.md`.
+
+One-time, before Task 5:
+
+```bash
+cd ~/repos/trackside && git fetch && git checkout feat/apple-watch && git pull
+cd TracksideCore && swift test && cd ..      # expect every test to pass
+```
+
+Same loop as above: fresh `claude` session per task, paste the prompt, then
+message Hermes **"watch task N pushed"**. Always `git pull` and copy the prompt
+from this file, not from an old chat message.
+
+### Watch Task 5 — targets + phone→watch sync
+
+```
+git pull, then read CLAUDE.md, docs/superpowers/specs/2026-12-20-apple-watch-design.md, docs/superpowers/rulings-watch.md, the plan's Global Constraints, and Task 5 in docs/superpowers/plans/2026-12-20-apple-watch.md. Implement Task 5 exactly; use TracksideCore's WatchSyncPayload and SharedStore.applySync, do not reimplement them. Run the Mac verify steps with the Simulators in the background (simctl, never bring the window forward). Save screenshots downscaled (sips -Z 1200) to docs/screenshots/watch-task5-*.png and the last 15 lines of xcodegen, both xcodebuild runs and swift test to docs/build-logs/watch-task5.txt. If a step needs a tap you can't do with simctl, write the exact steps for Norman in the build log instead. Commit "feat(watch): watch app target and phone→watch sync", git push origin feat/apple-watch. Do not start Task 6.
+```
+
+### Watch Task 6 — List ⇄ Big
+
+```
+git pull, then read CLAUDE.md, the watch spec (List, Big and "Which station" sections), docs/superpowers/rulings-watch.md, the plan's Global Constraints and Review Focus, and Task 6 in docs/superpowers/plans/2026-12-20-apple-watch.md. Implement Task 6 exactly, using TracksideCore's WatchLocation, BigViewOrder (always pass BigViewOrder.selectable(rows)), WatchState, WatchFormat and USFormat. Run the Mac verify steps (Simulators in the background). Save docs/screenshots/watch-task6-list.png, -big.png, -no-location.png (sips -Z 1200) and the last 15 lines of xcodegen, xcodebuild and swift test to docs/build-logs/watch-task6.txt. Commit "feat(watch): List and Big views", git push origin feat/apple-watch. Do not start Task 7.
+```
+
+### Watch Task 7 — Places page
+
+```
+git pull, then read CLAUDE.md, the watch spec (Places section), docs/superpowers/rulings-watch.md, and Task 7 in docs/superpowers/plans/2026-12-20-apple-watch.md. Implement Task 7 exactly. Run the Mac verify steps with 3 saved places synced. Save docs/screenshots/watch-task7-places.png and -place-open.png (sips -Z 1200) and the last 15 lines of xcodegen, xcodebuild and swift test to docs/build-logs/watch-task7.txt. Commit "feat(watch): saved places page", git push origin feat/apple-watch. Do not start Task 8.
+```
+
+### Watch Task 8 — watch-face widgets + device checklist
+
+```
+git pull, then read CLAUDE.md, the watch spec (Watch face section), docs/superpowers/rulings-watch.md, and Task 8 in docs/superpowers/plans/2026-12-20-apple-watch.md. Implement Task 8 exactly. Moving TransitProvider.load into Shared/WidgetLoader.swift must not change the iPhone widgets' behavior. Build both the iPhone and watch schemes, then do a device build + install on the iPhone (watch app installs with it; see CLAUDE.md Commands). Save docs/screenshots/watch-task8-stack.png (sips -Z 1200), write docs/reviews/watch-device-check.md from the task's checklist, and the last 15 lines of xcodegen, both xcodebuild runs, devicectl install and swift test to docs/build-logs/watch-task8.txt. Commit "feat(watch): Smart Stack widget and complication", git push origin feat/apple-watch.
+```
