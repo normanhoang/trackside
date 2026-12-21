@@ -1,0 +1,65 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  .wrap{display:flex;flex-wrap:wrap;gap:28px;padding:4px 0 8px}
+  .opt{width:232px}
+  .lbl{font-weight:700;font-size:15px;margin:0 0 2px}
+  .sub{color:var(--muted-foreground);font-size:12.5px;line-height:1.35;margin:0 0 10px;min-height:34px}
+  .watch{width:212px;height:256px;border-radius:58px;background:#1c1c1e;padding:10px;box-shadow:0 0 0 2px #3a3a3c inset, 0 6px 18px rgba(0,0,0,.35);position:relative}
+  .watch:after{content:"";position:absolute;right:-7px;top:62px;width:7px;height:34px;border-radius:0 4px 4px 0;background:#48484a}
+  .screen{width:100%;height:100%;border-radius:48px;background:#000;color:#fff;overflow:hidden;font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;position:relative;padding:14px 16px 10px;box-sizing:border-box}
+  .time{position:absolute;right:20px;top:12px;font-size:13px;font-weight:600;color:#fff}
+  .ttl{font-size:13px;font-weight:600;color:#4cd964;margin:2px 0 6px}
+  .ttl.blue{color:#0a84ff}
+  .b{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;font-size:11.5px;font-weight:700;color:#fff;flex:none}
+  .b.sm{width:15px;height:15px;font-size:9.5px}
+  .r{background:#EE352E}.g{background:#00933C}.y{background:#FCCC0A;color:#000}.gr{background:#A7A9AC}.bl{background:#0039A6}.o{background:#FF6319}
+  .pill{display:inline-flex;align-items:center;justify-content:center;height:17px;padding:0 5px;border-radius:9px;font-size:10px;font-weight:700;color:#fff;flex:none}
+  .row{display:flex;align-items:center;gap:7px;font-size:14px;margin:5px 0}
+  .row .dir{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .m{font-weight:700}
+  .muted{color:#8e8e93}
+  .foot{font-size:10.5px;color:#8e8e93;margin-top:6px}
+  .card{background:#1c1c1e;border-radius:14px;padding:7px 9px;margin-bottom:6px}
+  .card .nm{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .ds{font-size:10.5px;color:#8e8e93;margin-bottom:2px}
+  .big{font-size:50px;font-weight:700;line-height:1;letter-spacing:-1px}
+  .big small{font-size:20px;font-weight:600;margin-left:2px}
+  .dots{position:absolute;right:7px;top:96px;display:flex;flex-direction:column;gap:4px}
+  .dots i{width:5px;height:5px;border-radius:50%;background:#555;display:block}.dots i.on{background:#fff}
+  .face{background:radial-gradient(circle at 50% 30%,#1d2a44,#000 70%)}
+  .clock{font-size:54px;font-weight:300;text-align:center;margin-top:6px;letter-spacing:-1px}
+  .date{text-align:center;font-size:12px;color:#ff9f0a;font-weight:600;margin-top:-2px}
+  .wid{background:rgba(255,255,255,.12);border-radius:16px;padding:7px 10px;margin-top:10px}
+  .wid .nm{font-size:12px;font-weight:600;display:flex;justify-content:space-between}
+  .circ{position:absolute;bottom:14px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700;gap:1px}
+  .btn{background:#2c2c2e;border-radius:12px;text-align:center;font-size:13px;padding:6px;margin-top:8px;color:#0a84ff;font-weight:600}
+</style></head><style>body{background:#f2f2f7;font-family:-apple-system,system-ui,sans-serif;padding:16px}
+.opt{width:232px}.arrow{align-self:center;font-size:12px;color:#666;width:70px;text-align:center}</style><body><div class="wrap">
+<div class="opt"><p class="lbl">1 · List (default)</p><p class="sub">Nearest station, or a saved place when you're near one. Tap anywhere → Big.</p>
+<div class="watch"><div class="screen"><div class="time">10:01</div><div class="ttl">Nearby</div>
+<div style="font-size:14.5px;font-weight:700">110 St</div><div class="muted" style="font-size:10.5px;margin-bottom:3px">300 ft · 2 min walk</div>
+<div class="row"><span class="b r">3</span><span class="dir">Downtown</span><span><span class="m">1m</span><span class="muted"> · 12</span></span></div>
+<div class="row"><span class="b r">2</span><span class="dir">Uptown</span><span><span class="m">4m</span><span class="muted"> · 12</span></span></div>
+<div class="row"><span class="b r">3</span><span class="dir">Uptown</span><span><span class="m">5m</span><span class="muted"> · 16</span></span></div>
+<div class="row"><span class="b r">2</span><span class="dir">Downtown</span><span><span class="m">9m</span><span class="muted"> · 19</span></span></div>
+<div class="foot">Updated now</div></div></div></div>
+<div class="arrow">tap ⇄<br>(remembers<br>last one)</div>
+<div class="opt"><p class="lbl">2 · Big</p><p class="sub">Opens on the direction you used last here. Crown → next direction/route.</p>
+<div class="watch"><div class="screen"><div class="time">10:01</div><div class="ttl">110 St</div>
+<div style="display:flex;align-items:center;gap:6px;font-size:14px;margin-top:6px"><span class="b r">3</span>Downtown</div>
+<div class="big" style="margin-top:10px">1<small>min</small></div><div class="muted" style="font-size:15px;margin-top:6px">then 12 · 25 min</div>
+<div class="foot" style="margin-top:16px">300 ft · updated now</div><div class="dots"><i class="on"></i><i></i><i></i><i></i></div></div></div></div>
+<div class="opt"><p class="lbl">3 · Places (swipe)</p><p class="sub">Synced from the phone. Tap a place → its List/Big view.</p>
+<div class="watch"><div class="screen" style="padding-top:12px"><div class="time">10:01</div><div class="ttl blue">Places</div>
+<div class="card"><div class="nm">💼 Work · Christopher St</div><div class="row" style="margin:3px 0 0;font-size:12.5px"><span class="pill" style="background:#4d92fb">33S</span><span class="dir">33rd St</span><span class="m">5m</span></div></div>
+<div class="card"><div class="nm">🏠 Home · 116 St</div><div class="row" style="margin:3px 0 0;font-size:12.5px"><span class="b sm r">2</span><span class="dir">Uptown</span><span class="m">7m</span></div></div>
+<div class="card"><div class="nm">🚆 Penn Station</div><div class="row" style="margin:3px 0 0;font-size:12.5px"><span class="pill" style="background:#0039A6">LIRR</span><span class="dir">8:51 PM</span><span class="m">Trk 4</span></div></div>
+</div></div></div>
+<div class="opt"><p class="lbl">4 · Watch face</p><p class="sub">Smart Stack widget + round complication. Refreshes on Apple's schedule.</p>
+<div class="watch"><div class="screen face" style="padding:12px 14px"><div class="clock">10:01</div><div class="date">SUN 20</div>
+<div class="wid"><div class="nm"><span>110 St</span><span class="muted" style="font-weight:400">300 ft</span></div>
+<div class="row" style="font-size:13px;margin:3px 0"><span class="b sm r">3</span><span class="dir">Downtown</span><span class="m">1m</span><span class="muted">· 12</span></div>
+<div class="row" style="font-size:13px;margin:3px 0"><span class="b sm r">2</span><span class="dir">Uptown</span><span class="m">4m</span><span class="muted">· 12</span></div></div>
+<div class="circ" style="left:80px"><span class="b sm r">3</span><span>1m</span></div></div></div></div>
+</div></body></html>
