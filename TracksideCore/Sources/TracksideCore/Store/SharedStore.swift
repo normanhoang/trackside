@@ -27,7 +27,7 @@ public struct AutoShown: Codable, Sendable, Equatable {
 }
 
 /// JSON-file store shared by the app and widgets: one file per station snapshot,
-/// plus `places.json`, `state.json`, `auto-shown.json`, `widget-log.json` and `watch-sync.json`. Writes are atomic.
+/// plus `places.json`, `state.json`, `auto-shown.json`, `widget-log.json`, `watch-sync.json` and `watch-state.json`. Writes are atomic.
 public final class SharedStore: @unchecked Sendable {
     public static let appGroupID = "group.com.normanhoang.trackside"
 
@@ -78,6 +78,12 @@ public final class SharedStore: @unchecked Sendable {
     public var settings: AppSettings {
         get { lock.withLock { read(AppSettings.self, from: file("settings.json")) ?? AppSettings() } }
         set { lock.withLock { write(newValue, to: file("settings.json")) } }
+    }
+
+    /// Watch side only.
+    public var watchState: WatchState {
+        get { lock.withLock { read(WatchState.self, from: file("watch-state.json")) ?? WatchState() } }
+        set { lock.withLock { write(newValue, to: file("watch-state.json")) } }
     }
 
     public var lastUsedPlaceID: UUID? {
