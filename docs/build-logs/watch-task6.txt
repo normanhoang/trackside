@@ -1,0 +1,92 @@
+# Watch Task 6 build log (2026-12-23)
+
+## xcodegen generate (last 15 lines)
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/normanhoang/repos/trackside/Trackside.xcodeproj
+
+## xcodebuild -scheme Trackside -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' build (last 15 lines)
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Intermediates.noindex/Trackside.build/Debug-iphonesimulator/Trackside.build/Trackside.app.xcent --timestamp\=none --generate-entitlement-der /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app
+/Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app: replacing existing signature
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Watch/TracksideWatch.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Watch/TracksideWatch.app -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Info.plist
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app -shallow-bundle -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+
+
+## xcodebuild -scheme TracksideWatch -destination 'platform=watchOS Simulator,name=Apple Watch Series 11 (46mm)' build (last 15 lines)
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Intermediates.noindex/Trackside.build/Debug-iphonesimulator/Trackside.build/Trackside.app.xcent --timestamp\=none --generate-entitlement-der /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app
+/Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app: replacing existing signature
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Watch/TracksideWatch.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Watch/TracksideWatch.app -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Info.plist
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app -shallow-bundle -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+
+
+## cd TracksideCore && swift test (last 15 lines)
+✔ Suite BoardBuilderTests passed after 0.248 seconds.
+✔ Test railFeedFiveMinutesOldIsEstimated() passed after 0.165 seconds.
+✔ Test lirrSkipsTripsWithUnknownRoute() passed after 0.170 seconds.
+✔ Test threeStationsOnOneLineFetchEachFeedOnce() passed after 0.176 seconds.
+✔ Suite FeedFreshnessTests passed after 0.261 seconds.
+✔ Test alertsFailureStillSavesArrivals() passed after 0.217 seconds.
+✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.227 seconds.
+✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.230 seconds.
+✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.232 seconds.
+✔ Test railRefreshSharesOneDownload() passed after 0.220 seconds.
+✔ Test outcomeTellsUnchangedFeedFromFailedFetch() passed after 0.247 seconds.
+✔ Suite TransitClientTests passed after 0.312 seconds.
+✔ Test railRefreshFailureKeepsSnapshot() passed after 0.242 seconds.
+✔ Suite RailTests passed after 0.325 seconds.
+✔ Test run with 275 tests in 25 suites passed after 0.326 seconds.
+
+## Simulator check (Apple Watch Series 11 (46mm), 41BF9E64, booted with simctl only)
+
+Location permission granted with `simctl privacy grant location`. The watch already had 3 places synced from Task 5.
+
+1. `simctl location clear`, no stored location → "Locating…" → `watch-task6-no-location.png`.
+2. `simctl location set 40.8041,-73.9665` (110 St), relaunch → List: "Nearby", Cathedral Pkwy (110 St),
+   100 ft, 1 Downtown / 1 Uptown, "Updated now" → `watch-task6-list.png`. The watch store then held
+   state.json (lastKnownLocation) and snapshot-complex-308.json.
+3. Wrote `watch-state.json` = `{"lastView":"big","directionByStation":{"complex-308":"N"}}` and relaunched →
+   Big opened on the remembered Uptown row (second page dot lit): "1 min", "then 5 · 8 min",
+   "100 ft · updated now" → `watch-task6-big.png`.
+4. "near last location": cleared the location within 5 min and relaunched, but the Simulator still delivered a
+   fix within 4 s, so the label never showed. Needs the device check below.
+
+## Not covered in this task (flag for review)
+
+- "Places" button on the no-location screen: `StationScreen(source:showPlaces:)` shows it only when given a
+  closure. There's no Places page until Task 7, so the root passes none yet; Task 7 wires it.
+- Walk time on List: the spec's List line says "distance + walk time", but Task 6's Consumes list has no ETA
+  source and USFormat has no walk formatter, so List shows distance only.
+
+## For Norman (needs taps / the crown)
+
+Run the `TracksideWatch` scheme on Apple Watch Series 11 (46mm) with Features → Location → Custom Location
+40.8041, -73.9665, or on your watch near a station:
+1. List: tap the "1 Uptown" row → Big opens on 1 Uptown. Reopen the app later: Big, Uptown.
+2. Big: tap anywhere → List. Tap the header or the "Updated" line → Big (starts on the remembered direction).
+3. Big: turn the crown → the row and page dot step through the rows; stop on Downtown, go back to List, tap
+   empty space → Big opens on Downtown.
+4. Leave Big open 2+ min: the same train stays on screen as times refresh.
+5. Device: open the app within 5 min of the last use somewhere else, with no fix yet: List shows
+   "… · near last location", which clears when the live fix lands.
+6. Settings → Privacy → Location → Trackside → Never: the app asks you to allow Location in Settings.

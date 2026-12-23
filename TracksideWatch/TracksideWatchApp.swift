@@ -1,22 +1,22 @@
 import SwiftUI
 import TracksideCore
 
+/// One SharedStore per process: its lock is per instance.
+enum WatchStore {
+    static let shared = SharedStore.appGroup() ?? SharedStore(
+        directory: URL.applicationSupportDirectory.appendingPathComponent("TransitStore"))
+}
+
 @main
 struct TracksideWatchApp: App {
-    @State private var sync: WatchSyncReceiver
-
-    init() {
-        // One SharedStore per process: its lock is per instance.
-        let store = SharedStore.appGroup() ?? SharedStore(
-            directory: URL.applicationSupportDirectory.appendingPathComponent("TransitStore"))
-        _sync = State(initialValue: WatchSyncReceiver(store: store))
-    }
+    @State private var sync = WatchSyncReceiver(store: WatchStore.shared)
+    @State private var location = WatchLocationService(store: WatchStore.shared)
 
     var body: some Scene {
         WindowGroup {
-            // Placeholder until the List/Big screens (watch Task 6).
-            Text("\(sync.placeCount) places synced")
-                .multilineTextAlignment(.center)
+            StationScreen(source: .auto(mode: nil))
+                .environment(sync)
+                .environment(location)
         }
     }
 }

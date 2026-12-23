@@ -8,12 +8,11 @@ import TracksideCore
 @Observable
 final class WatchSyncReceiver: NSObject, WCSessionDelegate {
     @ObservationIgnored let store: SharedStore
-    /// Mirrors `store.savedPlaces.count` for the placeholder screen.
-    private(set) var placeCount: Int
+    /// Bumped each time a payload is applied, so open boards reload with the new places and settings.
+    private(set) var applied = 0
 
     init(store: SharedStore) {
         self.store = store
-        self.placeCount = store.savedPlaces.count
         super.init()
         guard WCSession.isSupported() else { return }
         WCSession.default.delegate = self
@@ -25,8 +24,7 @@ final class WatchSyncReceiver: NSObject, WCSessionDelegate {
         guard let data = context[WatchSyncPayload.contextKey] as? Data,
               let payload = WatchSyncPayload.decoded(from: data),
               store.applySync(payload) else { return }
-        let count = payload.places.count
-        DispatchQueue.main.async { self.placeCount = count }
+        DispatchQueue.main.async { self.applied += 1 }
     }
 
     // MARK: WCSessionDelegate (called on a background queue)
