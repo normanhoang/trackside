@@ -27,3 +27,20 @@ time, the stored one wins. Age is `now - at`, and a fix counts only when its
 age is under 300 s. A future timestamp counts. Exactly 300 s doesn't.
 
 W6. `WatchFormat.thenLine` with exactly 2 subway times gives "then 12 min".
+
+W7. Big's selection belongs to one station. When the resolved station changes
+(walking, a stored fix replaced by the live one, a different place), drop the
+selection and start from that station's remembered direction (`startIndex`).
+
+W8. List shows walk time next to the distance ("300 ft · 2 min walk"), as the
+spec says. It uses MapKit walking ETA (`MKDirections.calculateETA`), cached
+per station for 5 min, on the main actor, the same way as the phone's
+`AppModel.walkingETA`. When there's no ETA yet, show the distance only.
+
+W9. With location permission denied, show the "allow Location in Settings"
+sentence even if a stored fix under 5 min old exists. Never show a board
+from a stored fix while access is denied.
+
+W10. Watch boards say "No trains" only when `freshness.canClaimNoTrains`, the
+phone widgets' rule. Big also shows the vacation note ("No transit nearby")
+the way List does.

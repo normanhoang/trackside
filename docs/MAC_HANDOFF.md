@@ -119,3 +119,19 @@ git pull, then read CLAUDE.md, the watch spec (Places section), docs/superpowers
 ```
 git pull, then read CLAUDE.md, the watch spec (Watch face section), docs/superpowers/rulings-watch.md, and Task 8 in docs/superpowers/plans/2026-12-20-apple-watch.md. Implement Task 8 exactly. Moving TransitProvider.load into Shared/WidgetLoader.swift must not change the iPhone widgets' behavior. Build both the iPhone and watch schemes, then do a device build + install on the iPhone (watch app installs with it; see CLAUDE.md Commands). Save docs/screenshots/watch-task8-stack.png (sips -Z 1200), write docs/reviews/watch-device-check.md from the task's checklist, and the last 15 lines of xcodegen, both xcodebuild runs, devicectl install and swift test to docs/build-logs/watch-task8.txt. Commit "feat(watch): Smart Stack widget and complication", git push origin feat/apple-watch.
 ```
+
+### Watch Task 6 — fix round 1
+
+```
+git pull, then read docs/superpowers/rulings-watch.md (W7–W10 are new) and Task 6 in docs/superpowers/plans/2026-12-20-apple-watch.md. Fix the watch's List/Big code (TracksideWatch/) as follows, nothing else:
+1. W7: Big's selection resets when the resolved station.id changes (store the station ID with the selection, or .onChange(of: station.id) clears it), so Big opens on the new station's remembered direction.
+2. W8: List line = distance + " · N min walk" via MapKit walking ETA cached per station for 5 min on the main actor (copy the phone's AppModel.walkingETA pattern); distance only until an ETA exists.
+3. W9: denied permission always shows the "allow Location" sentence, even with a fresh stored fix.
+4. W10: "No trains" only when freshness.canClaimNoTrains; Big shows the vacation note like List.
+5. One fetch per refresh cycle: don't reload twice when location.live changes right after the loop's reload (e.g. skip the reload when live turns nil, or let the loop's reload wait for the fix).
+6. Read store.watchState once per station change, not on every body redraw.
+7. Don't build a new BoardModel on every StationScreen init (lazy optional @State or build it in .task) — Task 7 puts StationScreen in navigation.
+8. Mark WatchLocationService @MainActor (nonisolated delegate methods hopping to main) and add a 10 s no-fix timeout that retries once, like the phone's LocationService.
+9. After a refresh moves the crown programmatically, don't save that row as the remembered direction (only a user crown stop or a row tap saves).
+Build both schemes. For docs/build-logs/watch-task6-fix1.txt, paste the real last 15 lines of EACH xcodebuild run separately (the TracksideWatch run must end on a watchsimulator product, not Trackside.app) plus swift test. Re-take docs/screenshots/watch-task6-list.png (with the walk time showing; Simulator location 40.8041,-73.9665). Commit "fix(watch): List/Big review fixes (W7–W10)", git push origin feat/apple-watch. Do not start Task 7.
+```
