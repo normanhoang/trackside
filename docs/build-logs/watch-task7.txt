@@ -1,0 +1,90 @@
+# Watch Task 7 build log (2026-12-23)
+
+## Part A Simulator check (commit 37c5fb3, Apple Watch Series 11 (46mm) 41BF9E64, simctl only)
+
+A = Cathedral Pkwy (110 St) `complex-308`, B = 116 St-Columbia University `complex-307`.
+1. Wrote `watch-state.json` = `{"lastView":"big","directionByStation":{"complex-308":"N","complex-307":"S"}}`.
+2. `simctl location set 40.803967,-73.966847` (A), launch → Big on A: "1 Uptown", "2 min".
+3. `simctl location set 40.807722,-73.96411` (B), waited 55 s (the 45 s loop asks for a new fix) →
+   Big on B: "116 St-Columbia Unive…", "1 Downtown", "5 min", with the SECOND page dot lit. Downtown isn't
+   B's first row, so it came from B's remembered "S", not the index-0 default.
+4. `watch-state.json` was unchanged afterwards: the move to B saved no direction.
+Result: pass.
+
+## xcodegen generate (last 15 lines)
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/normanhoang/repos/trackside/Trackside.xcodeproj
+
+## xcodebuild -scheme TracksideWatch -destination 'platform=watchOS Simulator,name=Apple Watch Series 11 (46mm)' build (last 15 lines)
+/Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app/__preview.dylib: replacing existing signature
+
+CodeSign /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app (in target 'TracksideWatch' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Intermediates.noindex/Trackside.build/Debug-watchsimulator/TracksideWatch.build/TracksideWatch.app.xcent --timestamp\=none --generate-entitlement-der /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app (in target 'TracksideWatch' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app -shallow-bundle -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+
+
+## xcodebuild -scheme Trackside -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' build (last 15 lines)
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Intermediates.noindex/Trackside.build/Debug-iphonesimulator/Trackside.build/Trackside.app.xcent --timestamp\=none --generate-entitlement-der /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app
+/Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app: replacing existing signature
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Watch/TracksideWatch.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Watch/TracksideWatch.app -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Info.plist
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app -shallow-bundle -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+
+
+## cd TracksideCore && swift test (last 15 lines)
+✔ Test threeStationsOnOneLineFetchEachFeedOnce() passed after 0.135 seconds.
+✔ Test subwayTerminalShowsNoArrivingTrains() passed after 0.137 seconds.
+✔ Suite ParserTests passed after 0.171 seconds.
+✔ Test railFeedFiveMinutesOldIsEstimated() passed after 0.146 seconds.
+✔ Suite FeedFreshnessTests passed after 0.180 seconds.
+✔ Test alertsFailureStillSavesArrivals() passed after 0.171 seconds.
+✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.174 seconds.
+✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.174 seconds.
+✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.175 seconds.
+✔ Test railRefreshSharesOneDownload() passed after 0.172 seconds.
+✔ Test outcomeTellsUnchangedFeedFromFailedFetch() passed after 0.193 seconds.
+✔ Suite TransitClientTests passed after 0.213 seconds.
+✔ Test railRefreshFailureKeepsSnapshot() passed after 0.195 seconds.
+✔ Suite RailTests passed after 0.221 seconds.
+✔ Test run with 275 tests in 25 suites passed after 0.221 seconds.
+
+## Part B Simulator check (3 places synced from Task 5: Home, Work, Gym)
+
+- Launched with `-watchPage places` → Places page, swiped-to page dot 2 of 2: "♥ Home · Bedford Av" (L Outbound 3m),
+  "♥ Work · Times Sq-42 St" (S Grand Central 0m), "♥ Gym · 14 St-Union Sq" (L Brooklyn 0m) →
+  `docs/screenshots/watch-task7-places.png`.
+- Launched with `-watchPage places -openPlace 1` → Home's StationScreen in List with a back button: "Home",
+  Bedford Av, both L rows, "Updated now" → `docs/screenshots/watch-task7-place-open.png`.
+
+`-watchPage` and `-openPlace` are DEBUG-only screenshot hooks (like the phone's `-initialTab`), since
+simctl can't swipe or tap. They're compiled out of Release.
+
+Note: an opened place shows the distance and walk from the watch's own location ("6.3 mi · 244 min walk"
+at 116 St), because StationScreen passes its fix to the resolver for every source.
+
+## For Norman (needs swipes/taps)
+
+1. From Nearby, swipe left → Places. Tap Work → Work's List (or Big, whichever was used last).
+2. Back (top-left) → Places. Swipe right → Nearby is where you left it.
+3. With no location yet ("Locating…") or Location off, the screen has a "Places" button that goes to Places.
+4. On the phone, delete every place → the watch Places page says "Add places in Trackside on your iPhone."

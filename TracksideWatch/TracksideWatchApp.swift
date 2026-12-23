@@ -7,16 +7,34 @@ enum WatchStore {
         directory: URL.applicationSupportDirectory.appendingPathComponent("TransitStore"))
 }
 
+enum WatchPage: Hashable { case nearby, places }
+
 @main
 struct TracksideWatchApp: App {
     @State private var sync = WatchSyncReceiver(store: WatchStore.shared)
     @State private var location = WatchLocationService(store: WatchStore.shared)
+    @State private var places = PlacesModel(store: WatchStore.shared)
+    @State private var page: WatchPage = .nearby
+
+    init() {
+        #if DEBUG
+        // Screenshot hook: `-watchPage places` opens on the Places page.
+        if UserDefaults.standard.string(forKey: "watchPage") == "places" { _page = State(initialValue: .places) }
+        #endif
+    }
 
     var body: some Scene {
         WindowGroup {
-            StationScreen(source: .auto(mode: nil))
-                .environment(sync)
-                .environment(location)
+            // Swipe sideways: Nearby, then Places.
+            TabView(selection: $page) {
+                StationScreen(source: .auto(mode: nil), showPlaces: { page = .places })
+                    .tag(WatchPage.nearby)
+                PlacesView(model: places)
+                    .tag(WatchPage.places)
+            }
+            .tabViewStyle(.page)
+            .environment(sync)
+            .environment(location)
         }
     }
 }
