@@ -15,13 +15,13 @@ struct StationScreen: View {
     @State private var model: BoardModel?
     @State private var view: WatchView = .list
     @State private var selection = BigSelection()
-    /// The shown station's remembered direction, read from the store when the station changes.
-    @State private var remembered: Direction?
 
     private var store: SharedStore { WatchStore.shared }
 
     var body: some View {
-        Group {
+        // A ZStack, not a Group: modifiers on a Group attach to each child, so swapping the empty
+        // state for the board would run onAppear and the refresh task a second time.
+        ZStack {
             if let model {
                 TimelineView(.periodic(from: .now, by: 15)) { context in
                     screen(model, now: context.date)
@@ -29,13 +29,9 @@ struct StationScreen: View {
                         .contentShape(Rectangle())
                         .onTapGesture { toggle(model) }
                 }
-                .onChange(of: model.station?.id, initial: true) { _, id in
-                    remembered = id.flatMap { store.watchState.directionByStation[$0] }
-                }
-            } else {
-                Color.clear
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear {
             _ = loadedModel()
             if location.status == .notDetermined { location.requestPermission() }
@@ -125,8 +121,8 @@ struct StationScreen: View {
             BigView(header: header,
                     rows: BigViewOrder.selectable(rows(board, snapshot, size: .largeWidget, now: now)),
                     freshness: freshness, fetchedAt: snapshot.fetchedAt, now: now,
-                    remembered: remembered, selection: $selection) { row in
-                remember(row.direction, at: station)
+                    remembered: model.remembered, selection: $selection) { row in
+                remember(row.direction, at: station, model: model)
             }
         }
     }
@@ -140,10 +136,10 @@ struct StationScreen: View {
     /// A tapped row: Big opens on it, and its direction becomes the remembered one.
     private func openBig(tapped row: BoardRow, board: ResolvedBoard, snapshot: StationSnapshot, now: Date) {
         let bigRows = BigViewOrder.selectable(rows(board, snapshot, size: .largeWidget, now: now))
-        let i = BigViewOrder.startIndex(rows: bigRows, tapped: BoardRowKey(row), remembered: remembered)
+        let i = BigViewOrder.startIndex(rows: bigRows, tapped: BoardRowKey(row), remembered: model?.remembered)
         selection = BigSelection(stationID: board.station.id,
                                  key: bigRows.indices.contains(i) ? BoardRowKey(bigRows[i]) : nil, index: i)
-        remember(row.direction, at: board.station)
+        if let model { remember(row.direction, at: board.station, model: model) }
         setView(.big)
     }
 
@@ -161,8 +157,8 @@ struct StationScreen: View {
         store.watchState = state
     }
 
-    private func remember(_ direction: Direction, at station: Station) {
-        remembered = direction
+    private func remember(_ direction: Direction, at station: Station, model: BoardModel) {
+        if model.station?.id == station.id { model.remembered = direction }
         var state = store.watchState
         state.directionByStation[station.id] = direction
         store.watchState = state

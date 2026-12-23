@@ -28,6 +28,9 @@ final class BoardModel {
     /// "near last location" until a live fix arrives.
     private(set) var locationLabel: String?
     private(set) var settings: AppSettings
+    /// The shown station's remembered direction (watch state). Set in the same main-actor turn as
+    /// `content` and `snapshot`, so Big never computes a start row with another station's direction (W7).
+    var remembered: Direction?
     /// Walking time to each station (seconds), from MapKit.
     private(set) var etas: [String: TimeInterval] = [:]
     private var etaCache: [String: (seconds: TimeInterval, at: Date)] = [:]
@@ -87,7 +90,10 @@ final class BoardModel {
             snapshot = nil
             return
         }
-        if snapshot?.stationID != station.id { snapshot = store.snapshot(stationID: station.id) }
+        if snapshot?.stationID != station.id {
+            snapshot = store.snapshot(stationID: station.id)
+            remembered = store.watchState.directionByStation[station.id]
+        }
         if let chosen { Task { await walkingETA(to: station, from: chosen.location) } }
         if let snapshot, now.timeIntervalSince(snapshot.fetchedAt) < Self.reuseWithin { return }
         let fresh = await client.refresh(station)
