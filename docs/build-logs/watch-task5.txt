@@ -1,0 +1,87 @@
+# Watch Task 5 build log (2026-12-23)
+
+## xcodegen generate (last 15 lines)
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/normanhoang/repos/trackside/Trackside.xcodeproj
+
+## xcodebuild -scheme Trackside -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' build (last 15 lines)
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Watch/TracksideWatch.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Watch/TracksideWatch.app -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Info.plist
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/PlugIns/TracksideWidgets.appex (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/PlugIns/TracksideWidgets.appex -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Info.plist
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app -shallow-bundle -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+
+
+## xcodebuild -scheme TracksideWatch -destination 'platform=watchOS Simulator,name=Apple Watch Series 11 (46mm)' build (last 15 lines)
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Watch/TracksideWatch.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Watch/TracksideWatch.app -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Info.plist
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/PlugIns/TracksideWidgets.appex (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/PlugIns/TracksideWidgets.appex -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Info.plist
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app -shallow-bundle -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+
+
+## cd TracksideCore && swift test (last 15 lines)
+✔ Suite ParserTests passed after 0.183 seconds.
+✔ Test railFeedFiveMinutesOldIsEstimated() passed after 0.154 seconds.
+✔ Suite FeedFreshnessTests passed after 0.186 seconds.
+✔ Test alertsFailureStillSavesArrivals() passed after 0.163 seconds.
+✔ Test keepsTheLast50Entries() passed after 0.169 seconds.
+✔ Suite WidgetLogTests passed after 0.220 seconds.
+✔ Test railRefreshSharesOneDownload() passed after 0.212 seconds.
+✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.180 seconds.
+✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.180 seconds.
+✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.178 seconds.
+✔ Test outcomeTellsUnchangedFeedFromFailedFetch() passed after 0.198 seconds.
+✔ Suite TransitClientTests passed after 0.245 seconds.
+✔ Test railRefreshFailureKeepsSnapshot() passed after 0.229 seconds.
+✔ Suite RailTests passed after 0.248 seconds.
+✔ Test run with 275 tests in 25 suites passed after 0.248 seconds.
+
+## Paired Simulator check
+
+Pair B23F26DB: iPhone 17 Pro Max (9EE7F423) + Apple Watch Series 11 (46mm) (41BF9E64), both booted with
+`xcrun simctl boot` (window never opened). The iPhone app was installed on the phone and
+`Trackside.app/Watch/TracksideWatch.app` on the watch with `simctl install`, then the watch app launched.
+
+1. Watch shows "0 places synced" → `docs/screenshots/watch-task5-before.png`.
+2. Adding a place needs taps, so instead the phone's App Group `places.json` was cut to 1 place
+   (Home) with plain file writes and the phone app launched (`simctl launch`). Its launch send
+   reached the watch: "1 places synced" → `docs/screenshots/watch-task5-synced.png`. The watch's
+   own App Group then held places.json, settings.json and watch-sync.json `{"sentAt":1798067100.9}`.
+3. The 3 original places were put back and the phone app relaunched: watch-sync.json moved to
+   `{"sentAt":1798067119.973}` and the watch's places.json held 3 places.
+
+Pre-existing, unrelated crash seen during the check: the phone app segfaulted in
+`AppModel.walkingETA(to:from:)` (TracksideApp.swift:120, `Dictionary` lookup on `etaCache`, called from
+`NearbyView.reload`). `etaCache` is read off the main actor and written on it. Not fixed in this task.
+
+## For Norman (needs taps)
+
+The tap path (adding a place in the editor, then the `setPlaces` → `WatchSync.send` call) wasn't driven by
+simctl. To check it:
+1. Boot the pair above, open the Simulator app, install the iPhone app (Xcode: run the `Trackside`
+   scheme on iPhone 17 Pro Max) and run the `TracksideWatch` scheme on its paired Apple Watch Series 11 (46mm).
+2. On the watch, note the "N places synced" count.
+3. On the phone: Saved tab → + → pick a station → Save.
+4. The watch count goes up by 1 within a few seconds, without relaunching either app.
+5. Settings → flip "Vacation mode" on and off: the phone sends each change (the count stays the same).

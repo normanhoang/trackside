@@ -39,6 +39,7 @@ final class AppModel {
             guard settings != oldValue else { return }
             store.settings = settings
             WidgetCenter.shared.reloadAllTimelines()
+            WatchSync.shared.send(store: store)
         }
     }
     private(set) var places: [SavedPlace]
@@ -63,6 +64,7 @@ final class AppModel {
         places = newValue
         store.savedPlaces = newValue
         WidgetCenter.shared.reloadAllTimelines()
+        WatchSync.shared.send(store: store)
     }
 
     func upsert(_ place: SavedPlace) {
@@ -172,6 +174,7 @@ struct RootView: View {
             guard phase == .active else { return }
             location.refresh()
             model.activations += 1
+            WatchSync.shared.send(store: model.store)
             Task { await LiveActivityController.endFinished() }
         }
         .task(id: scenePhase) {
@@ -209,6 +212,7 @@ struct RootView: View {
             else if let tab = AppTab(rawValue: raw) { selection = tab }
         }
         #endif
+        WatchSync.shared.send(store: model.store)   // scenePhase may already be active at launch
         if location.status == .notDetermined {
             location.requestPermission()
         } else {
