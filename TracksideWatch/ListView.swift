@@ -6,12 +6,16 @@ struct BoardHeader {
     let title: String
     let station: Station
     let meters: Double?
+    /// MapKit walking time in seconds; nil until it arrives.
+    let walkSeconds: TimeInterval?
     let locationLabel: String?
     let vacation: Bool
 
-    /// "300 ft", plus "near last location" before the first live fix.
+    /// "300 ft · 2 min walk" (distance only until the ETA arrives), plus "near last location"
+    /// before the first live fix.
     var distanceLine: String? {
-        let parts = [meters.map { USFormat.distance(meters: $0) }, locationLabel].compactMap { $0 }
+        let walk = walkSeconds.map { "\(max(1, Int(($0 / 60).rounded(.up)))) min walk" }
+        let parts = [meters.map { USFormat.distance(meters: $0) }, walk, locationLabel].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 }
@@ -41,7 +45,8 @@ struct ListView: View {
                 }
                 ForEach(rows, id: \.self) { row in
                     if row.route.isEmpty {
-                        Text(row.label).foregroundStyle(.secondary)
+                        // W10: old data that ran out of trains is "--", not "No trains".
+                        Text(freshness.canClaimNoTrains ? row.label : "--").foregroundStyle(.secondary)
                     } else {
                         Button { onRowTap(row) } label: {
                             WatchRowView(row: row, freshness: freshness, now: now, settings: settings,

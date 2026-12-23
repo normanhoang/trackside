@@ -1,4 +1,5 @@
 import Foundation
+import MapKit
 import Observation
 import TracksideCore
 
@@ -11,19 +12,25 @@ final class BoardModel {
         case message(String)
         /// Auto with no fix under 5 min old.
         case locating
-        /// Auto with location not allowed.
+        /// Location not allowed (Auto never shows a board then, W9).
         case denied
     }
 
     let source: WidgetSource
     let store: SharedStore
     private let client: TransitClient
+    /// A reload this soon after the last fetch of the same station reuses it, so a fix landing
+    /// right after the refresh loop's reload doesn't fetch twice in one cycle.
+    private static let reuseWithin: TimeInterval = 30
 
     private(set) var content: Content = .locating
     private(set) var snapshot: StationSnapshot?
     /// "near last location" until a live fix arrives.
     private(set) var locationLabel: String?
     private(set) var settings: AppSettings
+    /// Walking time to each station (seconds), from MapKit.
+    private(set) var etas: [String: TimeInterval] = [:]
+    private var etaCache: [String: (seconds: TimeInterval, at: Date)] = [:]
     private var generation = 0
 
     init(source: WidgetSource, store: SharedStore) {
@@ -33,13 +40,20 @@ final class BoardModel {
         self.settings = store.settings
     }
 
+    var station: Station? {
+        if case .board(let b, _) = content { return b.station }
+        return nil
+    }
+
     func reload(location: WatchLocationService) async {
         generation += 1
         let gen = generation
         let now = Date()
         settings = store.settings
-        let chosen = WatchLocation.choose(live: location.live, stored: store.lastKnownLocation,
-                                          cached: location.cached, now: now)
+        // W9: with access denied, no fix is used, not even a fresh stored one.
+        let chosen = location.isDenied ? nil
+            : WatchLocation.choose(live: location.live, stored: store.lastKnownLocation,
+                                   cached: location.cached, now: now)
         locationLabel = chosen.flatMap(WatchFormat.locationLabel)
         if case .auto = source, chosen == nil {
             content = location.isDenied ? .denied : .locating
@@ -74,9 +88,25 @@ final class BoardModel {
             return
         }
         if snapshot?.stationID != station.id { snapshot = store.snapshot(stationID: station.id) }
+        if let chosen { Task { await walkingETA(to: station, from: chosen.location) } }
+        if let snapshot, now.timeIntervalSince(snapshot.fetchedAt) < Self.reuseWithin { return }
         let fresh = await client.refresh(station)
         // A newer reload started while this one fetched: its result wins.
         guard gen == generation, let fresh, fresh.stationID == station.id else { return }
         snapshot = fresh
+    }
+
+    /// MapKit walking time, cached per station for 5 min (the phone's AppModel.walkingETA pattern).
+    private func walkingETA(to station: Station, from location: CodableLocation) async {
+        if let cached = etaCache[station.id], Date().timeIntervalSince(cached.at) < 300 { return }
+        let request = MKDirections.Request()
+        request.source = MKMapItem(location: CLLocation(latitude: location.latitude, longitude: location.longitude),
+                                   address: nil)
+        request.destination = MKMapItem(
+            location: CLLocation(latitude: station.latitude, longitude: station.longitude), address: nil)
+        request.transportType = .walking
+        guard let eta = try? await MKDirections(request: request).calculateETA() else { return }
+        etaCache[station.id] = (eta.expectedTravelTime, Date())
+        etas[station.id] = eta.expectedTravelTime
     }
 }

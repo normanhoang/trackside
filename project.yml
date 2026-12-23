@@ -81,6 +81,8 @@ targets:
   TracksideWatch:
     type: application
     platform: watchOS
+    # Explicit scheme: Xcode's automatic one also builds the iPhone app.
+    scheme: {}
     sources:
       - TracksideWatch
       - path: Shared/RouteBadge.swift

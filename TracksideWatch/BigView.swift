@@ -1,8 +1,10 @@
 import SwiftUI
 import TracksideCore
 
-/// Which row Big shows: the row's key (kept across refreshes) and its last index.
+/// Which row Big shows: the row's key (kept across refreshes), its last index, and the station
+/// it belongs to (W7: a selection from another station is dropped).
 struct BigSelection: Equatable {
+    var stationID: String?
     var key: BoardRowKey?
     var index = 0
 }
@@ -18,23 +20,36 @@ struct BigView: View {
     /// The station's remembered direction, for the starting row when nothing is selected yet.
     let remembered: Direction?
     @Binding var selection: BigSelection
-    /// The crown stopped on this row.
+    /// The user stopped the crown on this row.
     let onSettle: (BoardRow) -> Void
 
     @State private var crown: Double = 0
+    /// Set by the user turning the crown, so a crown moved by a refresh is never remembered.
+    @State private var userTurned = false
+
+    private struct RowsKey: Equatable {
+        let stationID: String
+        let rows: [BoardRow]
+    }
 
     var body: some View {
         HStack(spacing: 4) {
             content.frame(maxWidth: .infinity, alignment: .leading)
             if rows.count > 1 { pageDots }
         }
-        .modifier(CrownModifier(enabled: rows.count > 1, crown: $crown, count: rows.count, onIdle: settle))
-        .onChange(of: rows, initial: true) { _, rows in
-            // Refresh or a passed train reordered the rows: keep the same train (or the nearest index).
-            let i = selection.key.map { BigViewOrder.index(keeping: $0, previousIndex: selection.index, in: rows) }
-                ?? BigViewOrder.startIndex(rows: rows, tapped: nil, remembered: remembered)
+        .modifier(CrownModifier(enabled: rows.count > 1, crown: $crown, count: rows.count,
+                                onTurn: { userTurned = true }, onIdle: settle))
+        .onChange(of: RowsKey(stationID: header.station.id, rows: rows), initial: true) { _, key in
+            // Same station: keep the same train (or the nearest index) after a refresh or a passed train.
+            // New station, or nothing selected: start from the remembered direction.
+            let i = if selection.stationID == key.stationID, let rowKey = selection.key {
+                BigViewOrder.index(keeping: rowKey, previousIndex: selection.index, in: key.rows)
+            } else {
+                BigViewOrder.startIndex(rows: key.rows, tapped: nil, remembered: remembered)
+            }
             select(i)
             crown = Double(selection.index)
+            userTurned = false
         }
         .onChange(of: crown) { _, value in
             select(Int(value.rounded()))
@@ -45,10 +60,13 @@ struct BigView: View {
 
     private func select(_ i: Int) {
         let i = max(0, min(i, rows.count - 1))
-        selection = BigSelection(key: rows.indices.contains(i) ? BoardRowKey(rows[i]) : nil, index: max(0, i))
+        selection = BigSelection(stationID: header.station.id,
+                                 key: rows.indices.contains(i) ? BoardRowKey(rows[i]) : nil, index: i)
     }
 
     private func settle() {
+        guard userTurned else { return }
+        userTurned = false
         if let current { onSettle(current) }
     }
 
@@ -56,6 +74,9 @@ struct BigView: View {
         let isRail = header.station.mode.isRail
         VStack(alignment: .leading, spacing: 4) {
             Text(header.station.name).font(.headline).foregroundStyle(.green).lineLimit(1)
+            if header.vacation {
+                Text("No transit nearby").font(.caption2).foregroundStyle(.secondary)
+            }
             if let row = current {
                 HStack(spacing: 5) {
                     RouteBadge(route: row.route, colorHex: row.colorHex, size: 20)
@@ -78,7 +99,8 @@ struct BigView: View {
                     Text(then).foregroundStyle(.secondary)
                 }
             } else {
-                Text("No trains").font(.title3).foregroundStyle(.secondary)
+                // W10: old data that ran out of trains is "--", not "No trains".
+                Text(freshness.canClaimNoTrains ? "No trains" : "--").font(.title3).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
             Text(footer).font(.caption2).foregroundStyle(.secondary)
@@ -106,6 +128,8 @@ private struct CrownModifier: ViewModifier {
     let enabled: Bool
     @Binding var crown: Double
     let count: Int
+    /// Called for crown input from the user (not for programmatic changes to `crown`).
+    let onTurn: () -> Void
     let onIdle: () -> Void
 
     func body(content: Content) -> some View {
@@ -114,7 +138,7 @@ private struct CrownModifier: ViewModifier {
                 .focusable()
                 .digitalCrownRotation(detent: $crown, from: 0, through: Double(count - 1), by: 1,
                                       sensitivity: .low, isContinuous: false, isHapticFeedbackEnabled: true,
-                                      onChange: { _ in }, onIdle: onIdle)
+                                      onChange: { _ in onTurn() }, onIdle: onIdle)
         } else {
             content
         }

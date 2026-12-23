@@ -3,6 +3,7 @@ import Observation
 import TracksideCore
 
 /// When In Use location only. One-shot fixes (no continuous updates), like the phone's LocationService.
+@MainActor
 @Observable
 final class WatchLocationService: NSObject, CLLocationManagerDelegate {
     private(set) var status: CLAuthorizationStatus
@@ -11,6 +12,8 @@ final class WatchLocationService: NSObject, CLLocationManagerDelegate {
 
     private let manager = CLLocationManager()
     private let store: SharedStore
+    private var timeout: Task<Void, Never>?
+    private static let timeoutSeconds = 10
 
     init(store: SharedStore) {
         self.store = store
@@ -30,24 +33,44 @@ final class WatchLocationService: NSObject, CLLocationManagerDelegate {
     func refresh(clearingLive: Bool = false) {
         if clearingLive { live = nil }
         guard status == .authorizedWhenInUse || status == .authorizedAlways else { return }
+        request(retriesLeft: 1)
+    }
+
+    /// Asks for one fix; with none after 10 s, asks once more.
+    private func request(retriesLeft: Int) {
+        timeout?.cancel()
+        timeout = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(Self.timeoutSeconds))
+            guard !Task.isCancelled, let self, retriesLeft > 0 else { return }
+            self.request(retriesLeft: retriesLeft - 1)
+        }
         manager.requestLocation()
     }
 
-    private static func codable(_ l: CLLocation) -> CodableLocation {
+    private nonisolated static func codable(_ l: CLLocation) -> CodableLocation {
         CodableLocation(latitude: l.coordinate.latitude, longitude: l.coordinate.longitude, at: l.timestamp)
     }
 
-    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        status = manager.authorizationStatus
-    }
-
-    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard let last = locations.last else { return }
-        let fix = Self.codable(last)
+    private func received(_ fix: CodableLocation) {
+        timeout?.cancel()
         live = fix
         // The fallback for the next launch (used only while under 5 min old).
         store.updateLastKnownLocationIfNewer(fix)
     }
 
-    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
+    // MARK: CLLocationManagerDelegate (hops to the main actor)
+
+    nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        let status = manager.authorizationStatus
+        Task { @MainActor in self.status = status }
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let last = locations.last else { return }
+        let fix = Self.codable(last)
+        Task { @MainActor in self.received(fix) }
+    }
+
+    // A failed request is retried by the timeout.
+    nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
 }

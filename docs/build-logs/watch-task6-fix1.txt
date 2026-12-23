@@ -1,0 +1,97 @@
+# Watch Task 6 fix round 1 build log (2026-12-23)
+
+## xcodegen generate (last 15 lines)
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/normanhoang/repos/trackside/Trackside.xcodeproj
+
+## xcodebuild -scheme TracksideWatch -destination 'platform=watchOS Simulator,name=Apple Watch Series 11 (46mm)' build (last 15 lines)
+/Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app/__preview.dylib: replacing existing signature
+
+CodeSign /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app (in target 'TracksideWatch' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Intermediates.noindex/Trackside.build/Debug-watchsimulator/TracksideWatch.build/TracksideWatch.app.xcent --timestamp\=none --generate-entitlement-der /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app (in target 'TracksideWatch' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app -shallow-bundle -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+
+
+## xcodebuild -scheme Trackside -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' build (last 15 lines)
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Intermediates.noindex/Trackside.build/Debug-iphonesimulator/Trackside.build/Trackside.app.xcent --timestamp\=none --generate-entitlement-der /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app
+/Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app: replacing existing signature
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Watch/TracksideWatch.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Watch/TracksideWatch.app -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Info.plist
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app -shallow-bundle -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+
+
+## cd TracksideCore && swift test (last 15 lines)
+✔ Test mergedSubwayFeedsUseOldestHeader() passed after 0.134 seconds.
+✔ Suite BoardBuilderTests passed after 0.167 seconds.
+✔ Test threeStationsOnOneLineFetchEachFeedOnce() passed after 0.135 seconds.
+✔ Suite FeedFreshnessTests passed after 0.168 seconds.
+✔ Test terminalShowsNoArrivingTrains() passed after 0.141 seconds.
+✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.159 seconds.
+✔ Test alertsFailureStillSavesArrivals() passed after 0.158 seconds.
+✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.167 seconds.
+✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.169 seconds.
+✔ Test railRefreshSharesOneDownload() passed after 0.166 seconds.
+✔ Test outcomeTellsUnchangedFeedFromFailedFetch() passed after 0.184 seconds.
+✔ Suite TransitClientTests passed after 0.210 seconds.
+✔ Test railRefreshFailureKeepsSnapshot() passed after 0.192 seconds.
+✔ Suite RailTests passed after 0.229 seconds.
+✔ Test run with 275 tests in 25 suites passed after 0.229 seconds.
+
+## Why the Task 6 log's TracksideWatch section ended on Trackside.app
+
+No TracksideWatch scheme was generated, so xcodebuild used Xcode's automatic scheme, and that one also
+builds the companion iPhone app (13 Trackside steps last). That output was real but from the wrong scheme.
+`project.yml` now gives TracksideWatch an explicit scheme (`scheme: {}`); the run above builds only
+SwiftProtobuf, TracksideCore and TracksideWatch and ends on Debug-watchsimulator/TracksideWatch.app.
+This is the one change outside TracksideWatch/.
+
+## Simulator check (Apple Watch Series 11 (46mm), 41BF9E64, simctl only)
+
+- Location 40.8041,-73.9665 → List "Cathedral Pkwy (110 St)", "100 ft · 2 min walk" (W8) →
+  `docs/screenshots/watch-task6-list.png` (re-taken).
+- W9: with a stored fix 32 s old, `simctl privacy revoke location` then launch → "Allow Location for
+  Trackside in Settings to see nearby trains." (no board). Permission granted again afterwards.
+
+## Fixes
+
+1. W7: `BigSelection` carries the station ID; Big drops a selection from another station and starts from
+   that station's remembered direction.
+2. W8: List/Big distance line "300 ft · N min walk", MapKit ETA cached per station 5 min in the
+   main-actor BoardModel (the phone's walkingETA pattern); distance only until it arrives.
+3. W9: denied → no fix is used at all (stored and cached included), so Auto shows the sentence.
+4. W10: "No trains" only when `freshness.canClaimNoTrains`, otherwise "--" (List and Big). Big shows
+   "No transit nearby" in vacation like List.
+5. One fetch per cycle: a reload within 30 s of the last fetch of the same station reuses it, and clearing
+   the live fix on open no longer triggers a reload.
+6. Remembered direction is read from the store when the station changes (and updated on save), not per redraw.
+7. BoardModel is built once on first appear/task, not in StationScreen.init.
+8. WatchLocationService is @MainActor with nonisolated delegate methods hopping to main, and a 10 s
+   no-fix timeout that retries once.
+9. Only crown input from the user (the crown's onChange event) or a row tap saves a direction; a refresh
+   moving the crown clears that flag.
+
+## For Norman (needs the crown)
+
+Item 9 relies on the crown's event callback firing only for real turns. To check: open Big, turn to a row,
+then leave it open through a refresh that reorders rows (2+ min). Reopen the app: Big starts on the row
+you stopped on, not where the refresh moved it.

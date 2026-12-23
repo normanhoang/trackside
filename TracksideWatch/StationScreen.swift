@@ -11,33 +11,40 @@ struct StationScreen: View {
     @Environment(WatchLocationService.self) private var location
     @Environment(WatchSyncReceiver.self) private var sync
     @Environment(\.scenePhase) private var scenePhase
-    @State private var model: BoardModel
-    @State private var view: WatchView
+    /// Built once on first appear, not in init: a parent redraw re-runs init.
+    @State private var model: BoardModel?
+    @State private var view: WatchView = .list
     @State private var selection = BigSelection()
+    /// The shown station's remembered direction, read from the store when the station changes.
+    @State private var remembered: Direction?
 
-    init(source: WidgetSource, showPlaces: (() -> Void)? = nil) {
-        self.source = source
-        self.showPlaces = showPlaces
-        _model = State(initialValue: BoardModel(source: source, store: WatchStore.shared))
-        _view = State(initialValue: WatchStore.shared.watchState.lastView)
-    }
-
-    private var store: SharedStore { model.store }
+    private var store: SharedStore { WatchStore.shared }
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 15)) { context in
-            screen(now: context.date)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .contentShape(Rectangle())
-                .onTapGesture(perform: toggle)
+        Group {
+            if let model {
+                TimelineView(.periodic(from: .now, by: 15)) { context in
+                    screen(model, now: context.date)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        .contentShape(Rectangle())
+                        .onTapGesture { toggle(model) }
+                }
+                .onChange(of: model.station?.id, initial: true) { _, id in
+                    remembered = id.flatMap { store.watchState.directionByStation[$0] }
+                }
+            } else {
+                Color.clear
+            }
         }
         .onAppear {
+            _ = loadedModel()
             if location.status == .notDetermined { location.requestPermission() }
         }
         .task(id: scenePhase) {
             // Open: reload now and every 45 s (the phone's rule), asking for a new one-shot fix each
             // time so a failed first fix is retried and a walk moves the station.
             guard scenePhase == .active else { return }
+            let model = loadedModel()
             location.refresh(clearingLive: true)
             while !Task.isCancelled {
                 await model.reload(location: location)
@@ -45,7 +52,11 @@ struct StationScreen: View {
                 location.refresh()
             }
         }
-        .onChange(of: location.live) { reload() }
+        // A fix that lands after the loop's reload: re-resolve (a fetch of the same station is reused).
+        // Clearing the fix on open isn't news, so it doesn't reload.
+        .onChange(of: location.live) { _, live in
+            if live != nil { reload() }
+        }
         .onChange(of: location.status) {
             location.refresh()
             reload()
@@ -53,11 +64,21 @@ struct StationScreen: View {
         .onChange(of: sync.applied) { reload() }
     }
 
+    /// The model, built on first use with the last view, whichever of appear and task runs first.
+    private func loadedModel() -> BoardModel {
+        if let model { return model }
+        let new = BoardModel(source: source, store: store)
+        model = new
+        view = store.watchState.lastView
+        return new
+    }
+
     private func reload() {
+        guard let model else { return }
         Task { await model.reload(location: location) }
     }
 
-    @ViewBuilder private func screen(now: Date) -> some View {
+    @ViewBuilder private func screen(_ model: BoardModel, now: Date) -> some View {
         switch model.content {
         case .locating:
             noLocation("Locating…")
@@ -68,7 +89,7 @@ struct StationScreen: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .board(let board, let vacation):
             if let snapshot = model.snapshot {
-                boardView(board, vacation: vacation, snapshot: snapshot, now: now)
+                boardView(model, board, vacation: vacation, snapshot: snapshot, now: now)
             } else {
                 Text("Loading…").foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -87,11 +108,13 @@ struct StationScreen: View {
     }
 
     @ViewBuilder
-    private func boardView(_ board: ResolvedBoard, vacation: Bool, snapshot: StationSnapshot, now: Date) -> some View {
+    private func boardView(_ model: BoardModel, _ board: ResolvedBoard, vacation: Bool,
+                           snapshot: StationSnapshot, now: Date) -> some View {
         let station = board.station
         let freshness = FreshnessPolicy.state(fetchedAt: snapshot.fetchedAt, now: now)
-        let header = BoardHeader(title: title(board), station: station, meters: board.meters,
-                                 locationLabel: model.locationLabel, vacation: vacation)
+        let header = BoardHeader(title: board.place?.name ?? "Nearby", station: station, meters: board.meters,
+                                 walkSeconds: model.etas[station.id], locationLabel: model.locationLabel,
+                                 vacation: vacation)
         switch view {
         case .list:
             ListView(header: header, rows: rows(board, snapshot, size: .medium, now: now), freshness: freshness,
@@ -102,16 +125,10 @@ struct StationScreen: View {
             BigView(header: header,
                     rows: BigViewOrder.selectable(rows(board, snapshot, size: .largeWidget, now: now)),
                     freshness: freshness, fetchedAt: snapshot.fetchedAt, now: now,
-                    remembered: store.watchState.directionByStation[station.id],
-                    selection: $selection) { row in
+                    remembered: remembered, selection: $selection) { row in
                 remember(row.direction, at: station)
             }
         }
-    }
-
-    /// "Nearby", or the place's name when Auto picked a saved place (or this is a place's screen).
-    private func title(_ board: ResolvedBoard) -> String {
-        board.place?.name ?? "Nearby"
     }
 
     private func rows(_ board: ResolvedBoard, _ snapshot: StationSnapshot, size: WidgetSize, now: Date) -> [BoardRow] {
@@ -123,15 +140,15 @@ struct StationScreen: View {
     /// A tapped row: Big opens on it, and its direction becomes the remembered one.
     private func openBig(tapped row: BoardRow, board: ResolvedBoard, snapshot: StationSnapshot, now: Date) {
         let bigRows = BigViewOrder.selectable(rows(board, snapshot, size: .largeWidget, now: now))
-        let i = BigViewOrder.startIndex(rows: bigRows, tapped: BoardRowKey(row),
-                                        remembered: store.watchState.directionByStation[board.station.id])
-        selection = BigSelection(key: bigRows.indices.contains(i) ? BoardRowKey(bigRows[i]) : nil, index: i)
+        let i = BigViewOrder.startIndex(rows: bigRows, tapped: BoardRowKey(row), remembered: remembered)
+        selection = BigSelection(stationID: board.station.id,
+                                 key: bigRows.indices.contains(i) ? BoardRowKey(bigRows[i]) : nil, index: i)
         remember(row.direction, at: board.station)
         setView(.big)
     }
 
     /// Not a row: flip List ⇄ Big. Big picks its starting row from the remembered direction.
-    private func toggle() {
+    private func toggle(_ model: BoardModel) {
         guard case .board = model.content else { return }
         if view == .list { selection = BigSelection() }
         setView(view == .list ? .big : .list)
@@ -145,6 +162,7 @@ struct StationScreen: View {
     }
 
     private func remember(_ direction: Direction, at station: Station) {
+        remembered = direction
         var state = store.watchState
         state.directionByStation[station.id] = direction
         store.watchState = state
