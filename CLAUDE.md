@@ -15,6 +15,7 @@ MTA and PATH feeds directly, and no API key is needed.
 - **Plan (task by task):** `docs/superpowers/plans/2026-11-19-nyc-transit-widget-v1.md`
 - **Rulings (binding; they override the plan text where they differ):** `docs/superpowers/rulings.md`
 - **Mockups:** `docs/mockups/v1-widgets.html` and `docs/mockups/large-widget.html` (each with a `.png` next to it; the large one's Inline widget was skipped)
+- **Apple Watch (branch `feat/apple-watch`):** spec `docs/superpowers/specs/2026-12-20-apple-watch-design.md`, plan `docs/superpowers/plans/2026-12-20-apple-watch.md`, rulings `docs/superpowers/rulings-watch.md`, mockups `docs/mockups/watch-v2.png`. Core types for the watch live in `TracksideCore/Sources/TracksideCore/Watch/` plus `Store/WatchSyncPayload.swift` (Tasks 1–4, done). Watch tasks push `feat/apple-watch`, not `master`.
 
 ## Layout
 
