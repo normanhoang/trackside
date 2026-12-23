@@ -21,7 +21,9 @@ final class BoardModel {
     private let client: TransitClient
     /// A reload this soon after the last fetch of the same station reuses it, so a fix landing
     /// right after the refresh loop's reload doesn't fetch twice in one cycle.
-    private static let reuseWithin: TimeInterval = 30
+    static let reuseWithin: TimeInterval = 30
+    /// W13: walk time only within 1 mi; beyond that, distance alone and no MapKit lookup.
+    private static let walkMaxMeters = 1609.34
 
     private(set) var content: Content = .locating
     private(set) var snapshot: StationSnapshot?
@@ -94,12 +96,29 @@ final class BoardModel {
             snapshot = store.snapshot(stationID: station.id)
             remembered = store.watchState.directionByStation[station.id]
         }
-        if let chosen { Task { await walkingETA(to: station, from: chosen.location) } }
+        if let chosen, Self.isWalkable(content) { Task { await walkingETA(to: station, from: chosen.location) } }
         if let snapshot, now.timeIntervalSince(snapshot.fetchedAt) < Self.reuseWithin { return }
         let fresh = await client.refresh(station)
         // A newer reload started while this one fetched: its result wins.
         guard gen == generation, let fresh, fresh.stationID == station.id else { return }
         snapshot = fresh
+    }
+
+    /// Re-reads the shown station's remembered direction (it may have been saved by another screen).
+    func rereadRemembered() {
+        guard let station else { return }
+        remembered = store.watchState.directionByStation[station.id]
+    }
+
+    /// The walk time to show for `board`: nil beyond 1 mi or before MapKit answers.
+    func walkSeconds(to board: ResolvedBoard) -> TimeInterval? {
+        guard let meters = board.meters, meters <= Self.walkMaxMeters else { return nil }
+        return etas[board.station.id]
+    }
+
+    private static func isWalkable(_ content: Content) -> Bool {
+        guard case .board(let b, _) = content, let meters = b.meters else { return false }
+        return meters <= walkMaxMeters
     }
 
     /// MapKit walking time, cached per station for 5 min (the phone's AppModel.walkingETA pattern).

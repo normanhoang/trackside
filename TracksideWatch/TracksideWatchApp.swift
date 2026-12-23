@@ -27,9 +27,9 @@ struct TracksideWatchApp: App {
         WindowGroup {
             // Swipe sideways: Nearby, then Places.
             TabView(selection: $page) {
-                StationScreen(source: .auto(mode: nil), showPlaces: { page = .places })
+                StationScreen(source: .auto(mode: nil), isVisible: page == .nearby, showPlaces: { page = .places })
                     .tag(WatchPage.nearby)
-                PlacesView(model: places)
+                PlacesView(model: places, isVisible: page == .places)
                     .tag(WatchPage.places)
             }
             .tabViewStyle(.page)

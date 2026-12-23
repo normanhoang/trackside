@@ -37,9 +37,15 @@ final class PlacesModel {
             }
             return Card(place: place, board: board)
         }
-        for station in stations where snapshots[station.id] == nil {
-            snapshots[station.id] = store.snapshot(stationID: station.id)
-        }
+        // The store's copy wins when it's newer (e.g. an opened place or Nearby fetched it since).
+        for station in stations { keepNewer(store.snapshot(stationID: station.id)) }
+    }
+
+    /// Keeps `snapshot` only if it's newer than the one in memory for its station.
+    private func keepNewer(_ snapshot: StationSnapshot?) {
+        guard let snapshot else { return }
+        if let current = snapshots[snapshot.stationID], current.fetchedAt >= snapshot.fetchedAt { return }
+        snapshots[snapshot.stationID] = snapshot
     }
 
     private var stations: [Station] {
@@ -50,11 +56,14 @@ final class PlacesModel {
     func reload() async {
         load()
         let client = self.client
+        let now = Date()
+        // Data under 30 s old is reused, not refetched (BoardModel's rule).
+        let due = stations.filter { station in
+            snapshots[station.id].map { now.timeIntervalSince($0.fetchedAt) >= BoardModel.reuseWithin } ?? true
+        }
         await withTaskGroup(of: StationSnapshot?.self) { group in
-            for station in stations { group.addTask { await client.refresh(station) } }
-            for await snapshot in group {
-                if let snapshot { snapshots[snapshot.stationID] = snapshot }
-            }
+            for station in due { group.addTask { await client.refresh(station) } }
+            for await snapshot in group { keepNewer(snapshot) }
         }
     }
 }
@@ -62,6 +71,8 @@ final class PlacesModel {
 /// Places page: one card per saved place. Tapping a card opens it in List/Big (whichever was used last).
 struct PlacesView: View {
     let model: PlacesModel
+    /// W11: only the visible page fetches.
+    var isVisible = true
 
     @Environment(WatchSyncReceiver.self) private var sync
     @Environment(\.scenePhase) private var scenePhase
@@ -70,6 +81,7 @@ struct PlacesView: View {
     private struct RefreshKey: Equatable {
         let phase: ScenePhase
         let showingList: Bool
+        let isVisible: Bool
     }
 
     var body: some View {
@@ -90,18 +102,20 @@ struct PlacesView: View {
             }
             .navigationTitle("Places")
             .navigationDestination(for: UUID.self) { id in
-                StationScreen(source: .savedPlace(id))
+                StationScreen(source: .savedPlace(id), isVisible: isVisible)
             }
         }
-        // Refresh while the list itself shows (an open place refreshes its own board): now and every 45 s.
-        .task(id: RefreshKey(phase: scenePhase, showingList: path.isEmpty)) {
-            guard scenePhase == .active, path.isEmpty else { return }
+        // Refresh while the list itself shows on the visible page (an open place refreshes its own
+        // board): now and every 45 s.
+        .task(id: RefreshKey(phase: scenePhase, showingList: path.isEmpty, isVisible: isVisible)) {
+            guard scenePhase == .active, path.isEmpty, isVisible else { return }
             while !Task.isCancelled {
                 await model.reload()
                 try? await Task.sleep(for: .seconds(45))
             }
         }
         .onChange(of: sync.applied) {
+            guard isVisible, path.isEmpty, scenePhase == .active else { return }
             Task { await model.reload() }
         }
         #if DEBUG

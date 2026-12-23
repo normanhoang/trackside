@@ -5,6 +5,8 @@ import TracksideCore
 /// tapping anywhere else flips the view.
 struct StationScreen: View {
     let source: WidgetSource
+    /// W11: only the visible page fetches and asks for GPS.
+    var isVisible = true
     /// Shown as a "Places" button when there's no location. Nil hides it.
     var showPlaces: (() -> Void)? = nil
 
@@ -15,6 +17,14 @@ struct StationScreen: View {
     @State private var model: BoardModel?
     @State private var view: WatchView = .list
     @State private var selection = BigSelection()
+    /// False after the app leaves the foreground, so the next activation drops the old live fix.
+    /// Becoming the visible page again doesn't.
+    @State private var wasActive = false
+
+    private struct RefreshKey: Equatable {
+        let phase: ScenePhase
+        let isVisible: Bool
+    }
 
     private var store: SharedStore { WatchStore.shared }
 
@@ -36,12 +46,13 @@ struct StationScreen: View {
             _ = loadedModel()
             if location.status == .notDetermined { location.requestPermission() }
         }
-        .task(id: scenePhase) {
-            // Open: reload now and every 45 s (the phone's rule), asking for a new one-shot fix each
-            // time so a failed first fix is retried and a walk moves the station.
-            guard scenePhase == .active else { return }
+        .task(id: RefreshKey(phase: scenePhase, isVisible: isVisible)) {
+            // Open and visible: reload now and every 45 s (the phone's rule), asking for a new one-shot
+            // fix each time so a failed first fix is retried and a walk moves the station.
+            guard scenePhase == .active, isVisible else { return }
             let model = loadedModel()
-            location.refresh(clearingLive: true)
+            location.refresh(clearingLive: !wasActive)
+            wasActive = true
             while !Task.isCancelled {
                 await model.reload(location: location)
                 try? await Task.sleep(for: .seconds(45))
@@ -50,10 +61,14 @@ struct StationScreen: View {
         }
         // A fix that lands after the loop's reload: re-resolve (a fetch of the same station is reused).
         // Clearing the fix on open isn't news, so it doesn't reload.
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { wasActive = false }
+        }
         .onChange(of: location.live) { _, live in
             if live != nil { reload() }
         }
         .onChange(of: location.status) {
+            guard isVisible else { return }
             location.refresh()
             reload()
         }
@@ -69,8 +84,9 @@ struct StationScreen: View {
         return new
     }
 
+    /// Hidden or in the background: nothing (the refresh task reloads when the page shows again).
     private func reload() {
-        guard let model else { return }
+        guard let model, isVisible, scenePhase == .active else { return }
         Task { await model.reload(location: location) }
     }
 
@@ -109,7 +125,7 @@ struct StationScreen: View {
         let station = board.station
         let freshness = FreshnessPolicy.state(fetchedAt: snapshot.fetchedAt, now: now)
         let header = BoardHeader(title: board.place?.name ?? "Nearby", station: station, meters: board.meters,
-                                 walkSeconds: model.etas[station.id], locationLabel: model.locationLabel,
+                                 walkSeconds: model.walkSeconds(to: board), locationLabel: model.locationLabel,
                                  vacation: vacation)
         switch view {
         case .list:
@@ -135,6 +151,7 @@ struct StationScreen: View {
 
     /// A tapped row: Big opens on it, and its direction becomes the remembered one.
     private func openBig(tapped row: BoardRow, board: ResolvedBoard, snapshot: StationSnapshot, now: Date) {
+        model?.rereadRemembered()
         let bigRows = BigViewOrder.selectable(rows(board, snapshot, size: .largeWidget, now: now))
         let i = BigViewOrder.startIndex(rows: bigRows, tapped: BoardRowKey(row), remembered: model?.remembered)
         selection = BigSelection(stationID: board.station.id,
@@ -146,7 +163,11 @@ struct StationScreen: View {
     /// Not a row: flip List ⇄ Big. Big picks its starting row from the remembered direction.
     private func toggle(_ model: BoardModel) {
         guard case .board = model.content else { return }
-        if view == .list { selection = BigSelection() }
+        if view == .list {
+            selection = BigSelection()
+            // A direction picked on another screen (e.g. an opened place) counts here too.
+            model.rereadRemembered()
+        }
         setView(view == .list ? .big : .list)
     }
 
