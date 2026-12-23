@@ -151,3 +151,21 @@ PART B — then implement Task 7 exactly (Places page). Wire StationScreen's sho
 
 For docs/build-logs/watch-task7.txt: the Part A Simulator check, then the real last 15 lines of EACH xcodebuild run (TracksideWatch ends on a watchsimulator product) and swift test. Commit "feat(watch): saved places page", git push origin feat/apple-watch. Do not start Task 8.
 ```
+
+### Watch Task 7 fix round + Watch Task 8 (one session, two commits)
+
+```
+git pull, then read docs/superpowers/rulings-watch.md (W11–W13 are new), the watch spec (Watch face section), and Tasks 7–8 in docs/superpowers/plans/2026-12-20-apple-watch.md.
+
+PART A — fixes (commit first, on its own):
+1. W11: pass page visibility down from the root TabView (e.g. `isVisible: page == .nearby` / `.places`). Add it to StationScreen's and PlacesView's refresh task keys and guard every fetch and location.refresh on it. onChange(of: sync.applied) reloads Places only when visible.
+2. PlacesView.reload(): keep the newer snapshot per station (compare fetchedAt; also prefer the store's copy when it's newer than memory), and reuse data under 30 s old instead of refetching (like BoardModel.reuseWithin).
+3. When switching List→Big, re-read the remembered direction for the current station from store.watchState, so a direction picked inside an opened place is used on Nearby too.
+4. W13: walk time only within 1 mi (1609.34 m); beyond that, distance only and no MKDirections call.
+5. Simulator check: log a fetch counter, or the station snapshot file mtimes, for 2 min on Nearby, then 2 min on Places. Show that the hidden page didn't fetch.
+Commit "fix(watch): refresh only the visible page; walk time within 1 mi", push.
+
+PART B — then implement Task 8 exactly. Moving TransitProvider.load into Shared/WidgetLoader.swift must not change the iPhone widgets' behavior. Build both schemes, then do a device build + install on the iPhone (the watch app installs with it; see CLAUDE.md Commands). Save docs/screenshots/watch-task8-stack.png (sips -Z 1200). Write docs/reviews/watch-device-check.md from the task's checklist, and add these device-only items: crown steps through rows in Big; tapping empty space flips List⇄Big while row taps open that row; "near last location" appears before the first fix; swiping between Nearby and Places; the Places button on Locating…; a refresh doesn't change the remembered direction.
+
+For docs/build-logs/watch-task8.txt: the Part A check, then the real last 15 lines of EACH xcodebuild run, devicectl install and swift test. Commit "feat(watch): Smart Stack widget and complication", git push origin feat/apple-watch.
+```

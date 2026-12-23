@@ -44,3 +44,16 @@ from a stored fix while access is denied.
 W10. Watch boards say "No trains" only when `freshness.canClaimNoTrains`, the
 phone widgets' rule. Big also shows the vacation note ("No transit nearby")
 the way List does.
+
+W11. Only the page you're looking at refreshes. The Nearby page fetches (and asks
+for GPS) only while it's the visible page and the app is active. The Places
+page fetches only while Places is visible with no place open. A sync from the
+phone reloads Places only if Places is visible.
+
+W12. Back from an opened place returns to Places, and the Nearby page is
+unchanged (the plan's wording). The spec's "returns to the Nearby board" is
+superseded.
+
+W13. Walk time shows only when the station is within 1 mi. Beyond that, show the
+distance alone and skip the MapKit lookup. (A "6.3 mi · 244 min walk" line is
+noise.) Applies to List and to opened places.
