@@ -114,6 +114,8 @@ final class AppModel {
 
     // MARK: Walking ETA (MapKit, cached per station for 5 min)
 
+    /// On the main actor so the `etaCache` read and write can't race (it crashed reading off-main).
+    @MainActor
     func walkingETA(to station: Station, from location: CLLocation) async {
         if let cached = etaCache[station.id], Date().timeIntervalSince(cached.at) < 300 { return }
         let request = MKDirections.Request()
@@ -122,10 +124,8 @@ final class AppModel {
             location: CLLocation(latitude: station.latitude, longitude: station.longitude), address: nil)
         request.transportType = .walking
         guard let eta = try? await MKDirections(request: request).calculateETA() else { return }
-        await MainActor.run {
-            etaCache[station.id] = (eta.expectedTravelTime, Date())
-            etas[station.id] = eta.expectedTravelTime
-        }
+        etaCache[station.id] = (eta.expectedTravelTime, Date())
+        etas[station.id] = eta.expectedTravelTime
     }
 }
 
