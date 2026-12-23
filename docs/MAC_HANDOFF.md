@@ -135,3 +135,19 @@ git pull, then read docs/superpowers/rulings-watch.md (W7–W10 are new) and Tas
 9. After a refresh moves the crown programmatically, don't save that row as the remembered direction (only a user crown stop or a row tap saves).
 Build both schemes. For docs/build-logs/watch-task6-fix1.txt, paste the real last 15 lines of EACH xcodebuild run separately (the TracksideWatch run must end on a watchsimulator product, not Trackside.app) plus swift test. Re-take docs/screenshots/watch-task6-list.png (with the walk time showing; Simulator location 40.8041,-73.9665). Commit "fix(watch): List/Big review fixes (W7–W10)", git push origin feat/apple-watch. Do not start Task 7.
 ```
+
+### Watch Task 6 fix round 2 + Watch Task 7 (one session, two commits)
+
+```
+git pull, then read docs/superpowers/rulings-watch.md, the watch spec (Big and Places sections), and Tasks 6–7 in docs/superpowers/plans/2026-12-20-apple-watch.md.
+
+PART A — fix (commit first, on its own):
+1. W7 is still open: when the station changes A→B, BigView's onChange(of: RowsKey) runs with A's `remembered` (StationScreen's @State updates later in .onChange(of: model.station?.id)), so Big starts on A's direction and nothing corrects it. Fix it so the start index always uses the remembered direction of the station the rows belong to: e.g. BoardModel sets `remembered` in reload() in the same main-actor turn as content/snapshot (read store.watchState.directionByStation[newStation.id] there), or BigView looks it up by station ID at the moment it computes startIndex. Remove the now-redundant StationScreen onChange if you move it.
+2. Put StationScreen's .onAppear / .task(id: scenePhase) on a container that doesn't switch between Color.clear and the TimelineView, so launch does one refresh, not two.
+3. Simulator check: with watch-state.json directionByStation = {A: "N", B: "S"}, Big open on A, move the Simulator location to B → Big opens on B's Downtown/South row. Log the steps and result.
+Commit "fix(watch): Big starts on the new station's remembered direction", push.
+
+PART B — then implement Task 7 exactly (Places page). Wire StationScreen's showPlaces closure from the root so the "Locating…" and denied screens offer Places. Run its Mac verify with 3 places synced; save docs/screenshots/watch-task7-places.png and -place-open.png (sips -Z 1200).
+
+For docs/build-logs/watch-task7.txt: the Part A Simulator check, then the real last 15 lines of EACH xcodebuild run (TracksideWatch ends on a watchsimulator product) and swift test. Commit "feat(watch): saved places page", git push origin feat/apple-watch. Do not start Task 8.
+```
