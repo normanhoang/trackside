@@ -63,3 +63,8 @@ W14. The watch widgets follow the app's location rules (the 5-min rule and W9). 
 returns a no-location entry and doesn't call `WidgetLoader.load`. Rectangular shows
 "Open Trackside to find nearby stations"; circular shows "--". It reloads in 15 min.
 The shared loader's stored-fix fallback stays as it is, because the phone relies on it.
+
+W15. A live fix never survives the app leaving the foreground. `appLeftForeground()`
+clears `live` immediately (not through a flag that a later refresh uses up), and
+`WatchLocationService.refresh()` does nothing unless the app is active. A
+cancelled refresh loop must not request a fix.
