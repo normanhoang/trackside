@@ -57,3 +57,9 @@ superseded.
 W13. Walk time shows only when the station is within 1 mi. Beyond that, show the
 distance alone and skip the MapKit lookup. (A "6.3 mi · 244 min walk" line is
 noise.) Applies to List and to opened places.
+
+W14. The watch widgets follow the app's location rules (the 5-min rule and W9). When
+`WatchLocation.choose` gives nil, or access is denied/restricted, the watch provider
+returns a no-location entry and doesn't call `WidgetLoader.load`. Rectangular shows
+"Open Trackside to find nearby stations"; circular shows "--". It reloads in 15 min.
+The shared loader's stored-fix fallback stays as it is, because the phone relies on it.

@@ -169,3 +169,14 @@ PART B — then implement Task 8 exactly. Moving TransitProvider.load into Share
 
 For docs/build-logs/watch-task8.txt: the Part A check, then the real last 15 lines of EACH xcodebuild run, devicectl install and swift test. Commit "feat(watch): Smart Stack widget and complication", git push origin feat/apple-watch.
 ```
+
+### Watch Task 8 fix round
+
+```
+git pull, then read docs/superpowers/rulings-watch.md (W14 is new) and Task 8 in docs/superpowers/plans/2026-12-20-apple-watch.md. Fix only these:
+1. W14: in TracksideWatchWidgets/WatchWidgets.swift, when the chosen location is nil or authorization is denied/restricted, return a no-location entry (rectangular "Open Trackside to find nearby stations", circular "--", reload in 15 min) without calling WidgetLoader.load. Don't change Shared/WidgetLoader.swift or SourceResolver.
+2. An opened place's StationScreen must not clear the shared live fix on its first refresh: only a real app activation (scenePhase inactive/background → active) clears it. Swiping pages or opening/closing a place keeps it.
+3. Watch widget rail times in .clockOnly: show the track like the phone does (USFormat.railTime), use the phone's 0.5 dim opacity, and fix the doc comment so it matches what the code does.
+4. Remove NSLocationWhenInUseUsageDescription from the watch widget extension (Info.plist and project.yml).
+Build both schemes. For docs/build-logs/watch-task8-fix1.txt, paste the real last 15 lines of each xcodebuild run plus swift test, then add a short note on how you checked item 1. One way: a DEBUG preview or unit-style check of the provider's entry with no stored fix and with a 10-min-old stored fix. Commit "fix(watch): widgets use the 5-min location rule; keep live fix across pages", git push origin feat/apple-watch.
+```
