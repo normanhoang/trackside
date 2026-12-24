@@ -180,3 +180,20 @@ git pull, then read docs/superpowers/rulings-watch.md (W14 is new) and Task 8 in
 4. Remove NSLocationWhenInUseUsageDescription from the watch widget extension (Info.plist and project.yml).
 Build both schemes. For docs/build-logs/watch-task8-fix1.txt, paste the real last 15 lines of each xcodebuild run plus swift test, then add a short note on how you checked item 1. One way: a DEBUG preview or unit-style check of the provider's entry with no stored fix and with a 10-min-old stored fix. Commit "fix(watch): widgets use the 5-min location rule; keep live fix across pages", git push origin feat/apple-watch.
 ```
+
+### Watch final fixes (before merge)
+
+```
+git pull, then read docs/superpowers/rulings-watch.md (W15–W17 are new). Fix only these, in one commit:
+1. W15, in TracksideWatch/WatchLocationService.swift, StationScreen.swift and TracksideWatchApp.swift:
+   - Remove clearOnNextRefresh and add an `isActive` flag.
+   - appLeftForeground() sets isActive = false, live = nil and cancels the timeout.
+   - refresh() starts with `guard isActive, authorized`.
+   - received() always calls updateLastKnownLocationIfNewer, but sets `live` only while isActive.
+   - The refresh loop uses `do { try await Task.sleep(...) } catch { break }` (no refresh after cancellation).
+   - onChange(of: location.status) refreshes only when active.
+   - TracksideWatchApp uses .onChange(of: scenePhase, initial: true). appBecameActive() sets isActive = true and calls refresh() itself, because a child .task can start before it.
+2. W16: WidgetCenter.shared.reloadAllTimelines() after applySync returns true (WatchSyncReceiver), when the resolved Auto station.id changes in BoardModel, and on the first live fix of each activation.
+3. W17: add a minimal PrivacyInfo.xcprivacy to TracksideWatch and TracksideWatchWidgets (copy the phone targets' format; tracking false, no collected data, empty accessed-API list) and include them in project.yml.
+Build both schemes plus the iPhone device build and install (see CLAUDE.md), with the watch paired. For docs/build-logs/watch-final.txt, paste the real last 15 lines of each xcodebuild run, devicectl install and swift test, plus a Simulator check for item 1: launch on Nearby with a live fix, background the app via simctl (or launch another app), wait 6 min, return, and confirm "Locating…" or "near last location" shows, never a board labelled as live from the old fix. Commit "fix(watch): live fix never survives backgrounding; reload watch face; privacy manifests", git push origin feat/apple-watch.
+```

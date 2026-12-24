@@ -68,3 +68,11 @@ W15. A live fix never survives the app leaving the foreground. `appLeftForegroun
 clears `live` immediately (not through a flag that a later refresh uses up), and
 `WatchLocationService.refresh()` does nothing unless the app is active. A
 cancelled refresh loop must not request a fix.
+
+W16. The watch app tells the watch face to update: call `WidgetCenter.shared.reloadAllTimelines()`
+after `applySync` returns true, when the app's resolved Auto station changes, and on the
+first live fix of each activation.
+
+W17. Both watch targets (app and widget extension) ship a minimal `PrivacyInfo.xcprivacy`
+like the phone targets have: tracking false, no collected data, and an empty API list
+unless non-DEBUG UserDefaults use is added (then declare CA92.1).
