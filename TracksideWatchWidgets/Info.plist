@@ -27,8 +27,6 @@
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.widgetkit-extension</string>
 	</dict>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Finds the nearest subway, PATH, LIRR or Metro-North station to show live train times.</string>
 	<key>NSWidgetWantsLocation</key>
 	<true/>
 </dict>

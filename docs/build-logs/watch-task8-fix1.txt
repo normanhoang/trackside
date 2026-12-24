@@ -1,0 +1,93 @@
+# Watch Task 8 fix round 1 build log (2026-12-23)
+
+## xcodegen generate (last 15 lines)
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/normanhoang/repos/trackside/Trackside.xcodeproj
+
+## xcodebuild -scheme TracksideWatch -destination 'platform=watchOS Simulator,name=Apple Watch Series 11 (46mm)' build (last 15 lines)
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Intermediates.noindex/Trackside.build/Debug-watchsimulator/TracksideWatch.build/TracksideWatch.app.xcent --timestamp\=none --generate-entitlement-der /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app/PlugIns/TracksideWatchWidgets.appex (in target 'TracksideWatch' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app/PlugIns/TracksideWatchWidgets.appex -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app/Info.plist
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app (in target 'TracksideWatch' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app -shallow-bundle -infoplist-subpath Info.plist
+
+note: Removed stale file '/Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Intermediates.noindex/Trackside.build/Debug-iphonesimulator/Trackside-df8c8504dd9dc69dd4e7bc1be108a82a-VFS-iphonesimulator/all-product-headers.yaml'
+
+** BUILD SUCCEEDED **
+
+
+## xcodebuild -scheme Trackside -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' build (last 15 lines)
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Watch/TracksideWatch.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Watch/TracksideWatch.app -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Info.plist
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/PlugIns/TracksideWidgets.appex (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/PlugIns/TracksideWidgets.appex -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Info.plist
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app -shallow-bundle -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+
+
+## cd TracksideCore && swift test (last 15 lines)
+✔ Test trackedSubwayUnchanged() passed after 0.136 seconds.
+✔ Test railFeedFiveMinutesOldIsEstimated() passed after 0.136 seconds.
+✔ Suite FeedFreshnessTests passed after 0.158 seconds.
+✔ Test alertsFailureStillSavesArrivals() passed after 0.171 seconds.
+✔ Test timesSquareSevenTrainLabels() passed after 0.162 seconds.
+✔ Suite BoardBuilderTests passed after 0.184 seconds.
+✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.176 seconds.
+✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.181 seconds.
+✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.184 seconds.
+✔ Test railRefreshSharesOneDownload() passed after 0.193 seconds.
+✔ Test outcomeTellsUnchangedFeedFromFailedFetch() passed after 0.200 seconds.
+✔ Suite TransitClientTests passed after 0.211 seconds.
+✔ Test railRefreshFailureKeepsSnapshot() passed after 0.213 seconds.
+✔ Suite RailTests passed after 0.225 seconds.
+✔ Test run with 275 tests in 25 suites passed after 0.225 seconds.
+
+## How item 1 (W14) was checked
+
+The provider's location decision and its no-location entry live in
+`TracksideWatchWidgets/WatchWidgetLocation.swift` (`pick` and `noLocation`), which
+`WatchProvider.load()` calls before it would call `WidgetLoader.load`. A scratch Swift package (outside
+the repo) symlinked that exact file plus `TracksideWidgets/TransitEntry.swift`, depended on TracksideCore
+by path, and ran these assertions (`swift run Check`):
+
+PASS no stored, no cached fix -> nil
+PASS stored fix 10 min old -> nil
+PASS stored fix exactly 5 min old -> nil
+PASS stored fix 2 min old -> used
+PASS cached fix 1 min old, stored 10 min -> cached used
+PASS denied with a fresh stored fix -> nil
+PASS no-location: one entry
+PASS no-location: rectangular message
+PASS no-location: no board (circular draws "--")
+PASS no-location: reload in 15 min
+ALL PASS
+
+`WatchProvider.load()` is `guard let location = WatchWidgetLocation.pick(...) else { return
+WatchWidgetLocation.noLocation(...) }`, so a nil pick never reaches the loader. `Shared/WidgetLoader.swift`
+and SourceResolver are unchanged.
+
+## Other items
+
+2. Clearing the live fix moved into the shared `WatchLocationService`: the App's own scenePhase calls
+   `appLeftForeground()` when the app goes inactive or to the background, and only the first `refresh()`
+   after that drops `live`. StationScreen no longer clears it, so an opened place, a page swipe or
+   closing a place keeps the fix.
+3. Watch widget rail rows show `USFormat.railTime` (time + track) in `.clockOnly` too, approximate times
+   dim to 0.5 (the phone's value), and the row's doc comment now says so.
+4. `NSLocationWhenInUseUsageDescription` removed from the watch widget extension (project.yml; the
+   regenerated `TracksideWatchWidgets/Info.plist` no longer has it). The watch app keeps it.

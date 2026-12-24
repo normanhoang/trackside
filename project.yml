@@ -138,6 +138,5 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSWidgetWantsLocation: true
         ITSAppUsesNonExemptEncryption: false
-        NSLocationWhenInUseUsageDescription: "Finds the nearest subway, PATH, LIRR or Metro-North station to show live train times."
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension

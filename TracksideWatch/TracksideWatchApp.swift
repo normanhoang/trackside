@@ -15,6 +15,7 @@ struct TracksideWatchApp: App {
     @State private var location = WatchLocationService(store: WatchStore.shared)
     @State private var places = PlacesModel(store: WatchStore.shared)
     @State private var page: WatchPage = .nearby
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         #if DEBUG
@@ -35,6 +36,9 @@ struct TracksideWatchApp: App {
             .tabViewStyle(.page)
             .environment(sync)
             .environment(location)
+            .onChange(of: scenePhase) { _, phase in
+                if phase != .active { location.appLeftForeground() }
+            }
         }
     }
 }

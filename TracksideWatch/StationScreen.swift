@@ -17,9 +17,6 @@ struct StationScreen: View {
     @State private var model: BoardModel?
     @State private var view: WatchView = .list
     @State private var selection = BigSelection()
-    /// False after the app leaves the foreground, so the next activation drops the old live fix.
-    /// Becoming the visible page again doesn't.
-    @State private var wasActive = false
 
     private struct RefreshKey: Equatable {
         let phase: ScenePhase
@@ -51,8 +48,7 @@ struct StationScreen: View {
             // fix each time so a failed first fix is retried and a walk moves the station.
             guard scenePhase == .active, isVisible else { return }
             let model = loadedModel()
-            location.refresh(clearingLive: !wasActive)
-            wasActive = true
+            location.refresh()   // drops the old live fix only after a real activation
             while !Task.isCancelled {
                 await model.reload(location: location)
                 try? await Task.sleep(for: .seconds(45))
@@ -61,9 +57,6 @@ struct StationScreen: View {
         }
         // A fix that lands after the loop's reload: re-resolve (a fetch of the same station is reused).
         // Clearing the fix on open isn't news, so it doesn't reload.
-        .onChange(of: scenePhase) { _, phase in
-            if phase != .active { wasActive = false }
-        }
         .onChange(of: location.live) { _, live in
             if live != nil { reload() }
         }

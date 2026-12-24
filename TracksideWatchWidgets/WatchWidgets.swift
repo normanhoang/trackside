@@ -40,21 +40,21 @@ struct WatchProvider: TimelineProvider {
         }
     }
 
-    /// The app's load path. Location: the stored or cached fix under 5 min old (`WatchLocation`), the
-    /// same rule as the watch app; none when location is denied (W9). (watchOS has no
-    /// `isAuthorizedForWidgetUpdates`.)
+    /// The app's load path, with the app's location rules (W14): no usable fix, or access denied/restricted,
+    /// gives the no-location entry without calling the loader (whose stored-fix fallback is the phone's).
+    /// (watchOS has no `isAuthorizedForWidgetUpdates`.)
     private static func load() async -> (entries: [TransitEntry], reload: Date) {
         let store = WatchWidgetStore.shared
         let manager = CLLocationManager()
+        let now = Date()
         let denied = manager.authorizationStatus == .denied || manager.authorizationStatus == .restricted
-        let location = !denied
-            ? WatchLocation.choose(live: nil, stored: store.lastKnownLocation,
-                                   cached: manager.location.map {
-                                       CodableLocation(latitude: $0.coordinate.latitude,
-                                                       longitude: $0.coordinate.longitude, at: $0.timestamp)
-                                   },
-                                   now: Date())?.location
-            : nil
+        let cached = manager.location.map {
+            CodableLocation(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude, at: $0.timestamp)
+        }
+        guard let location = WatchWidgetLocation.pick(denied: denied, stored: store.lastKnownLocation,
+                                                      cached: cached, now: now) else {
+            return WatchWidgetLocation.noLocation(settings: store.settings, now: now)
+        }
         return await WidgetLoader.load(source: .auto(mode: nil), recordAutoShown: false,
                                        store: store, client: TransitClient(fetcher: URLSessionFetcher(), store: store),
                                        location: location, accuracy: nil)
@@ -106,8 +106,9 @@ private struct RectangularView: View {
 }
 
 /// Badge, direction, then the next time bold and the one after (widget freshness rule, R21):
-/// "≈" and dimmed when estimated, "≈8:51" clock times from 10 to 30 min, "--" when expired.
-/// Rail: "8:51 PM · Trk 4".
+/// "≈" and half opacity when estimated or clock only, "--" when expired. Subway/PATH: "4m · 9m", or
+/// "≈8:51 · 8:57" clock times from 10 to 30 min. Rail (one train): "8:51 PM · Trk 4" at every
+/// freshness, as on the phone.
 private struct WidgetRow: View {
     let row: BoardRow
     let entry: TransitEntry
@@ -130,20 +131,16 @@ private struct WidgetRow: View {
     private var times: some View {
         let mark = entry.freshness.isApproximate ? "≈" : ""
         let texts: [String] = row.times.prefix(entry.isRail ? 1 : 2).map { time in
-            switch entry.freshness {
-            case .expired: return "--"
-            case .clockOnly: return USFormat.shortClock(time)
-            case .live, .estimated:
-                return entry.isRail ? USFormat.railTime(time, track: row.tracks.first ?? nil)
-                                    : USFormat.trainTime(time, now: entry.date)
-            }
+            if entry.freshness == .expired { return "--" }
+            if entry.isRail { return USFormat.railTime(time, track: row.tracks.first ?? nil) }
+            return entry.freshness == .clockOnly ? USFormat.shortClock(time) : USFormat.trainTime(time, now: entry.date)
         }
         let first = texts.first.map { mark + $0 } ?? "--"
         let rest = texts.dropFirst().map { " · " + $0 }.joined()
         return Text("\(Text(first).bold())\(Text(rest).foregroundStyle(.secondary))")
             .monospacedDigit()
             .lineLimit(1)
-            .opacity(entry.freshness.isApproximate ? 0.6 : 1)
+            .opacity(entry.freshness.isApproximate ? 0.5 : 1)
     }
 }
 

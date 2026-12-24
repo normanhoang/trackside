@@ -7,8 +7,11 @@ import TracksideCore
 @Observable
 final class WatchLocationService: NSObject, CLLocationManagerDelegate {
     private(set) var status: CLAuthorizationStatus
-    /// This session's fix. Cleared each time the app becomes active, so an old fix never counts as live.
+    /// This session's fix. Cleared by the first refresh after the app comes back to the foreground,
+    /// so an old fix never counts as live. Swiping pages or opening a place keeps it.
     private(set) var live: CodableLocation?
+    /// Set when the app leaves the foreground (and at launch); the next refresh drops `live`.
+    private var clearOnNextRefresh = true
 
     private let manager = CLLocationManager()
     private let store: SharedStore
@@ -30,8 +33,14 @@ final class WatchLocationService: NSObject, CLLocationManagerDelegate {
 
     func requestPermission() { manager.requestWhenInUseAuthorization() }
 
-    func refresh(clearingLive: Bool = false) {
-        if clearingLive { live = nil }
+    /// The app went inactive or to the background: the fix it had is no longer live.
+    func appLeftForeground() { clearOnNextRefresh = true }
+
+    func refresh() {
+        if clearOnNextRefresh {
+            live = nil
+            clearOnNextRefresh = false
+        }
         guard status == .authorizedWhenInUse || status == .authorizedAlways else { return }
         request(retriesLeft: 1)
     }
