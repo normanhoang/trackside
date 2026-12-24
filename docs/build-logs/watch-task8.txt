@@ -1,0 +1,146 @@
+# Watch Task 8 build log (2026-12-23)
+
+## Part A check (commit 76b73b8): fetches per visible page
+
+Apple Watch Series 11 (46mm) Simulator 41BF9E64 at 116 St-Columbia (40.807722,-73.96411), simctl only.
+Mtime of each App Group snapshot file, polled every 15 s. Nearby's station is complex-307; the 3 synced
+places use complex-120 (Home), complex-611 (Work) and complex-602 (Gym). Places was made visible by
+relaunching with the DEBUG `-watchPage places` hook (simctl can't swipe).
+
+### Nearby visible (launch, default page), started 15:49:17
+t=  0s  complex-307=15:40:09  complex-120=15:40:58  complex-611=15:40:58  complex-602=15:40:58
+t= 15s  complex-307=15:49:18  complex-120=15:40:58  complex-611=15:40:58  complex-602=15:40:58
+t= 30s  complex-307=15:49:18  complex-120=15:40:58  complex-611=15:40:58  complex-602=15:40:58
+t= 45s  complex-307=15:49:18  complex-120=15:40:58  complex-611=15:40:58  complex-602=15:40:58
+t= 60s  complex-307=15:50:07  complex-120=15:40:58  complex-611=15:40:58  complex-602=15:40:58
+t= 75s  complex-307=15:50:07  complex-120=15:40:58  complex-611=15:40:58  complex-602=15:40:58
+t= 90s  complex-307=15:50:07  complex-120=15:40:58  complex-611=15:40:58  complex-602=15:40:58
+t=105s  complex-307=15:50:55  complex-120=15:40:58  complex-611=15:40:58  complex-602=15:40:58
+t=120s  complex-307=15:50:55  complex-120=15:40:58  complex-611=15:40:58  complex-602=15:40:58
+
+### Places visible (relaunch with -watchPage places), started 15:51:18
+t=  0s  complex-307=15:50:55  complex-120=15:40:58  complex-611=15:40:58  complex-602=15:40:58
+t= 15s  complex-307=15:50:55  complex-120=15:51:19  complex-611=15:51:19  complex-602=15:51:19
+t= 30s  complex-307=15:50:55  complex-120=15:51:19  complex-611=15:51:19  complex-602=15:51:19
+t= 45s  complex-307=15:50:55  complex-120=15:51:19  complex-611=15:51:19  complex-602=15:51:19
+t= 60s  complex-307=15:50:55  complex-120=15:52:07  complex-611=15:52:07  complex-602=15:52:07
+t= 75s  complex-307=15:50:55  complex-120=15:52:07  complex-611=15:52:07  complex-602=15:52:07
+t= 90s  complex-307=15:50:55  complex-120=15:52:07  complex-611=15:52:07  complex-602=15:52:07
+t=105s  complex-307=15:50:55  complex-120=15:52:55  complex-611=15:52:55  complex-602=15:52:55
+t=120s  complex-307=15:50:55  complex-120=15:52:55  complex-611=15:52:55  complex-602=15:52:55
+
+Result: with Nearby visible, only complex-307 changed (3 fetches about 48 s apart, one per cycle); the place
+stations didn't. With Places visible, only the 3 place stations changed (3 rounds); complex-307 stayed at
+15:50:55. The hidden page never fetched.
+
+## xcodegen generate (last 15 lines)
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/normanhoang/repos/trackside/Trackside.xcodeproj
+
+## xcodebuild -scheme TracksideWatch -destination 'platform=watchOS Simulator,name=Apple Watch Series 11 (46mm)' build (last 15 lines)
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Intermediates.noindex/Trackside.build/Debug-watchsimulator/TracksideWatch.build/TracksideWatch.app.xcent --timestamp\=none --generate-entitlement-der /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app
+/Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app: replacing existing signature
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app/PlugIns/TracksideWatchWidgets.appex (in target 'TracksideWatch' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app/PlugIns/TracksideWatchWidgets.appex -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app/Info.plist
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app (in target 'TracksideWatch' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app -shallow-bundle -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+
+
+## xcodebuild -scheme Trackside -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' build (last 15 lines)
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Watch/TracksideWatch.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Watch/TracksideWatch.app -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Info.plist
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/PlugIns/TracksideWidgets.appex (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/PlugIns/TracksideWidgets.appex -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Info.plist
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app -shallow-bundle -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+
+
+## xcodebuild -scheme Trackside -destination 'platform=iOS,id=00008120-001275500178A01E' -allowProvisioningUpdates DEVELOPMENT_TEAM=DZRPJF9JB6 CODE_SIGN_STYLE=Automatic build (last 15 lines)
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphoneos/Trackside.app/Watch/TracksideWatch.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphoneos/Trackside.app/Watch/TracksideWatch.app -signing-cert A5B4AE2560D0F7AD1EF9ED70ABFB61407BD24C50 -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphoneos/Trackside.app/Info.plist
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphoneos/Trackside.app/PlugIns/TracksideWidgets.appex (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphoneos/Trackside.app/PlugIns/TracksideWidgets.appex -signing-cert A5B4AE2560D0F7AD1EF9ED70ABFB61407BD24C50 -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphoneos/Trackside.app/Info.plist
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphoneos/Trackside.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphoneos/Trackside.app -shallow-bundle -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+
+
+## xcrun devicectl device install app --device 450502EC-3D10-5238-A7A0-EC27A6B0B97F Trackside.app (last 15 lines)
+16:13:32  Acquired tunnel connection to device.
+16:13:32  Enabling developer disk image services.
+16:13:32  Acquired usage assertion.
+App installed:
+• bundleID: com.normanhoang.trackside
+• installationURL: file:///private/var/containers/Bundle/Application/2944E6E7-7FEA-449E-97B8-9DD1184C1779/Trackside.app/
+• launchServicesIdentifier: unknown
+• databaseUUID: 72927535-1B06-4722-AA40-7FC8DB854D80
+• databaseSequenceNumber: 4496
+• options: 
+
+## cd TracksideCore && swift test (last 15 lines)
+✔ Test subwayRoutesAreNormalized() passed after 0.137 seconds.
+✔ Test threeStationsOnOneLineFetchEachFeedOnce() passed after 0.160 seconds.
+✔ Suite FeedFreshnessTests passed after 0.171 seconds.
+✔ Test subwayOnlyRequestedStops() passed after 0.140 seconds.
+✔ Suite ParserTests passed after 0.172 seconds.
+✔ Test alertsFailureStillSavesArrivals() passed after 0.166 seconds.
+✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.174 seconds.
+✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.179 seconds.
+✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.180 seconds.
+✔ Test outcomeTellsUnchangedFeedFromFailedFetch() passed after 0.192 seconds.
+✔ Suite TransitClientTests passed after 0.207 seconds.
+✔ Test railRefreshSharesOneDownload() passed after 0.190 seconds.
+✔ Test railRefreshFailureKeepsSnapshot() passed after 0.192 seconds.
+✔ Suite RailTests passed after 0.219 seconds.
+✔ Test run with 275 tests in 25 suites passed after 0.220 seconds.
+
+## Notes
+
+- `Shared/WidgetLoader.swift` holds the moved `load` body. Its only changes: it takes `store`, `client`,
+  `location` and `accuracy` as parameters, and the `LiveActivityController.update` call is in `#if os(iOS)`.
+  `client` is a parameter too, so the phone keeps `WidgetStore.client()` with its DEBUG `debug-offline`
+  hook. The phone's `TransitProvider.swift` keeps `WidgetLoader.load(source:recordAutoShown:log:)` as a
+  wrapper that passes `WidgetStore.shared`, `WidgetStore.client()` and its own `currentLocation()`, so no
+  caller changed (TransitProvider, NearestTwoWidget).
+- The iPhone app target now excludes `Shared/WidgetLoader.swift` (it returns `TransitEntry`, which only
+  the widget extensions have). The watch widget target compiles `TracksideWidgets/TransitEntry.swift`.
+- Watch widget location is `WatchLocation.choose(live: nil, stored:, cached:)`. watchOS has no
+  `isAuthorizedForWidgetUpdates`, so it uses no location when authorization is denied or restricted
+  (same as W9 in the app).
+- The watch build ends on `Debug-watchsimulator/TracksideWatch.app`, with
+  `PlugIns/TracksideWatchWidgets.appex` embedded. The device build embeds it under
+  `Trackside.app/Watch/TracksideWatch.app/PlugIns/`.
+
+## Not done on the Mac (taps needed): see docs/reviews/watch-device-check.md items 14–17
+
+- `watch-task8-stack.png`: the Smart Stack gallery needs a long-press and Edit-mode taps, which simctl can't
+  do. No screenshot was saved. Steps for Norman are in item 14.
+- iPhone widgets "look the same": none of the iPhone Simulators (iPhone 17, 17 Pro, 17 Pro Max) still has a
+  Trackside widget on its home screen, and adding one needs Edit mode. Item 17 covers it on the phone.
+- Whether the watch app reached the watch: `devicectl device info apps` on the watch failed with
+  "The device rejected the connection request" (RemotePairingError 1007). Item 1 covers it.

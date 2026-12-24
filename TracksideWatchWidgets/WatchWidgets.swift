@@ -1,0 +1,171 @@
+import CoreLocation
+import SwiftUI
+import WidgetKit
+import TracksideCore
+
+/// One SharedStore per widget process: its lock is per instance.
+enum WatchWidgetStore {
+    static let shared: SharedStore = SharedStore.appGroup() ?? SharedStore(
+        directory: URL.applicationSupportDirectory.appendingPathComponent("TransitStore"))
+}
+
+@main
+struct TracksideWatchWidgets: WidgetBundle {
+    var body: some Widget { TracksideWatchWidget() }
+}
+
+/// Smart Stack (rectangular) and round complication (circular): plain Auto, the phone's Auto widget rule.
+struct TracksideWatchWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "TracksideWatchWidget", provider: WatchProvider()) { entry in
+            WatchWidgetView(entry: entry)
+        }
+        .configurationDisplayName("Trackside")
+        .description("Next trains at the nearest station.")
+        .supportedFamilies([.accessoryRectangular, .accessoryCircular])
+    }
+}
+
+struct WatchProvider: TimelineProvider {
+    func placeholder(in context: Context) -> TransitEntry { .placeholder }
+
+    func getSnapshot(in context: Context, completion: @escaping (TransitEntry) -> Void) {
+        Task { completion(await Self.load().entries.first ?? .placeholder) }
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<TransitEntry>) -> Void) {
+        Task {
+            let loaded = await Self.load()
+            completion(Timeline(entries: loaded.entries, policy: .after(loaded.reload)))
+        }
+    }
+
+    /// The app's load path. Location: the stored or cached fix under 5 min old (`WatchLocation`), the
+    /// same rule as the watch app; none when location is denied (W9). (watchOS has no
+    /// `isAuthorizedForWidgetUpdates`.)
+    private static func load() async -> (entries: [TransitEntry], reload: Date) {
+        let store = WatchWidgetStore.shared
+        let manager = CLLocationManager()
+        let denied = manager.authorizationStatus == .denied || manager.authorizationStatus == .restricted
+        let location = !denied
+            ? WatchLocation.choose(live: nil, stored: store.lastKnownLocation,
+                                   cached: manager.location.map {
+                                       CodableLocation(latitude: $0.coordinate.latitude,
+                                                       longitude: $0.coordinate.longitude, at: $0.timestamp)
+                                   },
+                                   now: Date())?.location
+            : nil
+        return await WidgetLoader.load(source: .auto(mode: nil), recordAutoShown: false,
+                                       store: store, client: TransitClient(fetcher: URLSessionFetcher(), store: store),
+                                       location: location, accuracy: nil)
+    }
+}
+
+struct WatchWidgetView: View {
+    let entry: TransitEntry
+    @Environment(\.widgetFamily) private var family
+
+    var body: some View {
+        Group {
+            switch family {
+            case .accessoryCircular: CircularView(entry: entry)
+            default: RectangularView(entry: entry)
+            }
+        }
+        .containerBackground(for: .widget) { Color.clear }
+    }
+}
+
+/// Station name + distance, then the next 2 rows.
+private struct RectangularView: View {
+    let entry: TransitEntry
+
+    var body: some View {
+        if let board = entry.board {
+            VStack(alignment: .leading, spacing: 1) {
+                HStack {
+                    Text(board.station.name).font(.headline).lineLimit(1)
+                    Spacer(minLength: 2)
+                    if let meters = board.meters {
+                        Text(USFormat.distance(meters: meters)).font(.caption2).foregroundStyle(.secondary)
+                    }
+                }
+                if let rows = entry.rows(size: .rectangular) {
+                    ForEach(rows, id: \.self) { row in
+                        WidgetRow(row: row, entry: entry)
+                    }
+                } else {
+                    Text("--").font(.headline)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            Text(entry.message).font(.caption).multilineTextAlignment(.leading)
+        }
+    }
+}
+
+/// Badge, direction, then the next time bold and the one after (widget freshness rule, R21):
+/// "≈" and dimmed when estimated, "≈8:51" clock times from 10 to 30 min, "--" when expired.
+/// Rail: "8:51 PM · Trk 4".
+private struct WidgetRow: View {
+    let row: BoardRow
+    let entry: TransitEntry
+
+    var body: some View {
+        HStack(spacing: 3) {
+            if row.route.isEmpty {
+                Text(row.label).foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+            } else {
+                RouteBadge(route: row.route, colorHex: row.colorHex, size: 14)
+                Text(row.label).lineLimit(1)
+                Spacer(minLength: 2)
+                times.layoutPriority(1)
+            }
+        }
+        .font(.caption)
+    }
+
+    private var times: some View {
+        let mark = entry.freshness.isApproximate ? "≈" : ""
+        let texts: [String] = row.times.prefix(entry.isRail ? 1 : 2).map { time in
+            switch entry.freshness {
+            case .expired: return "--"
+            case .clockOnly: return USFormat.shortClock(time)
+            case .live, .estimated:
+                return entry.isRail ? USFormat.railTime(time, track: row.tracks.first ?? nil)
+                                    : USFormat.trainTime(time, now: entry.date)
+            }
+        }
+        let first = texts.first.map { mark + $0 } ?? "--"
+        let rest = texts.dropFirst().map { " · " + $0 }.joined()
+        return Text("\(Text(first).bold())\(Text(rest).foregroundStyle(.secondary))")
+            .monospacedDigit()
+            .lineLimit(1)
+            .opacity(entry.freshness.isApproximate ? 0.6 : 1)
+    }
+}
+
+/// Route badge + `WatchFormat.circular` ("4m", rail "8:51", "≈" when stale, "--" when expired).
+private struct CircularView: View {
+    let entry: TransitEntry
+
+    var body: some View {
+        ZStack {
+            AccessoryWidgetBackground()
+            if let row = entry.rows(size: .circular)?.first, !row.route.isEmpty {
+                VStack(spacing: 1) {
+                    RouteBadge(route: row.route, colorHex: row.colorHex, size: 16)
+                    Text(WatchFormat.circular(row, isRail: entry.isRail, freshness: entry.freshness, now: entry.date))
+                        .font(.system(size: 12, weight: .bold))
+                        .monospacedDigit()
+                        .minimumScaleFactor(0.6)
+                        .lineLimit(1)
+                }
+            } else {
+                Text("--").font(.headline)
+            }
+        }
+    }
+}

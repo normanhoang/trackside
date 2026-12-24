@@ -21,7 +21,9 @@ targets:
     platform: iOS
     sources:
       - Trackside
-      - Shared
+      - path: Shared
+        excludes:
+          - WidgetLoader.swift   # widget extensions only (returns TransitEntry)
     dependencies:
       - package: TracksideCore
       - target: TracksideWidgets
@@ -89,6 +91,8 @@ targets:
       - path: Shared/WidgetPalette.swift
     dependencies:
       - package: TracksideCore
+      - target: TracksideWatchWidgets
+        embed: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.normanhoang.trackside.watchkitapp
@@ -108,3 +112,32 @@ targets:
         WKCompanionAppBundleIdentifier: com.normanhoang.trackside
         NSLocationWhenInUseUsageDescription: "Finds the nearest subway, PATH, LIRR or Metro-North station to show live train times."
         ITSAppUsesNonExemptEncryption: false
+  TracksideWatchWidgets:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - TracksideWatchWidgets
+      - path: Shared/WidgetLoader.swift
+      - path: Shared/RouteBadge.swift
+      - path: TracksideWidgets/TransitEntry.swift
+    dependencies:
+      - package: TracksideCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.normanhoang.trackside.watchkitapp.widgets
+    entitlements:
+      path: TracksideWatchWidgets/TracksideWatchWidgets.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.normanhoang.trackside
+    info:
+      path: TracksideWatchWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Trackside
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSWidgetWantsLocation: true
+        ITSAppUsesNonExemptEncryption: false
+        NSLocationWhenInUseUsageDescription: "Finds the nearest subway, PATH, LIRR or Metro-North station to show live train times."
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
