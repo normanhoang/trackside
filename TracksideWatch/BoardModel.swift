@@ -1,6 +1,7 @@
 import Foundation
 import MapKit
 import Observation
+import WidgetKit
 import TracksideCore
 
 /// One watch board: picks the location, resolves the source as the phone does, and fetches the feed.
@@ -33,6 +34,8 @@ final class BoardModel {
     /// The shown station's remembered direction (watch state). Set in the same main-actor turn as
     /// `content` and `snapshot`, so Big never computes a start row with another station's direction (W7).
     var remembered: Direction?
+    /// The last station Auto resolved to, so a change reloads the watch face (W16).
+    @ObservationIgnored private var lastAutoStationID: String?
     /// Walking time to each station (seconds), from MapKit.
     private(set) var etas: [String: TimeInterval] = [:]
     private var etaCache: [String: (seconds: TimeInterval, at: Date)] = [:]
@@ -91,6 +94,11 @@ final class BoardModel {
         guard let station else {
             snapshot = nil
             return
+        }
+        // W16: the app's Auto station moved, so the watch face (also Auto) may be showing another one.
+        if case .auto = source, station.id != lastAutoStationID {
+            lastAutoStationID = station.id
+            WidgetCenter.shared.reloadAllTimelines()
         }
         if snapshot?.stationID != station.id {
             snapshot = store.snapshot(stationID: station.id)

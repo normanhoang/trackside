@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<!-- No data leaves the watch except plain feed requests to MTA and PATH. Location stays on-device. -->
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+	<!-- None: UserDefaults is read only by DEBUG screenshot hooks. Declare CA92.1 if that changes. -->
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array/>
+</dict>
+</plist>

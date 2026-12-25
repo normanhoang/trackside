@@ -1,0 +1,127 @@
+# Watch final fixes (W15–W17 + complication glyph)
+
+## xcodegen generate
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/normanhoang/repos/trackside/Trackside.xcodeproj
+
+## xcodebuild -scheme TracksideWatch -destination 'platform=watchOS Simulator,id=41BF9E64-B014-4C0F-B38D-D33FA76FB54A' build
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Intermediates.noindex/Trackside.build/Debug-watchsimulator/TracksideWatch.build/TracksideWatch.app.xcent --timestamp\=none --generate-entitlement-der /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app/PlugIns/TracksideWatchWidgets.appex (in target 'TracksideWatch' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app/PlugIns/TracksideWatchWidgets.appex -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app/Info.plist
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app (in target 'TracksideWatch' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app -shallow-bundle -infoplist-subpath Info.plist
+
+note: Removed stale file '/Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Intermediates.noindex/Trackside.build/Debug-iphonesimulator/Trackside-df8c8504dd9dc69dd4e7bc1be108a82a-VFS-iphonesimulator/all-product-headers.yaml'
+
+** BUILD SUCCEEDED **
+
+
+## xcodebuild -scheme Trackside -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' build
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app -shallow-bundle -infoplist-subpath Info.plist
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/PlugIns/TracksideWidgets.appex (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/PlugIns/TracksideWidgets.appex -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Info.plist
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Watch/TracksideWatch.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Watch/TracksideWatch.app -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Info.plist
+
+** BUILD SUCCEEDED **
+
+
+## xcodebuild -scheme Trackside -destination 'platform=iOS,id=00008120-001275500178A01E' -allowProvisioningUpdates DEVELOPMENT_TEAM=DZRPJF9JB6 CODE_SIGN_STYLE=Automatic build
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphoneos/Trackside.app/Watch/TracksideWatch.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphoneos/Trackside.app/Watch/TracksideWatch.app -signing-cert A5B4AE2560D0F7AD1EF9ED70ABFB61407BD24C50 -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphoneos/Trackside.app/Info.plist
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphoneos/Trackside.app/PlugIns/TracksideWidgets.appex (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphoneos/Trackside.app/PlugIns/TracksideWidgets.appex -signing-cert A5B4AE2560D0F7AD1EF9ED70ABFB61407BD24C50 -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphoneos/Trackside.app/Info.plist
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphoneos/Trackside.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphoneos/Trackside.app -shallow-bundle -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+
+
+## xcrun devicectl device install app --device 450502EC-3D10-5238-A7A0-EC27A6B0B97F …/Debug-iphoneos/Trackside.app
+09:17:48  Acquired tunnel connection to device.
+09:17:48  Enabling developer disk image services.
+09:17:48  Acquired usage assertion.
+App installed:
+• bundleID: com.normanhoang.trackside
+• installationURL: file:///private/var/containers/Bundle/Application/BFB0EBCA-6D13-495C-B3D6-BF3B216D3A71/Trackside.app/
+• launchServicesIdentifier: unknown
+• databaseUUID: 72927535-1B06-4722-AA40-7FC8DB854D80
+• databaseSequenceNumber: 4656
+• options: 
+
+## cd TracksideCore && swift test
+✔ Test railFeedFiveMinutesOldIsEstimated() passed after 0.145 seconds.
+✔ Test threeStationsOnOneLineFetchEachFeedOnce() passed after 0.145 seconds.
+✔ Suite FeedFreshnessTests passed after 0.164 seconds.
+✔ Test alertsFailureStillSavesArrivals() passed after 0.163 seconds.
+✔ Test timesSquareSevenTrainLabels() passed after 0.151 seconds.
+✔ Suite BoardBuilderTests passed after 0.182 seconds.
+✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.168 seconds.
+✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.170 seconds.
+✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.171 seconds.
+✔ Test railRefreshSharesOneDownload() passed after 0.173 seconds.
+✔ Test outcomeTellsUnchangedFeedFromFailedFetch() passed after 0.188 seconds.
+✔ Suite TransitClientTests passed after 0.205 seconds.
+✔ Test railRefreshFailureKeepsSnapshot() passed after 0.199 seconds.
+✔ Suite RailTests passed after 0.220 seconds.
+✔ Test run with 275 tests in 25 suites passed after 0.220 seconds.
+
+## Item 4: asset catalog and complication render
+- xcodegen picks up TracksideWatchWidgets/Assets.xcassets (the target's source folder). The built
+  TracksideWatchWidgets.appex contains Assets.car; `assetutil --info` lists `"Name" : "TracksideGlyph"`,
+  `"Template Mode" : "template"`.
+- docs/screenshots/watch-complication-glyph.png: a complication can't be put on a watch face without
+  taps, so this is a throwaway watchOS app (scratchpad, not committed) that draws CircularView's
+  no-time branch verbatim (AccessoryWidgetBackground + Image("TracksideGlyph") .resizable
+  .scaledToFit .padding(9) .widgetAccentable) with a byte-identical copy of the real asset catalog,
+  on the Series 11 46mm Simulator: 50 pt (white and orange-tinted) and 2x. Placing it on a real face is
+  device-check item 15.
+
+## Item 4b: privacy manifests (W17)
+Both built bundles contain PrivacyInfo.xcprivacy: TracksideWatch.app/PrivacyInfo.xcprivacy and
+TracksideWatch.app/PlugIns/TracksideWatchWidgets.appex/PrivacyInfo.xcprivacy (`plutil -lint` OK).
+The accessed-API list is empty: the only UserDefaults use in the watch targets is in #if DEBUG hooks,
+and TracksideCore has none.
+
+## Item 1 Simulator check (W15): Watch Series 11 46mm, paired with iPhone 17 Pro Max, all via simctl
+Run A (prompt's procedure)
+- 09:18 location set to Cathedral Pkwy (110 St); launched. Board: 110 St, "50 ft · 2 min walk" (live).
+- 09:18:31 launched Settings (Trackside backgrounded, same pid 16715 throughout) and `location clear`.
+- Waited 12 min (6 min asked). 09:30:49 relaunched (resumed, pid 16715).
+- Result: 110 St board, "2 min walk", Updated now. Not conclusive by itself: the Simulator still
+  delivers a fix after `location clear`, and state.json's lastKnownLocation was 09:30:50, 1 s after
+  the return, so this board came from a new fix. A live fix wins at any age in WatchLocation.choose,
+  so Run B moves the location to tell old from new.
+Run B (discriminating)
+- 09:34:21 launched Settings (Trackside backgrounded) and moved the simulated location to
+  116 St-Columbia. Waited 25 min. 09:59:07 relaunched (same pid 16715); 12 screenshots in 2 s.
+- Frames: (1) watch face; (2) the system's resume animation, mid-slide with no status bar, showing
+  the pre-background 110 St screen for one frame (~0.17 s); (3–4) app's first render:
+  "116 St-Columbia University · 50 ft · near last location", "--", "Updated 42h ago" (old 116 St
+  snapshot, expired); (5) live: "50 ft · 2 min walk"; (7–12) fresh board, "Updated now".
+- state.json lastKnownLocation: 116 St at 09:59:08.
+- No frame the app drew after returning used the old 110 St live fix. With the old live fix kept (the
+  bug), the app's first render would have been 110 St labelled live, since live wins at any age.
+- Note: frame 2 is the system's resume animation, not an app render. The board model keeps its last
+  content while the app is in the background, so the animation shows the old screen. Clearing the
+  board when the app leaves the foreground would remove it; that's outside this fix list.

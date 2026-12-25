@@ -48,10 +48,10 @@ struct StationScreen: View {
             // fix each time so a failed first fix is retried and a walk moves the station.
             guard scenePhase == .active, isVisible else { return }
             let model = loadedModel()
-            location.refresh()   // drops the old live fix only after a real activation
+            location.refresh()   // no-op until the app has marked itself active (W15)
             while !Task.isCancelled {
                 await model.reload(location: location)
-                try? await Task.sleep(for: .seconds(45))
+                do { try await Task.sleep(for: .seconds(45)) } catch { break }
                 location.refresh()
             }
         }
@@ -61,7 +61,7 @@ struct StationScreen: View {
             if live != nil { reload() }
         }
         .onChange(of: location.status) {
-            guard isVisible else { return }
+            guard isVisible, scenePhase == .active else { return }
             location.refresh()
             reload()
         }

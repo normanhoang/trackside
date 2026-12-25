@@ -1,5 +1,6 @@
 import CoreLocation
 import Observation
+import WidgetKit
 import TracksideCore
 
 /// When In Use location only. One-shot fixes (no continuous updates), like the phone's LocationService.
@@ -7,11 +8,13 @@ import TracksideCore
 @Observable
 final class WatchLocationService: NSObject, CLLocationManagerDelegate {
     private(set) var status: CLAuthorizationStatus
-    /// This session's fix. Cleared by the first refresh after the app comes back to the foreground,
-    /// so an old fix never counts as live. Swiping pages or opening a place keeps it.
+    /// This activation's fix (W15). Cleared the moment the app leaves the foreground, so an old fix
+    /// never counts as live. Swiping pages or opening a place keeps it.
     private(set) var live: CodableLocation?
-    /// Set when the app leaves the foreground (and at launch); the next refresh drops `live`.
-    private var clearOnNextRefresh = true
+    /// True only while the app is active; set by the app's scenePhase handler.
+    private var isActive = false
+    /// W16: the first live fix of each activation reloads the watch face.
+    private var reloadedFaceThisActivation = false
 
     private let manager = CLLocationManager()
     private let store: SharedStore
@@ -33,15 +36,23 @@ final class WatchLocationService: NSObject, CLLocationManagerDelegate {
 
     func requestPermission() { manager.requestWhenInUseAuthorization() }
 
-    /// The app went inactive or to the background: the fix it had is no longer live.
-    func appLeftForeground() { clearOnNextRefresh = true }
+    /// The app became active: ask for a fix now (a child view's refresh task can run before this).
+    func appBecameActive() {
+        isActive = true
+        reloadedFaceThisActivation = false
+        refresh()
+    }
 
+    /// The app went inactive or to the background: the fix it had is no longer live (W15).
+    func appLeftForeground() {
+        isActive = false
+        live = nil
+        timeout?.cancel()
+    }
+
+    /// Does nothing unless the app is active and allowed When In Use location.
     func refresh() {
-        if clearOnNextRefresh {
-            live = nil
-            clearOnNextRefresh = false
-        }
-        guard status == .authorizedWhenInUse || status == .authorizedAlways else { return }
+        guard isActive, status == .authorizedWhenInUse || status == .authorizedAlways else { return }
         request(retriesLeft: 1)
     }
 
@@ -50,7 +61,7 @@ final class WatchLocationService: NSObject, CLLocationManagerDelegate {
         timeout?.cancel()
         timeout = Task { [weak self] in
             try? await Task.sleep(for: .seconds(Self.timeoutSeconds))
-            guard !Task.isCancelled, let self, retriesLeft > 0 else { return }
+            guard !Task.isCancelled, let self, self.isActive, retriesLeft > 0 else { return }
             self.request(retriesLeft: retriesLeft - 1)
         }
         manager.requestLocation()
@@ -62,9 +73,15 @@ final class WatchLocationService: NSObject, CLLocationManagerDelegate {
 
     private func received(_ fix: CodableLocation) {
         timeout?.cancel()
-        live = fix
-        // The fallback for the next launch (used only while under 5 min old).
+        // The fallback for the next launch (used only while under 5 min old), even if it lands late.
         store.updateLastKnownLocationIfNewer(fix)
+        // A fix that lands after the app left the foreground is never live (W15).
+        guard isActive else { return }
+        live = fix
+        if !reloadedFaceThisActivation {
+            reloadedFaceThisActivation = true
+            WidgetCenter.shared.reloadAllTimelines()
+        }
     }
 
     // MARK: CLLocationManagerDelegate (hops to the main actor)

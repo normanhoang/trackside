@@ -36,8 +36,8 @@ struct TracksideWatchApp: App {
             .tabViewStyle(.page)
             .environment(sync)
             .environment(location)
-            .onChange(of: scenePhase) { _, phase in
-                if phase != .active { location.appLeftForeground() }
+            .onChange(of: scenePhase, initial: true) { _, phase in
+                if phase == .active { location.appBecameActive() } else { location.appLeftForeground() }
             }
         }
     }

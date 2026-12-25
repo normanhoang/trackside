@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import WatchConnectivity
+import WidgetKit
 import TracksideCore
 
 /// Watch side of the phone→watch sync: decodes the application context the iPhone sends and
@@ -24,6 +25,8 @@ final class WatchSyncReceiver: NSObject, WCSessionDelegate {
         guard let data = context[WatchSyncPayload.contextKey] as? Data,
               let payload = WatchSyncPayload.decoded(from: data),
               store.applySync(payload) else { return }
+        // W16: new places or settings change what the watch face shows.
+        WidgetCenter.shared.reloadAllTimelines()
         DispatchQueue.main.async { self.applied += 1 }
     }
 

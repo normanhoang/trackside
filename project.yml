@@ -86,7 +86,7 @@ targets:
     # Explicit scheme: Xcode's automatic one also builds the iPhone app.
     scheme: {}
     sources:
-      - TracksideWatch
+      - TracksideWatch   # includes PrivacyInfo.xcprivacy (W17), bundled as a resource
       - path: Shared/RouteBadge.swift
       - path: Shared/WidgetPalette.swift
     dependencies:
@@ -116,7 +116,7 @@ targets:
     type: app-extension
     platform: watchOS
     sources:
-      - TracksideWatchWidgets
+      - TracksideWatchWidgets   # includes PrivacyInfo.xcprivacy (W17) and Assets.xcassets (TracksideGlyph)
       - path: Shared/WidgetLoader.swift
       - path: Shared/RouteBadge.swift
       - path: TracksideWidgets/TransitEntry.swift
