@@ -161,7 +161,14 @@ private struct CircularView: View {
                         .lineLimit(1)
                 }
             } else {
-                Text("--").font(.headline)
+                // No time to show (no fresh location, vacation, or expired data): show the app's
+                // train glyph instead of "--", so the slot reads as Trackside and a tap opens it.
+                Image("TracksideGlyph")
+                    .resizable()
+                    .scaledToFit()
+                    .padding(9)
+                    .widgetAccentable()
+                    .accessibilityLabel("Trackside")
             }
         }
     }
