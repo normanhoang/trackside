@@ -52,29 +52,34 @@ struct WatchProvider: TimelineProvider {
         let cached = manager.location.map {
             CodableLocation(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude, at: $0.timestamp)
         }
-        guard let location = WatchWidgetLocation.pick(denied: denied, stored: store.lastKnownLocation,
+        let stored = store.lastKnownLocation
+        guard let location = WatchWidgetLocation.pick(denied: denied, stored: stored,
                                                       cached: cached, now: now) else {
             if let family {
                 store.appendWidgetLog(WidgetLogEntry(
                     at: now, family: family, station: nil, path: .noStation, snapshotAge: nil, fetchSeconds: nil,
-                    location: WatchWidgetLocation.noLocationNote(denied: denied, stored: store.lastKnownLocation,
+                    location: WatchWidgetLocation.noLocationNote(denied: denied, stored: stored,
                                                                  cached: cached, places: store.savedPlaces, now: now)))
             }
             return WatchWidgetLocation.noLocation(settings: store.settings, now: now)
         }
         return await WidgetLoader.load(source: .auto(mode: nil), recordAutoShown: false,
-                                       log: family.map { logger(family: $0, store: store, at: now) } ?? { _, _, _, _, _ in },
+                                       log: family.map {
+                                           logger(family: $0, store: store, at: now,
+                                                  fromWidget: WatchWidgetLocation.usesCached(stored: stored, cached: cached))
+                                       } ?? { _, _, _, _, _ in },
                                        store: store, client: TransitClient(fetcher: URLSessionFetcher(), store: store),
                                        location: location, accuracy: nil)
     }
 
     /// One Widget Activity line per load, like the phone's `WidgetLoader.logger(family:)`.
-    private static func logger(family: String, store: SharedStore, at: Date) -> WidgetLoader.Log {
+    /// `fromWidget`: whether the fix used was Core Location's cached one (false = the stored fix).
+    private static func logger(family: String, store: SharedStore, at: Date, fromWidget: Bool) -> WidgetLoader.Log {
         { station, path, snapshot, fetchSeconds, location in
             store.appendWidgetLog(WidgetLogEntry(
                 at: at, family: family, station: station?.name, path: path,
                 snapshotAge: snapshot.map { Date().timeIntervalSince($0.fetchedAt) },
-                fetchSeconds: fetchSeconds, location: location))
+                fetchSeconds: fetchSeconds, location: WatchWidgetLocation.relabel(location, fromWidget: fromWidget)))
         }
     }
 }

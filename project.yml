@@ -98,7 +98,11 @@ targets:
       - name: Stamp commit
         basedOnDependencyAnalysis: false
         script: |
-          plutil -replace TracksideCommit -string "$(git -C "$SRCROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)" "$TARGET_BUILD_DIR/$INFOPLIST_PATH"
+          # "-dirty" when code differs from HEAD (docs/ ignored), so a build of uncommitted work isn't
+          # mistaken for the commit.
+          stamp=$(git -C "$SRCROOT" rev-parse --short HEAD 2>/dev/null) || stamp=unknown
+          if [ "$stamp" != unknown ] && ! git -C "$SRCROOT" diff --quiet HEAD -- . ':(exclude)docs'; then stamp="$stamp-dirty"; fi
+          plutil -replace TracksideCommit -string "$stamp" "$TARGET_BUILD_DIR/$INFOPLIST_PATH"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.normanhoang.trackside.watchkitapp

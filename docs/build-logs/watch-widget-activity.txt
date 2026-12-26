@@ -146,3 +146,19 @@ time), both in Debug-watchsimulator/TracksideWatch.app and inside the iPhone dev
   3. On the watch: Trackside → swipe to Places → scroll down → Widget Activity. The header must read the
      latest commit. If it shows an older one, or Widget Activity is missing, the watch has a stale build.
   4. Keep the Trackside widget on the watch face/Smart Stack; after a commute, read Widget Activity.
+
+## Final review fixes
+1. Loader-path log lines said "fix" even when the watch used its stored fix (the loader marks every fix it's
+   given as the widget's own). Now relabeled with `WatchWidgetLocation.usesCached` (same rule as
+   `WatchLocation.choose`), so a stored fix reads "saved fix N min old". Checks (scratch harness, real file):
+   PASS usesCached: cached strictly newer -> true
+   PASS usesCached: equal -> false
+   PASS usesCached: stored only -> false
+   PASS usesCached: cached only -> true
+   PASS relabel: stored fix reads as saved
+   PASS relabel: keeps age and place
+   PASS relabel: nil stays nil
+   ALL PASS
+2. The build stamp lagged the code when built before committing. Now "<hash>-dirty" when code differs from
+   HEAD (changes under docs/ ignored, so Norman's staged App Store screenshots don't mark every build).
+   Before: dirty tree stamped "2a6819e". After: dirty tree stamps "2a6819e-dirty"; clean build below.

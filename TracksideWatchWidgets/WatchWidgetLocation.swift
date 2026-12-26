@@ -20,15 +20,22 @@ enum WatchWidgetLocation {
     static func noLocationNote(denied: Bool, stored: CodableLocation?, cached: CodableLocation?,
                                places: [SavedPlace], now: Date) -> WidgetLogEntry.LocationNote? {
         guard !denied else { return nil }
-        let useCached: Bool
-        switch (stored, cached) {
-        case let (s?, c?): useCached = c.at > s.at
-        case (nil, _?): useCached = true
-        case (_?, nil): useCached = false
-        case (nil, nil): return nil
-        }
+        let useCached = usesCached(stored: stored, cached: cached)
         guard let fix = useCached ? cached : stored else { return nil }
         return WidgetLogEntry.LocationNote(fix: fix, accuracy: nil, fromWidget: useCached, places: places, now: now)
+    }
+
+    /// Whether the newest fix is Core Location's cached one (strictly newer, as `WatchLocation.choose`).
+    static func usesCached(stored: CodableLocation?, cached: CodableLocation?) -> Bool {
+        guard let cached else { return false }
+        return stored.map { cached.at > $0.at } ?? true
+    }
+
+    /// The loader marks every fix it's given as the widget's own; the watch passes it the stored fix too,
+    /// so its log line is relabeled "saved fix" when that's what was used.
+    static func relabel(_ note: WidgetLogEntry.LocationNote?, fromWidget: Bool) -> WidgetLogEntry.LocationNote? {
+        note.map { .init(age: $0.age, accuracy: $0.accuracy, fromWidget: fromWidget,
+                         place: $0.place, placeMeters: $0.placeMeters) }
     }
 
     static func noLocation(settings: AppSettings, now: Date) -> (entries: [TransitEntry], reload: Date) {
