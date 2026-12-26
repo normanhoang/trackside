@@ -30,20 +30,21 @@ struct WatchProvider: TimelineProvider {
     func placeholder(in context: Context) -> TransitEntry { .placeholder }
 
     func getSnapshot(in context: Context, completion: @escaping (TransitEntry) -> Void) {
-        Task { completion(await Self.load().entries.first ?? .placeholder) }
+        // Previews aren't what's on the face: no log line (the phone logs timelines only too).
+        Task { completion(await Self.load(family: nil).entries.first ?? .placeholder) }
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<TransitEntry>) -> Void) {
         Task {
-            let loaded = await Self.load()
+            let loaded = await Self.load(family: context.family.logName)
             completion(Timeline(entries: loaded.entries, policy: .after(loaded.reload)))
         }
     }
 
     /// The app's load path, with the app's location rules (W14): no usable fix, or access denied/restricted,
     /// gives the no-location entry without calling the loader (whose stored-fix fallback is the phone's).
-    /// (watchOS has no `isAuthorizedForWidgetUpdates`.)
-    private static func load() async -> (entries: [TransitEntry], reload: Date) {
+    /// (watchOS has no `isAuthorizedForWidgetUpdates`.) A non-nil `family` writes one Widget Activity line.
+    private static func load(family: String?) async -> (entries: [TransitEntry], reload: Date) {
         let store = WatchWidgetStore.shared
         let manager = CLLocationManager()
         let now = Date()
@@ -53,11 +54,39 @@ struct WatchProvider: TimelineProvider {
         }
         guard let location = WatchWidgetLocation.pick(denied: denied, stored: store.lastKnownLocation,
                                                       cached: cached, now: now) else {
+            if let family {
+                store.appendWidgetLog(WidgetLogEntry(
+                    at: now, family: family, station: nil, path: .noStation, snapshotAge: nil, fetchSeconds: nil,
+                    location: WatchWidgetLocation.noLocationNote(denied: denied, stored: store.lastKnownLocation,
+                                                                 cached: cached, places: store.savedPlaces, now: now)))
+            }
             return WatchWidgetLocation.noLocation(settings: store.settings, now: now)
         }
         return await WidgetLoader.load(source: .auto(mode: nil), recordAutoShown: false,
+                                       log: family.map { logger(family: $0, store: store, at: now) } ?? { _, _, _, _, _ in },
                                        store: store, client: TransitClient(fetcher: URLSessionFetcher(), store: store),
                                        location: location, accuracy: nil)
+    }
+
+    /// One Widget Activity line per load, like the phone's `WidgetLoader.logger(family:)`.
+    private static func logger(family: String, store: SharedStore, at: Date) -> WidgetLoader.Log {
+        { station, path, snapshot, fetchSeconds, location in
+            store.appendWidgetLog(WidgetLogEntry(
+                at: at, family: family, station: station?.name, path: path,
+                snapshotAge: snapshot.map { Date().timeIntervalSince($0.fetchedAt) },
+                fetchSeconds: fetchSeconds, location: location))
+        }
+    }
+}
+
+extension WidgetFamily {
+    /// Widget Activity's family name (the phone's names for the same families).
+    var logName: String {
+        switch self {
+        case .accessoryRectangular: "rectangular"
+        case .accessoryCircular: "circular"
+        default: String(describing: self)
+        }
     }
 }
 
