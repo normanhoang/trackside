@@ -162,3 +162,8 @@ time), both in Debug-watchsimulator/TracksideWatch.app and inside the iPhone dev
 2. The build stamp lagged the code when built before committing. Now "<hash>-dirty" when code differs from
    HEAD (changes under docs/ ignored, so Norman's staged App Store screenshots don't mark every build).
    Before: dirty tree stamped "2a6819e". After: dirty tree stamps "2a6819e-dirty"; clean build below.
+   After commit 382e83d: clean build stamps "382e83d" (Norman's staged docs/appstore files still staged).
+3. Re-verified after the fixes: swift test 278/278; TracksideWatch (watch Simulator), Trackside (iPhone 17
+   Simulator) and Trackside (iPhone device) all BUILD SUCCEEDED; the iPhone device build's embedded watch app
+   is stamped 382e83d and installed on the iPhone (devicectl exit 0). Direct watch install still rejected
+   (CoreDeviceError 4 / RemotePairingError 1007): see Norman's steps above.
