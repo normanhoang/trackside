@@ -49,3 +49,21 @@ public struct WidgetLogEntry: Codable, Hashable, Sendable {
         self.location = location
     }
 }
+
+extension WidgetLogEntry {
+    /// Widget Activity text (phone and watch). First: "3:42 PM · medium · 110 St · fetched (1.2 s)".
+    /// Second, where the widget thought it was: "fix 12 min old ±35 ft · Work NJ 1,350 ft"
+    /// ("saved fix" when the widget had none of its own); nil without a location.
+    public var lines: (first: String, second: String?) {
+        var result = path.rawValue
+        if let fetchSeconds { result += " (\(USFormat.seconds(fetchSeconds)))" }
+        let first = [USFormat.clock(at), family, station, result]
+            .compactMap { $0 }
+            .joined(separator: " · ")
+        guard let loc = location else { return (first, nil) }
+        var fix = (loc.fromWidget ? "fix " : "saved fix ") + "\(Int(loc.age / 60)) min old"
+        if let accuracy = loc.accuracy { fix += " ±" + USFormat.distance(meters: accuracy) }
+        let place = loc.place.flatMap { name in loc.placeMeters.map { name + " " + USFormat.distance(meters: $0) } }
+        return (first, [fix, place].compactMap { $0 }.joined(separator: " · "))
+    }
+}

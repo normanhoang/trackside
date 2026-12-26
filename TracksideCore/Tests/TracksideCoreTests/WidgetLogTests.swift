@@ -84,3 +84,29 @@ private func entry(_ i: Int) -> WidgetLogEntry {
     #expect(note.place == nil)
     #expect(note.placeMeters == nil)
 }
+
+// Widget Activity text, shared by the phone and the watch.
+
+@Test func linesWithoutLocation() {
+    let e = WidgetLogEntry(at: start, family: "rectangular", station: "110 St", path: .fetched,
+                           snapshotAge: 4, fetchSeconds: 1.2)
+    #expect(e.lines.first == [USFormat.clock(start), "rectangular", "110 St",
+                              "fetched (\(USFormat.seconds(1.2)))"].joined(separator: " · "))
+    #expect(e.lines.second == nil)
+}
+
+@Test func linesNoStationStaleFix() {
+    let note = WidgetLogEntry.LocationNote(age: 47 * 60, accuracy: nil, fromWidget: false,
+                                           place: "Home", placeMeters: 10140)
+    let e = WidgetLogEntry(at: start, family: "circular", station: nil, path: .noStation,
+                           snapshotAge: nil, fetchSeconds: nil, location: note)
+    #expect(e.lines.first == [USFormat.clock(start), "circular", "noStation"].joined(separator: " · "))
+    #expect(e.lines.second == "saved fix 47 min old · Home " + USFormat.distance(meters: 10140))
+}
+
+@Test func linesWidgetFixWithAccuracy() {
+    let note = WidgetLogEntry.LocationNote(age: 90, accuracy: 30, fromWidget: true, place: nil, placeMeters: nil)
+    let e = WidgetLogEntry(at: start, family: "rectangular", station: "116 St", path: .reused,
+                           snapshotAge: 10, fetchSeconds: nil, location: note)
+    #expect(e.lines.second == "fix 1 min old ±" + USFormat.distance(meters: 30))
+}
