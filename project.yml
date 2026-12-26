@@ -93,6 +93,12 @@ targets:
       - package: TracksideCore
       - target: TracksideWatchWidgets
         embed: true
+    # Widget Activity shows this commit, so a stale install on the watch is obvious.
+    postBuildScripts:
+      - name: Stamp commit
+        basedOnDependencyAnalysis: false
+        script: |
+          plutil -replace TracksideCommit -string "$(git -C "$SRCROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)" "$TARGET_BUILD_DIR/$INFOPLIST_PATH"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.normanhoang.trackside.watchkitapp

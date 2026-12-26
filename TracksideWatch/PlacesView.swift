@@ -76,7 +76,10 @@ struct PlacesView: View {
 
     @Environment(WatchSyncReceiver.self) private var sync
     @Environment(\.scenePhase) private var scenePhase
-    @State private var path: [UUID] = []
+    @State private var path: [Route] = []
+
+    /// What the Places stack can push: a place's board, or the watch face's Widget Activity.
+    private enum Route: Hashable { case place(UUID), widgetActivity }
 
     private struct RefreshKey: Equatable {
         let phase: ScenePhase
@@ -87,22 +90,30 @@ struct PlacesView: View {
     var body: some View {
         NavigationStack(path: $path) {
             TimelineView(.periodic(from: .now, by: 15)) { context in
-                if model.cards.isEmpty {
-                    Text("Add places in Trackside on your iPhone.")
-                        .multilineTextAlignment(.center)
-                        .foregroundStyle(.secondary)
-                } else {
-                    List(model.cards) { card in
-                        NavigationLink(value: card.place.id) {
+                List {
+                    if model.cards.isEmpty {
+                        Text("Add places in Trackside on your iPhone.")
+                            .multilineTextAlignment(.center)
+                            .foregroundStyle(.secondary)
+                            .listRowBackground(Color.clear)
+                    }
+                    ForEach(model.cards) { card in
+                        NavigationLink(value: Route.place(card.place.id)) {
                             PlaceCard(card: card, snapshot: card.board.flatMap { model.snapshots[$0.station.id] },
                                       settings: model.settings, now: context.date)
                         }
                     }
+                    NavigationLink(value: Route.widgetActivity) {
+                        Text("Widget Activity").font(.footnote).foregroundStyle(.secondary)
+                    }
                 }
             }
             .navigationTitle("Places")
-            .navigationDestination(for: UUID.self) { id in
-                StationScreen(source: .savedPlace(id), isVisible: isVisible)
+            .navigationDestination(for: Route.self) { route in
+                switch route {
+                case .place(let id): StationScreen(source: .savedPlace(id), isVisible: isVisible)
+                case .widgetActivity: WidgetActivityScreen()
+                }
             }
         }
         // Refresh while the list itself shows on the visible page (an open place refreshes its own
@@ -120,11 +131,15 @@ struct PlacesView: View {
         }
         #if DEBUG
         .onAppear {
-            // Screenshot hook: `-openPlace N` opens the Nth place once.
+            // Screenshot hooks: `-openPlace N` opens the Nth place once; `-openWidgetActivity 1` opens Widget Activity.
             let i = UserDefaults.standard.integer(forKey: "openPlace") - 1
             if model.cards.indices.contains(i), path.isEmpty {
-                path = [model.cards[i].place.id]
+                path = [.place(model.cards[i].place.id)]
                 UserDefaults.standard.removeObject(forKey: "openPlace")
+            }
+            if UserDefaults.standard.bool(forKey: "openWidgetActivity"), path.isEmpty {
+                path = [.widgetActivity]
+                UserDefaults.standard.removeObject(forKey: "openWidgetActivity")
             }
         }
         #endif

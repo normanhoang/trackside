@@ -1,0 +1,148 @@
+# Watch Widget Activity (plan docs/superpowers/plans/2026-12-26-watch-widget-activity.md)
+
+## xcodegen generate
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/normanhoang/repos/trackside/Trackside.xcodeproj
+
+## xcodebuild -scheme TracksideWatch -destination 'platform=watchOS Simulator,id=41BF9E64-B014-4C0F-B38D-D33FA76FB54A' build
+/Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app/__preview.dylib: replacing existing signature
+
+CodeSign /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app (in target 'TracksideWatch' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Intermediates.noindex/Trackside.build/Debug-watchsimulator/TracksideWatch.build/TracksideWatch.app.xcent --timestamp\=none --generate-entitlement-der /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app (in target 'TracksideWatch' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-watchsimulator/TracksideWatch.app -shallow-bundle -infoplist-subpath Info.plist
+
+** BUILD SUCCEEDED **
+
+
+## xcodebuild -scheme Trackside -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' build
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Watch/TracksideWatch.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Watch/TracksideWatch.app -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Info.plist
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/PlugIns/TracksideWidgets.appex (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/PlugIns/TracksideWidgets.appex -signing-cert - -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app/Info.plist
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphonesimulator/Trackside.app -shallow-bundle -infoplist-subpath Info.plist
+
+note: Run script build phase 'Stamp commit' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'TracksideWatch' from project 'Trackside')
+** BUILD SUCCEEDED **
+
+
+## xcodebuild -scheme Trackside -destination 'platform=iOS,id=00008120-001275500178A01E' -allowProvisioningUpdates DEVELOPMENT_TEAM=DZRPJF9JB6 CODE_SIGN_STYLE=Automatic build
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphoneos/Trackside.app/PlugIns/TracksideWidgets.appex (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphoneos/Trackside.app/PlugIns/TracksideWidgets.appex -signing-cert A5B4AE2560D0F7AD1EF9ED70ABFB61407BD24C50 -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphoneos/Trackside.app/Info.plist
+
+ValidateEmbeddedBinary /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphoneos/Trackside.app/Watch/TracksideWatch.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphoneos/Trackside.app/Watch/TracksideWatch.app -signing-cert A5B4AE2560D0F7AD1EF9ED70ABFB61407BD24C50 -info-plist-path /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphoneos/Trackside.app/Info.plist
+
+Validate /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphoneos/Trackside.app (in target 'Trackside' from project 'Trackside')
+    cd /Users/normanhoang/repos/trackside
+    builtin-validationUtility /Users/normanhoang/Library/Developer/Xcode/DerivedData/Trackside-coknhllvkkbndjhcitvkvhoafafl/Build/Products/Debug-iphoneos/Trackside.app -shallow-bundle -infoplist-subpath Info.plist
+
+note: Run script build phase 'Stamp commit' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'TracksideWatch' from project 'Trackside')
+** BUILD SUCCEEDED **
+
+
+## xcrun devicectl device install app --device 450502EC-3D10-5238-A7A0-EC27A6B0B97F …/Debug-iphoneos/Trackside.app
+13:21:10  Acquired tunnel connection to device.
+13:21:10  Enabling developer disk image services.
+13:21:11  Acquired usage assertion.
+App installed:
+• bundleID: com.normanhoang.trackside
+• installationURL: file:///private/var/containers/Bundle/Application/F5B93452-C288-45E5-BBD7-182EE8EB3FA5/Trackside.app/
+• launchServicesIdentifier: unknown
+• databaseUUID: 72927535-1B06-4722-AA40-7FC8DB854D80
+• databaseSequenceNumber: 4664
+• options: 
+
+## xcodebuild -scheme TracksideWatch -destination 'platform=watchOS,id=00008310-000D11500228A01E' … build (the watch itself)
+    DEVELOPMENT_TEAM = DZRPJF9JB6
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  SwiftProtobuf: https://github.com/apple/swift-protobuf.git @ 1.37.0
+  TracksideCore: /Users/normanhoang/repos/trackside/TracksideCore
+
+2026-12-26 13:20:49.652 xcodebuild[34309:21065473] Writing error result bundle to /var/folders/y2/5v8bhvvj25q7kjhmy80gh6xm0000gn/T/ResultBundle_2026-26-12_13-20-0049.xcresult
+xcodebuild: error: Timed out waiting for all destinations matching the provided destination specifier to become available
+
+
+	Available destinations for the "TracksideWatch" scheme:
+		{ platform:watchOS, arch:arm64, id:00008310-000D11500228A01E, name:Norman’s Apple Watch, error:Norman’s Apple Watch may need to be unlocked to recover from previously reported preparation errors Ensure the device is unlocked and near this Mac for better connection quality. }
+
+## xcrun devicectl device install app --device B0BC3D87-F7C5-5B6B-BE89-8C9AE75497F4 …/Trackside.app/Watch/TracksideWatch.app
+ERROR: A networking error occurred. (com.apple.dt.CoreDeviceError error 4 (0x04))
+       ----------------------------------------
+           The device rejected the connection request. (com.apple.dt.RemotePairingError error 1007 (0x3EF))
+           NSLocalizedRecoverySuggestion = Ensure the device is paired with this machine.
+
+## cd TracksideCore && swift test
+✔ Test threeStationsOnOneLineFetchEachFeedOnce() passed after 0.158 seconds.
+✔ Test railFeedFiveMinutesOldIsEstimated() passed after 0.161 seconds.
+✔ Suite FeedFreshnessTests passed after 0.162 seconds.
+✔ Test keepsTheLast50Entries() passed after 0.125 seconds.
+✔ Suite WidgetLogTests passed after 0.163 seconds.
+✔ Test alertsFailureStillSavesArrivals() passed after 0.186 seconds.
+✔ Test garbageArrivalFeedKeepsPreviousSnapshot() passed after 0.188 seconds.
+✔ Test failedFetchKeepsPreviousSnapshot() passed after 0.185 seconds.
+✔ Test subwayRefreshSavesSnapshotAndFetchesOnlyNeededFeeds() passed after 0.194 seconds.
+✔ Test outcomeTellsUnchangedFeedFromFailedFetch() passed after 0.207 seconds.
+✔ Suite TransitClientTests passed after 0.208 seconds.
+✔ Test railRefreshSharesOneDownload() passed after 0.178 seconds.
+✔ Test railRefreshFailureKeepsSnapshot() passed after 0.199 seconds.
+✔ Suite RailTests passed after 0.236 seconds.
+✔ Test run with 278 tests in 25 suites passed after 0.237 seconds.
+
+## Task 2 check: WatchWidgetLocation.noLocationNote (scratch package linking the real file, depends on TracksideCore)
+PASS denied -> nil
+PASS no fixes -> nil
+PASS stored 47 min only -> age 2820
+PASS stored only -> fromWidget false
+PASS stored only -> accuracy nil
+PASS cached 1 min + stored 10 min -> fromWidget true
+PASS cached 1 min + stored 10 min -> age 60
+PASS cached only -> fromWidget true
+PASS equal timestamps -> stored
+PASS place is the nearest saved place
+ALL PASS
+
+## Build stamp
+`plutil -extract TracksideCommit raw` on the built watch app prints the HEAD short hash (aab324c at build
+time), both in Debug-watchsimulator/TracksideWatch.app and inside the iPhone device build
+(Trackside.app/Watch/TracksideWatch.app). `codesign -v` passes after the stamp (signing runs after the script).
+
+## Simulator check (Watch Series 11 46mm, simctl only)
+- Empty log: `-watchPage places -openWidgetActivity 1` shows "Build aab324c" and "No widget activity yet".
+- Seeded the watch App Group widget-log.json with 3 entries (fetched with a widget fix, reused with a saved fix,
+  noStation with a 47-min saved fix 6.3 mi from Home). The screen lists them newest first:
+  "1:14 PM · rectangular · noStation" / "saved fix 47 min old · Home 6.3 mi", then
+  "1:04 PM · circular · Cathedral Pkwy (110 St) · reused" … Screenshot: docs/screenshots/watch-widget-activity.png.
+  Seed file removed afterwards.
+- Places list ends with a "Widget Activity" row.
+
+## Device
+- iPhone: installed (above); its embedded watch app is stamped aab324c.
+- Watch: xcodebuild says the watch "may need to be unlocked to recover from previously reported preparation
+  errors"; devicectl install is rejected (RemotePairingError 1007), as in Task 8. Norman's steps:
+  1. Unlock the watch, keep it on the wrist near the Mac, iPhone unlocked nearby.
+  2. Xcode → scheme TracksideWatch → destination "Norman's Apple Watch" → Run (⌘R). Or, without Xcode:
+     iPhone Watch app → My Watch → Trackside → reinstall if offered.
+  3. On the watch: Trackside → swipe to Places → scroll down → Widget Activity. The header must read the
+     latest commit. If it shows an older one, or Widget Activity is missing, the watch has a stale build.
+  4. Keep the Trackside widget on the watch face/Smart Stack; after a commute, read Widget Activity.
